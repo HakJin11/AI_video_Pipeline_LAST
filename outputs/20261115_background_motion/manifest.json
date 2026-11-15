@@ -1,0 +1,165 @@
+{
+  "fps": 24,
+  "files": [
+    {
+      "file": "A_fixed_45.mp4",
+      "bytes": 812489,
+      "sha256": "8f96bb3077699c1c79eb46470154564e9baacc264b778ff6c2d7ac77e7a4cf0c"
+    },
+    {
+      "file": "ambient_7.mp4",
+      "bytes": 693481,
+      "sha256": "bfa35ba6192fe9b7b7be0491225103cee49dc8b804f308f805ee1b34c3228465"
+    },
+    {
+      "file": "ambient_frames.jpg",
+      "bytes": 261054,
+      "sha256": "f2c736fff614e7ecbd7bd7fc6ba6a666abbbeeb0640b5a7ceca918f3ee3dbc5c"
+    },
+    {
+      "file": "B_ambient_45.mp4",
+      "bytes": 866568,
+      "sha256": "9cfff629d599e77705358c4b97f216f8aef0383f103dd8598653facd41cf29df"
+    },
+    {
+      "file": "C_camera_45.mp4",
+      "bytes": 2979226,
+      "sha256": "380fe74c2839f12e38d8316efecca4d0e04ecf9b54f427fdc7919ed4afe38b28"
+    },
+    {
+      "file": "camera_frames.jpg",
+      "bytes": 276112,
+      "sha256": "48700b2661489b6eba452bd70247fce6601cdefa80e972dcff2a32554ac129cf"
+    },
+    {
+      "file": "D_large_camera_45.mp4",
+      "bytes": 5131510,
+      "sha256": "7fc5c31e2cd56c58ccd79d29f78cdc70ff70f38e9728e65318292b5f83531a4c"
+    },
+    {
+      "file": "full8_compare_24fps.mp4",
+      "bytes": 5937508,
+      "sha256": "3a2a39ca80980935c21d0b00070b956a1c35dc8c0cb5ca2f78b0437c415e6a9c"
+    },
+    {
+      "file": "full8_compare_24fps.png",
+      "bytes": 6027,
+      "sha256": "87a570b1a36c59a6aea3913cca528a4df994818d826066ae9a59b0ba561e9919"
+    },
+    {
+      "file": "full8_motion_24fps.mp4",
+      "bytes": 8132422,
+      "sha256": "52a8ea7d2c9865911e3f4c5c4e46dd568eef772dfeb48f2c71474ff5168855ea"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1124,
+      "sha256": "4c27b081854eed1864f847f1465935bf9d571e9a39b529fd74df46187d02c056"
+    },
+    {
+      "file": "large_camera_frames.jpg",
+      "bytes": 269932,
+      "sha256": "b910cfa15a4d1916a6450b80367705ec2db46834827eb082cf39a5a4e84f77a5"
+    },
+    {
+      "file": "per_cut_verification.json",
+      "bytes": 370,
+      "sha256": "c92d37c49cc1159f95bc8d70d96f83433007f1b644cf7451e0de6ee2b3a0bc54"
+    },
+    {
+      "file": "prompts_and_controls.json",
+      "bytes": 14431,
+      "sha256": "e706b071d906c739707f7d02a5d9bef3e81984587db4a609b56a628ae79f8ccc"
+    },
+    {
+      "file": "raw/ambient_45.mp4",
+      "bytes": 639912,
+      "sha256": "80978fcf83a3962af72f0321ba38ffd6189ab17452406cac922a74eb99f2de71"
+    },
+    {
+      "file": "raw/ambient_7.mp4",
+      "bytes": 984822,
+      "sha256": "9d4c96a11363444c764f60355f5f87a26b20c4ac0da39dfeabcbb113c0cee5b6"
+    },
+    {
+      "file": "raw/gentle_45.mp4",
+      "bytes": 2438122,
+      "sha256": "a9ed259064a9897214bb43bf7b09801e10b971773da121e0552f3088dcbaaf73"
+    },
+    {
+      "file": "raw/large_45.mp4",
+      "bytes": 4566612,
+      "sha256": "c5183234e7cc6fad0bc027155b1c2e89568d64a6b6e1c6dc4412b4f06c4c36e5"
+    },
+    {
+      "file": "raw/large_7.mp4",
+      "bytes": 3085261,
+      "sha256": "ec770c60c781a20a00b09169fa754de5e5a7b04366fd023552659406e169fbac"
+    },
+    {
+      "file": "README.md",
+      "bytes": 4006,
+      "sha256": "ce6ea555dd4b0947ac9d847e0143e93cf80edd1259e62069b76bc266011e90f2"
+    },
+    {
+      "file": "rejected_7_lips_still.mp4",
+      "bytes": 1968958,
+      "sha256": "1cd6a2cd453d3976b9946b5d709bf8b64768bf99607d2776722c02cc97792ab1"
+    },
+    {
+      "file": "render_records.json",
+      "bytes": 27423,
+      "sha256": "9f8e18da50dca3da0571b4ca7efbbca561363c31198d771236a5a5868ae32361"
+    },
+    {
+      "file": "scene45_ABC_24fps.mp4",
+      "bytes": 946512,
+      "sha256": "098879ffdf390a4e86af45843db910bf992d7174d5ab7bbc50cb1e85cde72c23"
+    },
+    {
+      "file": "scene45_ABC_24fps.png",
+      "bytes": 5644,
+      "sha256": "e85f2c60b521a40c266343c5d6b53263d28339247caca5e065f753d294d36f0d"
+    },
+    {
+      "file": "scene45_compare_24fps.mp4",
+      "bytes": 1494967,
+      "sha256": "499a8332158bbaa5ac8adce9b20392a7c3c9f14a75fbb53a70e079afc59df490"
+    },
+    {
+      "file": "scene45_compare_24fps.png",
+      "bytes": 4316,
+      "sha256": "681fa44224f156ca1b13c1d921d3c27140f6ea7722720e8074d5d95b96e7d40c"
+    },
+    {
+      "file": "scene45_large_camera_24fps.mp4",
+      "bytes": 2363306,
+      "sha256": "28635a9f7dc53bc06e13d160db740c81015b82598b56c875e5507b2313a661d4"
+    },
+    {
+      "file": "scene45_large_camera_24fps.png",
+      "bytes": 4314,
+      "sha256": "5a56ded44ec2729b1d85a7da50d36ac0b3e3a9509115cb87e5bc348a44436f4e"
+    },
+    {
+      "file": "scene7_compare_24fps.mp4",
+      "bytes": 429933,
+      "sha256": "badbd79946bee215053459018d61d3b9da5758169ef51cb774cfab73bf590d84"
+    },
+    {
+      "file": "scene7_compare_24fps.png",
+      "bytes": 4511,
+      "sha256": "1fafacccb9dd35593bfa85588e93551fbadd300080e1fcfb54b71298e01b6f77"
+    },
+    {
+      "file": "scene7_frames.jpg",
+      "bytes": 299148,
+      "sha256": "a2a02f17c51a6381324fa84f0205d62a1cef689eebcc722acc186c3f8cb4b7de"
+    },
+    {
+      "file": "verification.json",
+      "bytes": 10291,
+      "sha256": "cc6c30c2f6a092a2b14e40e45028400886ac2360ff0237ad2a82272728cbefe9"
+    }
+  ]
+}

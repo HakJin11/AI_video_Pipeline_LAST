@@ -1,0 +1,474 @@
+[
+  {
+    "start": 1794745231.8647983,
+    "wall_seconds": 97.17,
+    "jobs": [
+      {
+        "label": "45",
+        "device": "main",
+        "prompt": "A 2.71-second continuous single-person live-action portrait. Exactly one woman is visible throughout. The frame edges show only the empty park scenery. Her eyeline stays level at a fixed point just outside screen left. She speaks invitingly with a restrained amused smile that lifts her cheeks. Her jaw and lips continuously articulate the supplied recording, with clear changes between syllables. Her shoulders move with one small head tilt while she speaks. The head tilt and smile develop once across both phrases, flowing through the brief pause. The last word finishes before the lips relax into a small smile. The same woman remains in the same spot, in one continuous medium view.\nscene: An eye-level live-action view of riverside bench. a grassy lawn in a riverside city park in Seoul at sunset, the lawn and the riverside path empty: a long bridge and the wide river in the distance, a picnic mat with convenience-store bags and a few cans on it, city towers on the far bank, low warm sunset light. Keep the location in the first frame. Ambient color reflects subtly on hair and clothing; skin texture, shadows and focus falloff belong to the same photographed scene.\ncharacter: the same face, proportions, skin tone and hair as in the first frame, a young woman; wearing a chin-length dark brown bob haircut with wispy side-swept bangs framing the face; a sheer grey track jacket with white side stripes over a white-collared shirt, a thin gold necklace, a black shoulder-bag strap\naudio: Follow the supplied recording exactly; keep its first sound, natural pause and final consonant.\nenvironment motion: A light breeze moves the willow leaf tips in soft uneven waves. The river carries small moving ripples and changing sunlight reflections. The same light breeze gently lifts a few loose hairs and the edge of the actor's clothing. The trees, water and actor move naturally together within one continuous outdoor scene. The background retains photographic depth and fine texture while it moves.\ncamera: A gentle continuous handheld move a few centimeters to the right, with a level horizon and a fixed focal length. The same medium composition follows the actor naturally. Nearby bench edges and hanging willow branches shift slightly more than the far bridge and skyline, showing coherent depth. The movement develops slowly in one direction through the take. The bench remains a solid rigid bench, tree trunks retain their shape, and the same buildings keep their proportions. The actor and surrounding park share one photographed camera perspective. Exactly one person remains visible; the frame edges show park scenery.",
+        "seed": 9856892754532,
+        "pin_end": false,
+        "prior_pin_end": 0.3,
+        "image_sha256": "bb2090d4cd0f88b154dffa7cd0ed08387f70b25fda2fc364081ed6743938b54f",
+        "guide_sha256": "bad95b7d330d070312b3dc04053f7dbcf3ae32657df9c2b1f4c7d891b10ed991",
+        "render_seconds": 3.3333333333333335,
+        "final_frames": 65,
+        "new_tts_calls": 0,
+        "start": 1794745231.8647983,
+        "seconds": 38.27,
+        "device_name": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+        "raw_sha256": "c5183234e7cc6fad0bc027155b1c2e89568d64a6b6e1c6dc4412b4f06c4c36e5",
+        "history": [
+          {
+            "prompt_id": "c39f4b8a-5ad9-492c-a1f9-86d183e74b83",
+            "status": {
+              "status_str": "success",
+              "completed": true,
+              "messages": [
+                [
+                  "execution_start",
+                  {
+                    "prompt_id": "c39f4b8a-5ad9-492c-a1f9-86d183e74b83",
+                    "timestamp": 1794745232156
+                  }
+                ],
+                [
+                  "execution_cached",
+                  {
+                    "nodes": [
+                      "340:288",
+                      "340:289",
+                      "340:298",
+                      "340:308",
+                      "340:314",
+                      "340:330",
+                      "340:333",
+                      "340:335",
+                      "340:305",
+                      "340:301",
+                      "340:299",
+                      "340:304",
+                      "340:323",
+                      "340:324",
+                      "340:313",
+                      "340:293",
+                      "340:317",
+                      "340:318",
+                      "340:349"
+                    ],
+                    "prompt_id": "c39f4b8a-5ad9-492c-a1f9-86d183e74b83",
+                    "timestamp": 1794745232276
+                  }
+                ],
+                [
+                  "execution_success",
+                  {
+                    "prompt_id": "c39f4b8a-5ad9-492c-a1f9-86d183e74b83",
+                    "timestamp": 1794745267497
+                  }
+                ]
+              ]
+            },
+            "save_nodes": {
+              "images": [
+                {
+                  "filename": "batch_963b691d_0_00001_.mp4",
+                  "subfolder": "follow",
+                  "type": "output"
+                }
+              ],
+              "animated": [
+                true
+              ]
+            },
+            "seed": 9856892754532
+          }
+        ]
+      },
+      {
+        "label": "7",
+        "device": "helper",
+        "prompt": "A single continuous 1.17-second live-action conversation, beginning from the supplied image. One actor maintains a natural three-quarter view toward a fixed point just outside screen left. He replies with a weary, unimpressed expression. He speaks the supplied line aloud with a readable moving jaw: each voiced syllable changes the lip shape, vowels open the mouth and the consonants briefly interrupt them. He naturally folds his forearms once, with a slight shoulder release. The gesture stays within the frame; his weight remains over the same spot. His head and neck move with his shoulders. His eyes stay on that same fixed point. After the final word, his mouth relaxes while the gesture settles.\nscene: An eye-level live-action view of tree-lined path. a grassy lawn in a riverside city park in Seoul at sunset, the lawn and the riverside path empty: a long bridge and the wide river in the distance, a picnic mat with convenience-store bags and a few cans on it, city towers on the far bank, low warm sunset light. Keep the location in the first frame. Ambient color reflects subtly on hair and clothing; skin texture, shadows and focus falloff belong to the same photographed scene.\ncharacter: the same face, proportions, skin tone and hair as in the first frame, a young man with short black hair; wearing a plain black crew-neck t-shirt\naudio: The supplied recording is the timing reference. The actor articulates every syllable in order, including pauses, then relaxes after the last audible sound. The voice and its timing are unchanged.\nenvironment motion: A light breeze moves the willow leaf tips in soft uneven waves. The river carries small moving ripples and changing sunlight reflections. The same light breeze gently lifts a few loose hairs and the edge of the actor's clothing. The trees, water and actor move naturally together within one continuous outdoor scene. The background retains photographic depth and fine texture while it moves.\ncamera: A gentle continuous handheld move a few centimeters to the right, with a level horizon and a fixed focal length. The same medium composition follows the actor naturally. Nearby bench edges and hanging willow branches shift slightly more than the far bridge and skyline, showing coherent depth. The movement develops slowly in one direction through the take. The bench remains a solid rigid bench, tree trunks retain their shape, and the same buildings keep their proportions. The actor and surrounding park share one photographed camera perspective. Exactly one person remains visible; the frame edges show park scenery.",
+        "seed": 6579301676547,
+        "pin_end": false,
+        "prior_pin_end": 0.3,
+        "image_sha256": "27b5dea567a0c3891655462e7ec0fa3a656860014a63e9dc459b8cdea5576eb3",
+        "guide_sha256": "e7d8d2ce510fa5458f3ecefbf66a75e5cccdbed37e398926de8fbc7a3882798c",
+        "render_seconds": 1.6666666666666667,
+        "final_frames": 28,
+        "new_tts_calls": 0,
+        "start": 1794745231.8660312,
+        "seconds": 97.17,
+        "device_name": "cuda:0 NVIDIA GeForce RTX 4070 Ti SUPER : cudaMallocAsync",
+        "raw_sha256": "ec770c60c781a20a00b09169fa754de5e5a7b04366fd023552659406e169fbac",
+        "history": [
+          {
+            "prompt_id": "13fa2aac-8dd8-417d-8589-85073f31f7b8",
+            "status": {
+              "status_str": "success",
+              "completed": true,
+              "messages": [
+                [
+                  "execution_start",
+                  {
+                    "prompt_id": "13fa2aac-8dd8-417d-8589-85073f31f7b8",
+                    "timestamp": 1794745234901
+                  }
+                ],
+                [
+                  "execution_cached",
+                  {
+                    "nodes": [
+                      "340:288",
+                      "340:289",
+                      "340:298",
+                      "340:308",
+                      "340:314",
+                      "340:330",
+                      "340:333",
+                      "340:335",
+                      "340:305",
+                      "340:301",
+                      "340:299",
+                      "340:304",
+                      "340:323",
+                      "340:324",
+                      "340:313",
+                      "340:293",
+                      "340:317",
+                      "340:318",
+                      "340:285#0",
+                      "340:286#0",
+                      "340:331#0",
+                      "340:302#0",
+                      "340:329#0"
+                    ],
+                    "prompt_id": "13fa2aac-8dd8-417d-8589-85073f31f7b8",
+                    "timestamp": 1794745235194
+                  }
+                ],
+                [
+                  "execution_success",
+                  {
+                    "prompt_id": "13fa2aac-8dd8-417d-8589-85073f31f7b8",
+                    "timestamp": 1794745328674
+                  }
+                ]
+              ]
+            },
+            "save_nodes": {
+              "images": [
+                {
+                  "filename": "batch_408c7da2_0_00001_.mp4",
+                  "subfolder": "follow",
+                  "type": "output",
+                  "metadata": {
+                    "kind": "video",
+                    "width": 1280,
+                    "height": 704,
+                    "duration": 1.7083333333333333,
+                    "fps": 24.0,
+                    "frame_count": 41
+                  },
+                  "id": "8ff03d12-637d-4f71-94e8-dc3ade248329"
+                }
+              ],
+              "animated": [
+                true
+              ]
+            },
+            "seed": 6579301676547
+          }
+        ]
+      }
+    ],
+    "new_tts_calls": 0
+  },
+  {
+    "start": 1794745412.0849154,
+    "wall_seconds": 129.54,
+    "jobs": [
+      {
+        "label": "45",
+        "device": "main",
+        "prompt": "A 2.71-second continuous single-person live-action portrait. Exactly one woman is visible throughout. The frame edges show only the empty park scenery. Her eyeline stays level at a fixed point just outside screen left. She speaks invitingly with a restrained amused smile that lifts her cheeks. Her jaw and lips continuously articulate the supplied recording, with clear changes between syllables. Her shoulders move with one small head tilt while she speaks. The head tilt and smile develop once across both phrases, flowing through the brief pause. The last word finishes before the lips relax into a small smile. The same woman remains in the same spot, in one continuous medium view.\nscene: An eye-level live-action view of riverside bench. a grassy lawn in a riverside city park in Seoul at sunset, the lawn and the riverside path empty: a long bridge and the wide river in the distance, a picnic mat with convenience-store bags and a few cans on it, city towers on the far bank, low warm sunset light. Keep the location in the first frame. Ambient color reflects subtly on hair and clothing; skin texture, shadows and focus falloff belong to the same photographed scene.\ncharacter: the same face, proportions, skin tone and hair as in the first frame, a young woman; wearing a chin-length dark brown bob haircut with wispy side-swept bangs framing the face; a sheer grey track jacket with white side stripes over a white-collared shirt, a thin gold necklace, a black shoulder-bag strap\naudio: Follow the supplied recording exactly; keep its first sound, natural pause and final consonant.\nenvironment motion: Visible soft wind rustles the slender willow leaves throughout the take. Small ripples travel across the river, carrying shimmering sunset reflections. Loose strands of hair and the fabric edge flutter gently in the same breeze. The air, leaves, water and actor all belong to this single live outdoor moment.\ncamera: A steady eye-level medium composition with a fixed focal length. The viewpoint stays close to its initial position, showing the same bench, bridge and skyline. The actor performs naturally within this frame. Trees stay rooted and the solid bench and buildings retain their shape. Exactly one person is visible, with empty park scenery around the edges.",
+        "seed": 9856892754532,
+        "pin_end": 0.3,
+        "prior_pin_end": 0.3,
+        "image_sha256": "bb2090d4cd0f88b154dffa7cd0ed08387f70b25fda2fc364081ed6743938b54f",
+        "guide_sha256": "bad95b7d330d070312b3dc04053f7dbcf3ae32657df9c2b1f4c7d891b10ed991",
+        "render_seconds": 3.3333333333333335,
+        "final_frames": 65,
+        "new_tts_calls": 0,
+        "start": 1794745412.0849154,
+        "seconds": 34.12,
+        "device_name": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+        "raw_sha256": "80978fcf83a3962af72f0321ba38ffd6189ab17452406cac922a74eb99f2de71",
+        "history": [
+          {
+            "prompt_id": "ba648421-4b47-419a-9f24-c42f15a2a005",
+            "status": {
+              "status_str": "success",
+              "completed": true,
+              "messages": [
+                [
+                  "execution_start",
+                  {
+                    "prompt_id": "ba648421-4b47-419a-9f24-c42f15a2a005",
+                    "timestamp": 1794745412312
+                  }
+                ],
+                [
+                  "execution_cached",
+                  {
+                    "nodes": [
+                      "340:288",
+                      "340:289",
+                      "340:298",
+                      "340:308",
+                      "340:314",
+                      "340:330",
+                      "340:333",
+                      "340:335",
+                      "340:305",
+                      "340:301",
+                      "340:299",
+                      "340:304",
+                      "340:323",
+                      "340:324",
+                      "340:313",
+                      "340:293",
+                      "340:317",
+                      "340:318",
+                      "340:349",
+                      "340:285#0",
+                      "340:286#0",
+                      "340:331#0",
+                      "340:302#0",
+                      "340:329#0"
+                    ],
+                    "prompt_id": "ba648421-4b47-419a-9f24-c42f15a2a005",
+                    "timestamp": 1794745412415
+                  }
+                ],
+                [
+                  "execution_success",
+                  {
+                    "prompt_id": "ba648421-4b47-419a-9f24-c42f15a2a005",
+                    "timestamp": 1794745445347
+                  }
+                ]
+              ]
+            },
+            "save_nodes": {
+              "images": [
+                {
+                  "filename": "batch_2597bb95_0_00001_.mp4",
+                  "subfolder": "follow",
+                  "type": "output"
+                }
+              ],
+              "animated": [
+                true
+              ]
+            },
+            "seed": 9856892754532
+          }
+        ]
+      },
+      {
+        "label": "7",
+        "device": "helper",
+        "prompt": "A single continuous 1.17-second live-action conversation, beginning from the supplied image. One actor maintains a natural three-quarter view toward a fixed point just outside screen left. He replies with a weary, unimpressed expression. He speaks the supplied line aloud with a readable moving jaw: each voiced syllable changes the lip shape, vowels open the mouth and the consonants briefly interrupt them. He naturally folds his forearms once, with a slight shoulder release. The gesture stays within the frame; his weight remains over the same spot. His head and neck move with his shoulders. His eyes stay on that same fixed point. After the final word, his mouth relaxes while the gesture settles.\nscene: An eye-level live-action view of tree-lined path. a grassy lawn in a riverside city park in Seoul at sunset, the lawn and the riverside path empty: a long bridge and the wide river in the distance, a picnic mat with convenience-store bags and a few cans on it, city towers on the far bank, low warm sunset light. Keep the location in the first frame. Ambient color reflects subtly on hair and clothing; skin texture, shadows and focus falloff belong to the same photographed scene.\ncharacter: the same face, proportions, skin tone and hair as in the first frame, a young man with short black hair; wearing a plain black crew-neck t-shirt\naudio: The supplied recording is the timing reference. The actor articulates every syllable in order, including pauses, then relaxes after the last audible sound. The voice and its timing are unchanged.\nenvironment motion: Visible soft wind rustles the slender willow leaves throughout the take. Small ripples travel across the river, carrying shimmering sunset reflections. Loose strands of hair and the fabric edge flutter gently in the same breeze. The air, leaves, water and actor all belong to this single live outdoor moment.\ncamera: A steady eye-level medium composition with a fixed focal length. The viewpoint stays close to its initial position, showing the same bench, bridge and skyline. The actor performs naturally within this frame. Trees stay rooted and the solid bench and buildings retain their shape. Exactly one person is visible, with empty park scenery around the edges.",
+        "seed": 6579301676547,
+        "pin_end": 0.3,
+        "prior_pin_end": 0.3,
+        "image_sha256": "27b5dea567a0c3891655462e7ec0fa3a656860014a63e9dc459b8cdea5576eb3",
+        "guide_sha256": "e7d8d2ce510fa5458f3ecefbf66a75e5cccdbed37e398926de8fbc7a3882798c",
+        "render_seconds": 1.6666666666666667,
+        "final_frames": 28,
+        "new_tts_calls": 0,
+        "start": 1794745412.0869238,
+        "seconds": 129.55,
+        "device_name": "cuda:0 NVIDIA GeForce RTX 4070 Ti SUPER : cudaMallocAsync",
+        "raw_sha256": "9d4c96a11363444c764f60355f5f87a26b20c4ac0da39dfeabcbb113c0cee5b6",
+        "history": [
+          {
+            "prompt_id": "211d7bc1-6f88-4461-9948-1b0d6fa1608f",
+            "status": {
+              "status_str": "success",
+              "completed": true,
+              "messages": [
+                [
+                  "execution_start",
+                  {
+                    "prompt_id": "211d7bc1-6f88-4461-9948-1b0d6fa1608f",
+                    "timestamp": 1794745414354
+                  }
+                ],
+                [
+                  "execution_cached",
+                  {
+                    "nodes": [
+                      "340:288",
+                      "340:289",
+                      "340:298",
+                      "340:308",
+                      "340:314",
+                      "340:330",
+                      "340:333",
+                      "340:335",
+                      "340:305",
+                      "340:301",
+                      "340:299",
+                      "340:304",
+                      "340:323",
+                      "340:324",
+                      "340:313",
+                      "340:293",
+                      "340:317",
+                      "340:318",
+                      "340:285#0",
+                      "340:286#0",
+                      "340:331#0",
+                      "340:302#0",
+                      "340:329#0"
+                    ],
+                    "prompt_id": "211d7bc1-6f88-4461-9948-1b0d6fa1608f",
+                    "timestamp": 1794745414558
+                  }
+                ],
+                [
+                  "execution_success",
+                  {
+                    "prompt_id": "211d7bc1-6f88-4461-9948-1b0d6fa1608f",
+                    "timestamp": 1794745541557
+                  }
+                ]
+              ]
+            },
+            "save_nodes": {
+              "images": [
+                {
+                  "filename": "batch_e620fc88_0_00001_.mp4",
+                  "subfolder": "follow",
+                  "type": "output",
+                  "metadata": {
+                    "kind": "video",
+                    "width": 1280,
+                    "height": 704,
+                    "duration": 1.7083333333333333,
+                    "fps": 24.0,
+                    "frame_count": 41
+                  },
+                  "id": "277bb5c5-e332-4b4d-a7f0-4a13959ea740"
+                }
+              ],
+              "animated": [
+                true
+              ]
+            },
+            "seed": 6579301676547
+          }
+        ]
+      }
+    ],
+    "new_tts_calls": 0
+  },
+  {
+    "start": 1794745573.800042,
+    "wall_seconds": 36.16,
+    "jobs": [
+      {
+        "label": "45",
+        "device": "main",
+        "prompt": "A 2.71-second continuous single-person live-action portrait. Exactly one woman is visible throughout. The frame edges show only the empty park scenery. Her eyeline stays level at a fixed point just outside screen left. She speaks invitingly with a restrained amused smile that lifts her cheeks. Her jaw and lips continuously articulate the supplied recording, with clear changes between syllables. Her shoulders move with one small head tilt while she speaks. The head tilt and smile develop once across both phrases, flowing through the brief pause. The last word finishes before the lips relax into a small smile. The same woman remains in the same spot, in one continuous medium view.\nscene: An eye-level live-action view of riverside bench. a grassy lawn in a riverside city park in Seoul at sunset, the lawn and the riverside path empty: a long bridge and the wide river in the distance, a picnic mat with convenience-store bags and a few cans on it, city towers on the far bank, low warm sunset light. Keep the location in the first frame. Ambient color reflects subtly on hair and clothing; skin texture, shadows and focus falloff belong to the same photographed scene.\ncharacter: the same face, proportions, skin tone and hair as in the first frame, a young woman; wearing a chin-length dark brown bob haircut with wispy side-swept bangs framing the face; a sheer grey track jacket with white side stripes over a white-collared shirt, a thin gold necklace, a black shoulder-bag strap\naudio: Follow the supplied recording exactly; keep its first sound, natural pause and final consonant.\nenvironment motion: A light breeze moves the willow leaf tips in soft uneven waves. The river carries small moving ripples and changing sunlight reflections. The same light breeze gently lifts a few loose hairs and the edge of the actor's clothing. The trees, water and actor move naturally together within one continuous outdoor scene. The background retains photographic depth and fine texture while it moves.\ncamera: Nearly stationary handheld medium framing. The operator's breathing produces one tiny, slow sway while maintaining the same view and subject size. The same bench, bridge and skyline stay visible throughout; their solid shapes and perspective remain coherent. The actor, foreground and background share that small camera movement. Exactly one person is visible, with empty park scenery around the edges.",
+        "seed": 9856892754532,
+        "pin_end": 0.15,
+        "prior_pin_end": 0.3,
+        "image_sha256": "bb2090d4cd0f88b154dffa7cd0ed08387f70b25fda2fc364081ed6743938b54f",
+        "guide_sha256": "bad95b7d330d070312b3dc04053f7dbcf3ae32657df9c2b1f4c7d891b10ed991",
+        "render_seconds": 3.3333333333333335,
+        "final_frames": 65,
+        "new_tts_calls": 0,
+        "start": 1794745573.800042,
+        "seconds": 36.16,
+        "device_name": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+        "raw_sha256": "a9ed259064a9897214bb43bf7b09801e10b971773da121e0552f3088dcbaaf73",
+        "history": [
+          {
+            "prompt_id": "712a6b97-e322-4bae-ad9b-719782cd656d",
+            "status": {
+              "status_str": "success",
+              "completed": true,
+              "messages": [
+                [
+                  "execution_start",
+                  {
+                    "prompt_id": "712a6b97-e322-4bae-ad9b-719782cd656d",
+                    "timestamp": 1794745574029
+                  }
+                ],
+                [
+                  "execution_cached",
+                  {
+                    "nodes": [
+                      "340:288",
+                      "340:289",
+                      "340:298",
+                      "340:308",
+                      "340:314",
+                      "340:330",
+                      "340:333",
+                      "340:335",
+                      "340:305",
+                      "340:301",
+                      "340:299",
+                      "340:304",
+                      "340:323",
+                      "340:324",
+                      "340:313",
+                      "340:293",
+                      "340:317",
+                      "340:318",
+                      "340:349",
+                      "340:285#0",
+                      "340:286#0",
+                      "340:331#0",
+                      "340:302#0",
+                      "340:329#0"
+                    ],
+                    "prompt_id": "712a6b97-e322-4bae-ad9b-719782cd656d",
+                    "timestamp": 1794745574131
+                  }
+                ],
+                [
+                  "execution_success",
+                  {
+                    "prompt_id": "712a6b97-e322-4bae-ad9b-719782cd656d",
+                    "timestamp": 1794745609128
+                  }
+                ]
+              ]
+            },
+            "save_nodes": {
+              "images": [
+                {
+                  "filename": "batch_5dafcaba_0_00001_.mp4",
+                  "subfolder": "follow",
+                  "type": "output"
+                }
+              ],
+              "animated": [
+                true
+              ]
+            },
+            "seed": 9856892754532
+          }
+        ]
+      }
+    ],
+    "new_tts_calls": 0
+  }
+]

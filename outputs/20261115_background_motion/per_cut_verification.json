@@ -1,0 +1,26 @@
+[
+  {
+    "cut": 4,
+    "class_": "near",
+    "sync_ms": 0,
+    "closed": 1,
+    "voiced": 14,
+    "multiple_faces": 0
+  },
+  {
+    "cut": 5,
+    "class_": "near",
+    "sync_ms": 0,
+    "closed": 3,
+    "voiced": 18,
+    "multiple_faces": 0
+  },
+  {
+    "cut": 7,
+    "class_": "near",
+    "sync_ms": -40,
+    "closed": 0,
+    "voiced": 12,
+    "multiple_faces": 0
+  }
+]
