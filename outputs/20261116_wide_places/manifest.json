@@ -632,8 +632,8 @@
     },
     {
       "file": "evidence/browser_playback.json",
-      "bytes": 543,
-      "sha256": "fe163bacb36c158e5e443c9613dde188b2e42a387ebb38542783247cbf4c5b84"
+      "bytes": 531,
+      "sha256": "dfb39c658ecd32a3c160171301454354c1b89230def3afa9d578b88848d17349"
     },
     {
       "file": "evidence/campus_A1_v1_graph.json",
