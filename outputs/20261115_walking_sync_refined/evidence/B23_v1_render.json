@@ -1,0 +1,23 @@
+{
+  "label": "B23_v1",
+  "actor": "B",
+  "cuts": [
+    2,
+    3
+  ],
+  "head": 4,
+  "visible_frames": 72,
+  "spoken_frames": 72,
+  "stop_tail_frames": 0,
+  "context_frames": 0,
+  "render_duration": 3.6666666666666665,
+  "seed": 486112440,
+  "prompt": "A continuous medium tracking shot of the man walking and speaking naturally. He clearly speaks the supplied audio, opening and closing the lips for each syllable, with accurate visible jaw and lip articulation and brief rests in the pauses. Both eyes and the entire mouth remain visible in a gentle three-quarter face angle. He walks slowly toward screen left with short even steps, about one step every seven tenths of a second. The pelvis rises and falls slightly with weight transfer; shoulders counter-rotate gently, arms swing loosely and the head moves naturally with the gait. The camera travels smoothly beside him at the same speed, retaining the initial head-to-thigh framing and facial size. The path and nearby bench pass slowly to screen right, with slower movement of the distant skyline, coherent perspective and stable geometry. The walking companions remain close alongside each other at an ordinary conversational distance, all outside the image; only the current speaker is visible. He speaks to an offscreen companion at a nearby eyeline just left of the lens, never turning into a full profile. Same person, clothes and soft sunlight throughout. Relaxed continuous movement, one take, fixed lens, no camera orbit or zoom.",
+  "start": 1794751599.8071306,
+  "seconds": 52.59,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "5662632757731ecb92a65b7aa33153b0668eec9bc50cb1d0b81d9491f0991c70",
+  "new_tts_calls": 0,
+  "stop_target": false
+}

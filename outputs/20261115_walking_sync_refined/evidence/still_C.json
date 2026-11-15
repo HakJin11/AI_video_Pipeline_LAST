@@ -1,0 +1,8 @@
+{
+  "actor": "C",
+  "prompt": "A photorealistic medium tracking-shot film still on the same riverside promenade as image 1, with ONLY the man from image 2. Frame from the top of the head down to just above the knees. The face is large and clearly readable, both eyes and the full mouth visible. The camera is in front and to the side of the walking direction, viewing the face at a gentle thirty-degree three-quarter angle, not a profile. The person is mid-stride walking diagonally toward screen left. The shoulders and hips follow the walking direction naturally. The face is angled slightly toward a close friend immediately beside the camera at screen left, not into the lens. Keep the person at screen center, head near the upper fifth, hips visible and room for the arms. Preserve the exact identity, hairstyle and natural proportions of image 2; wear blue-and-white striped open overshirt over a white T-shirt and dark trousers, no bag. The same bench, riverside railing, willow trees, bridge and skyline from image 1 are visible behind the person, at a natural photographic perspective. Soft afternoon sunlight, realistic skin texture, consistent shadows and depth of field, relaxed conversational expression, natural walking arm swing. One person only, no text, no extra faces or limbs. Match image 1 exactly for camera angle, framing, subject size, head position, stride phase and background geometry; change only the actor and their clothes.",
+  "seed": 819246687,
+  "start": 1794751776.0890262,
+  "seconds": 22.58,
+  "sha256": "82898c8c3899571527386b610b33b64443e7bcbadd17f1108cc5c10c5eefa230"
+}

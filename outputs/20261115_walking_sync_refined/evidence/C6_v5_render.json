@@ -1,0 +1,25 @@
+{
+  "label": "C6_v5",
+  "actor": "C",
+  "cuts": [
+    6
+  ],
+  "head": 4,
+  "visible_frames": 33,
+  "spoken_frames": 33,
+  "stop_tail_frames": 0,
+  "context_frames": 0,
+  "render_duration": 2.0,
+  "seed": 21468734056644,
+  "prompt": "A single continuous live-action medium shot of one young man. He speaks the supplied Korean sentence aloud in a conversational tone. His lips change shape on every syllable in order, with natural opening and closing, and relax after the final sound. His face remains clearly visible at the same three-quarter angle. He walks slowly left with short regular steps, relaxed shoulders and natural arm swing. The camera tracks left alongside him, keeping the same subject size and composition as the first image. The bench and path shift slowly right behind him. Keep the same face, clothes and realistic park. Exactly one person with empty scenery at the edges, one take, no camera turn or zoom.",
+  "start": 1794752704.3222277,
+  "seconds": 29.81,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "570f4603deb5c8e5d64bf7bc9e2a1ac77532fc3d169a50a34e122d1f9c67b811",
+  "new_tts_calls": 0,
+  "stop_target": false,
+  "end_target": false,
+  "guide_gain": 1.0,
+  "guide_tempo": 1.0
+}

@@ -1,0 +1,19 @@
+{
+  "selected_video_jobs": 6,
+  "all_video_jobs": 21,
+  "selected_video_request_seconds": 215.5,
+  "all_video_request_seconds": 771.34,
+  "still_request_seconds": 172.6,
+  "last_assembly_and_full_audit_seconds": 27.28,
+  "last_face_audit_seconds": 17.78,
+  "comparison_seconds": 1.83,
+  "measurement_started_at": 1794751433.044512,
+  "completed_at": 1794753805.1615307,
+  "worker_devices": [
+    "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync"
+  ],
+  "helper_note": "Helper was occupied by a separate job at the checks; no helper jobs were interrupted or attributed to this experiment.",
+  "not_a_single_request_benchmark": true,
+  "elapsed_since_measured_start_seconds": 2372.12,
+  "elapsed_since_first_script_created_seconds": 2547.03
+}

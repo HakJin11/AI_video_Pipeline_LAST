@@ -1,0 +1,8 @@
+[
+  {"trial":"A1_v1_h1","raw":"A1_v1","actor":"A","cuts":[1],"head":1},
+  {"trial":"B23_v3_h0","raw":"B23_v3","actor":"B","cuts":[2,3],"head":0},
+  {"trial":"A45_v3_h0","raw":"A45_v3","actor":"A","cuts":[4,5],"head":0},
+  {"trial":"C6_v6_h1","raw":"C6_v6","actor":"C","cuts":[6],"head":1},
+  {"trial":"B7_v1_h5","raw":"B7_v1","actor":"B","cuts":[7],"head":5},
+  {"trial":"A8stop_v5_h2","raw":"A8stop_v5","actor":"A","cuts":[8],"head":2}
+]

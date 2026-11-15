@@ -1,0 +1,72 @@
+{
+  "selected": [
+    {
+      "raw": "A1_v1",
+      "source_image": "A.png",
+      "source_sha256": "26c705ce51fde393425c245783f374fe59aeec90f6891fdafab9fee7b655abe2",
+      "guide": "A1_v1.wav",
+      "guide_sha256": "531e2bbc73a77fae7f71a7e296358dfbb2ddb3910390c6c7b37b97814c256fa5",
+      "default_negative": false,
+      "guide_tempo": 1,
+      "guide_gain": 1,
+      "final_head": 1
+    },
+    {
+      "raw": "B23_v3",
+      "source_image": "B_closer.png",
+      "source_sha256": "4b6c48231dd5834713c707b5562accd275cd0d87f297870ecec86fd6c67e387d",
+      "guide": "B23_v3.wav",
+      "guide_sha256": "624c26fcdb4552df1c70ae27569f00df79eec07e68f1ea7dde90e5a770ea1328",
+      "default_negative": true,
+      "guide_tempo": 1,
+      "guide_gain": 1,
+      "final_head": 0
+    },
+    {
+      "raw": "A45_v3",
+      "source_image": "A_closer_walk.png",
+      "source_sha256": "e0239046e81633fc0de19eef8df513c903530579ef4889efbd943f54b4e07c06",
+      "guide": "A45_v3.wav",
+      "guide_sha256": "c4632dbd11c5cb42cac79fd622de7661bce9f302e87bd9b4586da255a7381f2b",
+      "default_negative": true,
+      "guide_tempo": 1,
+      "guide_gain": 1,
+      "final_head": 0
+    },
+    {
+      "raw": "C6_v6",
+      "source_image": "C_closer.png",
+      "source_sha256": "8dc259d989c99de04a8133d93e34eda5aec47b9c8f2d0b85bc53da71c13d8237",
+      "guide": "C6_v6.wav",
+      "guide_sha256": "cb06131ef9ecd1330e0805f29b94a27521f1cc1933718292e564d12391446f70",
+      "default_negative": true,
+      "guide_tempo": 1,
+      "guide_gain": 1,
+      "final_head": 1
+    },
+    {
+      "raw": "B7_v1",
+      "source_image": "context_B7_v1/frame_01.png",
+      "source_sha256": "af5cf8fda0d60a1e20e0d32eed8792bd29d15978f517a2a8ebe7f306ba43b694",
+      "guide": "B7_v1.wav",
+      "guide_sha256": "2966f0f84d0012ba48a309ad609f916ec47cb576b57132b4b463d1b58dcf5d5d",
+      "default_negative": false,
+      "guide_tempo": 1,
+      "guide_gain": 1,
+      "final_head": 5
+    },
+    {
+      "raw": "A8stop_v5",
+      "source_image": "A_walk_end.png",
+      "source_sha256": "e2f225f4428c7c98060411742cf3d63357c84e3df55ec88fab2f2e703426e390",
+      "guide": "A8stop_v5.wav",
+      "guide_sha256": "432716564608e2b864c06cb670a67e8fb8ceafdddf9a17ebddb9ea5825f105ea",
+      "default_negative": true,
+      "guide_tempo": 1,
+      "guide_gain": 1,
+      "final_head": 2
+    }
+  ],
+  "B7_context_note": "B7_v1 was made with nine previous image frames and 9000 silent audio samples before the new line. The later script version uses previous voice instead; replay the saved WAV for this exact trial.",
+  "A8_stop_note": "A8stop_v5 uses A_walk_end.png at source and guide frame 49 plus final frame, strength 1.0."
+}

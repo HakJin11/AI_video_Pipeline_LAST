@@ -1,0 +1,9 @@
+import render_trial as r
+import time,json
+a45=json.loads((r.D/'evidence/A45_v2_render.json').read_text(encoding='utf8'));a45['head']=0
+r.ff(['-i',r.D/'raw/A45_v2.mp4','-vf','select=eq(n\\,64)','-frames:v','1',r.D/'inputs/stop_source.png'])
+prompt='The exact same woman has just finished walking and now stands comfortably in this same position, with relaxed shoulders, arms resting naturally at her sides and lips softly closed. Preserve her exact face, hairstyle, clothing, body size, image position and camera angle. Keep the entire park, bench, river and bridge unchanged. Natural standing posture and gentle breathing, exactly one woman, no additional person, no text.'
+with r.comfy_client.render_session(),r.comfy_client.gpu_turn('standing-target'):
+ t=time.monotonic();start=time.time();r.fr._qwen_edit1(r.D/'inputs/stop_source.png',prompt,r.D/'inputs/standing_end.png',485917321);r.put(r.D/'evidence/still_standing_end.json',dict(prompt=prompt,start=start,seconds=round(time.monotonic()-t,2)))
+r.render('A8stop','main','_v1',previous=a45,seed=21468734056644,stop_target=r.D/'inputs/standing_end.png')
+r.render('C6','main','_v4',seed=21468734056644,guide_tempo=.75,prompt_override='A continuous medium tracking shot of exactly one young man in a striped overshirt. He speaks the supplied sentence naturally with clear, changing lip shapes and relaxed conversational expression. His mouth briefly closes between syllables and opens naturally on vowels, without holding a surprised open-mouth pose. He walks slowly to screen left with short unhurried steps and gentle shoulder and arm movement. The camera tracks left beside him at the same pace, keeping his face centered and both eyes visible. Same person and clothing, empty riverside park, coherent slowly moving background, no cut or zoom.')

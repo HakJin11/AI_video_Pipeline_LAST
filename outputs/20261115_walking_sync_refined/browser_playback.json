@@ -1,0 +1,20 @@
+{
+  "url": "http://127.0.0.1:8010/media/follow/1677/walking_sync_revision/index.html",
+  "videos": [
+    {
+      "id": "final",
+      "duration": 12.458333,
+      "currentTime": 12.458333,
+      "ended": true,
+      "error": null
+    },
+    {
+      "id": "compare",
+      "duration": 12.458333,
+      "currentTime": 12.458333,
+      "ended": true,
+      "error": null
+    }
+  ],
+  "observed_with": "CUA browser video elements after native playback"
+}

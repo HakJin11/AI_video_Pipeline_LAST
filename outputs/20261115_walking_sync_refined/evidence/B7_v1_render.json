@@ -1,0 +1,22 @@
+{
+  "label": "B7_v1",
+  "actor": "B",
+  "cuts": [
+    7
+  ],
+  "head": 9,
+  "visible_frames": 28,
+  "spoken_frames": 28,
+  "stop_tail_frames": 0,
+  "context_frames": 9,
+  "render_duration": 2.0,
+  "seed": 6579301676547,
+  "prompt": "Medium tracking shot. The man in the image talks expressively with accurate lip movements synchronized to the supplied voice. He keeps the face angled gently toward screen left with both eyes and mouth clearly visible while walking slowly left. The camera follows him at the same relaxed walking speed, keeping the same framing and subject size. Short even strides, gentle natural shoulder sway and arm swing. The path, bench and trees move slowly right behind the actor with coherent parallax. Exactly one person throughout, empty park edges. Same face, clothes and lighting, one continuous take.",
+  "start": 1794752038.0711124,
+  "seconds": 27.58,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "9b23f5ac25b266b585f90c7be9e888ce74cb059744949173b575cfdb5bd70e2d",
+  "new_tts_calls": 0,
+  "stop_target": false
+}

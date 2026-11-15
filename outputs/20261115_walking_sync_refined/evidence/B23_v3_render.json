@@ -1,0 +1,26 @@
+{
+  "label": "B23_v3",
+  "actor": "B",
+  "cuts": [
+    2,
+    3
+  ],
+  "head": 4,
+  "visible_frames": 72,
+  "spoken_frames": 72,
+  "stop_tail_frames": 0,
+  "context_frames": 0,
+  "render_duration": 3.6666666666666665,
+  "seed": 33806045047502,
+  "prompt": "A single continuous three-second candid live-action conversation shot of the young man in a black T-shirt. He delivers BOTH supplied phrases aloud, beginning with a weary exclamation and then asking a casual question. His lips and jaw visibly articulate the first phrase as well as the second phrase. The visible speaker follows the supplied voice: lips round or spread with the vowels, briefly meet on lip-closed sounds and open again with the next voiced beat. The jaw moves naturally; the eyes and cheeks carry the emotion during speech. He looks slightly unimpressed, with softly lifted eyebrows, but speaks naturally without pressing his lips together. He walks slowly left with short unhurried steps and a relaxed arm swing, the head and shoulders moving together with his gait. The camera tracks smoothly alongside at the same speed, keeping his face centered and the same size. The nearby bench and path pass slowly right behind him with coherent parallax. His face remains at a readable three-quarter angle, eyes toward the same point just outside screen left. After the final word his mouth relaxes. Same person, black shirt, park and lighting. Exactly one person, empty frame edges, no cut or zoom.",
+  "start": 1794753321.1764107,
+  "seconds": 37.73,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "3a8f5b566eefbaab4e23e66dd11235a47634ae32f9fc5e96e38196df8f5662a3",
+  "new_tts_calls": 0,
+  "stop_target": false,
+  "end_target": false,
+  "guide_gain": 1.0,
+  "guide_tempo": 1.0
+}

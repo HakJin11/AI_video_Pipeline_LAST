@@ -1,0 +1,23 @@
+{
+  "label": "A45_v1",
+  "actor": "A",
+  "cuts": [
+    4,
+    5
+  ],
+  "head": 9,
+  "visible_frames": 65,
+  "spoken_frames": 65,
+  "stop_tail_frames": 0,
+  "context_frames": 9,
+  "render_duration": 3.6666666666666665,
+  "seed": 21468734056644,
+  "prompt": "Medium tracking shot. The woman in the image talks expressively with accurate lip movements synchronized to the supplied voice. She keeps the face angled gently toward screen left with both eyes and mouth clearly visible while walking slowly left. The camera follows her at the same relaxed walking speed, keeping the same framing and subject size. Short even strides, gentle natural shoulder sway and arm swing. The path, bench and trees move slowly right behind the actor with coherent parallax. Exactly one person throughout, empty park edges. Same face, clothes and lighting, one continuous take.",
+  "start": 1794751972.9811506,
+  "seconds": 35.28,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "2c5a8f650fa7c9fa55cddfcf430920dcb9d061558568e17a9443de7a098aafe3",
+  "new_tts_calls": 0,
+  "stop_target": false
+}

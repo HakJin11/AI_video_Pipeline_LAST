@@ -1,0 +1,26 @@
+{
+  "label": "A45_v3",
+  "actor": "A",
+  "cuts": [
+    4,
+    5
+  ],
+  "head": 4,
+  "visible_frames": 65,
+  "spoken_frames": 65,
+  "stop_tail_frames": 0,
+  "context_frames": 0,
+  "render_duration": 3.3333333333333335,
+  "seed": 9856892754532,
+  "prompt": "A single continuous live-action medium dialogue shot of one woman continuing the walking pose in the supplied image. She speaks both supplied phrases with a friendly, persuasive expression. Her lips and jaw articulate each syllable clearly, including the second phrase, with the brief recorded pause between phrases. Vowels open the mouth naturally, consonants briefly interrupt them, and her mouth relaxes only after the final audible sound. She walks slowly toward screen left with short even steps, gentle shoulder sway and a relaxed swing of the free arm; her shoulder bag moves with the body. The camera moves left alongside at the same walking speed, preserving the initial size and gentle three-quarter face angle. The nearby bench and path pass slowly right behind her, while the distant skyline shifts less. Same woman, hair, jacket and park, exactly one person with empty edges. No zoom, cut or sudden change of direction.",
+  "start": 1794753559.0018885,
+  "seconds": 34.61,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "8ae328d187f5484fcba2f26bf0257223bb08ad8d7824abb2fc0c7a433ed69877",
+  "new_tts_calls": 0,
+  "stop_target": false,
+  "end_target": false,
+  "guide_gain": 1.0,
+  "guide_tempo": 1.0
+}

@@ -1,0 +1,25 @@
+{
+  "label": "C6_v6",
+  "actor": "C",
+  "cuts": [
+    6
+  ],
+  "head": 4,
+  "visible_frames": 33,
+  "spoken_frames": 33,
+  "stop_tail_frames": 0,
+  "context_frames": 0,
+  "render_duration": 2.0,
+  "seed": 66825910023101,
+  "prompt": "A 1.38-second candid live-action conversation shot, continuing from the supplied first frame. The single actor keeps the established three-quarter angle and focuses at eye height just beyond the left edge. The face stays readable in the selected framing. The visible speaker follows the supplied voice: lips round or spread with the vowels, briefly meet on lip-closed sounds and open again with the next voiced beat. The jaw moves naturally; the eyes and cheeks carry the emotion during speech. The face and body carry one thought through the shot, with natural residual movement. The speaker holds a look of slight annoyance with his eyebrows lifted. While walking slowly left, he briefly turns one palm upward in a small conversational gesture. The upper body inclines a few degrees toward the conversation, with the head carried at the same height and the face remaining about the same size in frame. His shoulders and hips sway naturally with short slow steps.\nThe supplied voice is the exact timing reference; mouth shapes follow every syllable and relax at the end. Camera: a smooth leftward tracking shot at his slow walking speed, preserving the initial face size and three-quarter angle. The nearby bench shifts right, with coherent background parallax. Exactly one speaker in the same empty riverside park, same face and clothing, continuous take.",
+  "start": 1794752865.84993,
+  "seconds": 31.81,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "d828b8091cdc865c018bb996ea99449e3bb8a326a78cd5d9320f8ef01d38b389",
+  "new_tts_calls": 0,
+  "stop_target": false,
+  "end_target": false,
+  "guide_gain": 1.0,
+  "guide_tempo": 1.0
+}

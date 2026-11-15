@@ -1,0 +1,8 @@
+import prepare_cast as p
+import time,shutil
+with p.comfy_client.render_session(),p.comfy_client.gpu_turn('repair-cast-reference'):
+ for actor in ['A','C']:
+  dest=p.D/f'inputs/{actor}.png';shutil.copy2(dest,p.D/f'inputs/{actor}_rejected.png')
+  src=p.S/'inputs/A.png' if actor=='A' else p.D/'inputs/C_rejected.png'
+  prompt=('Move the camera closer to frame the exact same woman from the top of her head to her mid thighs, with both hands visible. Preserve her exact female face, straight shoulder-length dark hair with bangs, gray casual zip jacket over pale blue collared shirt, black shoulder bag and dark trousers. She is in the middle of a relaxed short step toward screen left. Her face remains in a readable three-quarter front view, with both eyes and the whole mouth visible, looking slightly left of the lens. Keep the same riverside park, bench, bridge, willow foliage and sunlight. A natural location photograph with exactly one woman. No other person, no foreground shoulder, no man, no text.' if actor=='A' else 'Remove the blurred head and shoulder at the left edge completely and reconstruct the empty park scenery behind them. Keep only the striped-shirt man in the center. Do not change his face, hair, clothes, pose, size or position. Keep the bench, river, bridge, trees and lighting exactly the same. Empty scenery at both edges. No other person or body part, no text.')
+  t=time.monotonic();start=time.time();p.fr._qwen_edit1(src,prompt,dest,48518100+ord(actor));rec=dict(actor=actor,prompt=prompt,start=start,seconds=round(time.monotonic()-t,2),sha256=p.sha(dest));p.put(p.D/f'evidence/still_{actor}_repair.json',rec);print(actor,rec['seconds'],flush=True)

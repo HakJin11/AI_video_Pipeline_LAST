@@ -1,0 +1,9 @@
+{
+  "source_raw": "A8stop_v4",
+  "original_head": 4,
+  "head": 1,
+  "guide_tempo": 1.0,
+  "visual_delay_ms": 125.0,
+  "audio_changed": false,
+  "frames": 70
+}

@@ -1,0 +1,24 @@
+{
+  "label": "C6_v3",
+  "actor": "C",
+  "cuts": [
+    6
+  ],
+  "head": 4,
+  "visible_frames": 33,
+  "spoken_frames": 33,
+  "stop_tail_frames": 0,
+  "context_frames": 0,
+  "render_duration": 2.0,
+  "seed": 6579301676547,
+  "prompt": "A medium tracking shot of one young man in a striped shirt. He is talking aloud throughout the supplied recording. His jaw drops on the vowels, lips round and close with the consonants, cheeks and eyebrows move naturally with the speech. He articulates the entire utterance clearly, then relaxes his mouth. He walks at a slow, even conversational pace toward screen left with relaxed arm swing, while the camera moves alongside at the same speed. Maintain the starting three-quarter face angle and subject size. Only one man, empty park around him, stable river and bench, no cut or zoom.",
+  "start": 1794752272.3783178,
+  "seconds": 45.52,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "dfb35b848b5dba7009dcbbdbc9a406ceb3dc3fc34ef7df32d3757f5283c89f77",
+  "new_tts_calls": 0,
+  "stop_target": false,
+  "end_target": false,
+  "guide_gain": 1.278568003835704
+}

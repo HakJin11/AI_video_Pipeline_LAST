@@ -1,0 +1,1 @@
+실험 중 사용한 스크립트를 보관한 폴더입니다. 독립 실행 패키지가 아닙니다. 원래 AI_video_Pipeline 작업 폴더, 기존 ComfyUI 모델과 앱 환경, 원본 1677 음성이 필요합니다. 스크립트의 D/R 경로는 원래 outputs 날짜 폴더 기준입니다. 스크립트가 시험 도중 바뀌었으므로 정확한 재현에는 selected_render_records.json, input_provenance.json, 저장된 inputs WAV/PNG와 raw 영상을 함께 사용해야 합니다. B7_v1의 접두 음성은 특히 저장된 WAV를 사용하십시오. 운영 설정 변경이나 대량 재실행을 자동 승인하는 파일이 아닙니다.

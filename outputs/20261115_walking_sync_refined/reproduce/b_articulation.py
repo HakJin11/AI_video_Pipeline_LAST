@@ -1,0 +1,8 @@
+import render_trial as r
+import json
+old=json.loads((r.R/'ouputd/20261114_자연연기_보드게임/준비.json').read_text(encoding='utf8'))['cuts'][1]
+r.ff(['-i',r.D/'inputs/B.png','-vf','crop=1000:562:310:0,scale=1280:720','-frames:v','1',r.D/'inputs/B_closer.png'])
+prompt=('A single continuous three-second candid live-action conversation shot of the young man in a black T-shirt. He delivers BOTH supplied phrases aloud, beginning with a weary exclamation and then asking a casual question. His lips and jaw visibly articulate the first phrase as well as the second phrase. '
+'The visible speaker follows the supplied voice: lips round or spread with the vowels, briefly meet on lip-closed sounds and open again with the next voiced beat. The jaw moves naturally; the eyes and cheeks carry the emotion during speech. He looks slightly unimpressed, with softly lifted eyebrows, but speaks naturally without pressing his lips together. '
+'He walks slowly left with short unhurried steps and a relaxed arm swing, the head and shoulders moving together with his gait. The camera tracks smoothly alongside at the same speed, keeping his face centered and the same size. The nearby bench and path pass slowly right behind him with coherent parallax. His face remains at a readable three-quarter angle, eyes toward the same point just outside screen left. After the final word his mouth relaxes. Same person, black shirt, park and lighting. Exactly one person, empty frame edges, no cut or zoom.')
+r.render('B23','main','_v3',seed=old['seed'],source_override=r.D/'inputs/B_closer.png',prompt_override=prompt,use_default_negative=True)

@@ -1,0 +1,189 @@
+{
+  "seconds": 20.22,
+  "cuts": [
+    {
+      "cut": 1,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 16,
+      "voiced": 16,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          6.16
+        ],
+        "valid": [
+          0,
+          5.9
+        ],
+        "std": [
+          0,
+          5.57
+        ]
+      }
+    },
+    {
+      "cut": 2,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 13,
+      "voiced": 13,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -1,
+          1.99
+        ],
+        "valid": [
+          0,
+          1.62
+        ],
+        "std": [
+          0,
+          1.55
+        ]
+      }
+    },
+    {
+      "cut": 3,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 23,
+      "voiced": 23,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          2.67
+        ],
+        "valid": [
+          0,
+          3.58
+        ],
+        "std": [
+          0,
+          3.23
+        ]
+      }
+    },
+    {
+      "cut": 4,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 40,
+      "readable": 14,
+      "voiced": 14,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          1,
+          5.34
+        ],
+        "valid": [
+          1,
+          5.54
+        ],
+        "std": [
+          1,
+          5.11
+        ]
+      }
+    },
+    {
+      "cut": 5,
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 16,
+      "voiced": 18,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -3,
+          1.51
+        ],
+        "valid": [
+          1,
+          1.03
+        ],
+        "std": [
+          1,
+          0.86
+        ]
+      }
+    },
+    {
+      "cut": 6,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 21,
+      "voiced": 21,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          6.61
+        ],
+        "valid": [
+          0,
+          6.29
+        ],
+        "std": [
+          0,
+          5.78
+        ]
+      }
+    },
+    {
+      "cut": 7,
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 12,
+      "voiced": 12,
+      "closed": 6,
+      "sync": {
+        "fixed": [
+          -1,
+          3.68
+        ],
+        "valid": [
+          1,
+          2.14
+        ],
+        "std": [
+          0,
+          1.73
+        ]
+      }
+    },
+    {
+      "cut": 8,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 11,
+      "voiced": 11,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          8.86
+        ],
+        "valid": [
+          0,
+          6.1
+        ],
+        "std": [
+          0,
+          5.65
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "label": "C6_v2",
+  "actor": "C",
+  "cuts": [
+    6
+  ],
+  "head": 4,
+  "visible_frames": 33,
+  "spoken_frames": 33,
+  "stop_tail_frames": 0,
+  "context_frames": 0,
+  "render_duration": 2.0,
+  "seed": 486112440,
+  "prompt": "Medium tracking shot. The man in the image talks expressively with accurate lip movements synchronized to the supplied voice. He keeps the face angled gently toward screen left with both eyes and mouth clearly visible while walking slowly left. The camera follows him at the same relaxed walking speed, keeping the same framing and subject size. Short even strides, gentle natural shoulder sway and arm swing. The path, bench and trees move slowly right behind the actor with coherent parallax. Exactly one person throughout, empty park edges. Same face, clothes and lighting, one continuous take.",
+  "start": 1794752131.5594742,
+  "seconds": 28.88,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "51eac5168202628a1230c0c26aea32a32f655e4c14ecbed2e42b3ed291d14a0b",
+  "new_tts_calls": 0,
+  "stop_target": false
+}

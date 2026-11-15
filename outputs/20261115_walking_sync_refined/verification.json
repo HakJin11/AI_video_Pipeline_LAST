@@ -1,0 +1,206 @@
+{
+  "probe": {
+    "frames": 299,
+    "fps": 24.0,
+    "size": [
+      1280,
+      720
+    ],
+    "pts_uniform": true,
+    "video_len": 12.458333,
+    "audio_len": 10.458333,
+    "start_gap_ms": 0.0
+  },
+  "original_pcm_identical": true,
+  "new_tts_calls": 0,
+  "body_freezing": false,
+  "mouth_overlay": false,
+  "max_frame_mad": 1.3884877748842592,
+  "offline_assembly_audit_seconds": 27.28,
+  "cuts": [
+    {
+      "cut": 1,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 16,
+      "voiced": 16,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          6.39
+        ],
+        "valid": [
+          0,
+          5.95
+        ],
+        "std": [
+          0,
+          5.7
+        ]
+      }
+    },
+    {
+      "cut": 2,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 40,
+      "readable": 13,
+      "voiced": 13,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          2.51
+        ],
+        "valid": [
+          1,
+          2.51
+        ],
+        "std": [
+          1,
+          2.36
+        ]
+      }
+    },
+    {
+      "cut": 3,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 23,
+      "voiced": 23,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -1,
+          3.14
+        ],
+        "valid": [
+          0,
+          4.1
+        ],
+        "std": [
+          0,
+          3.6
+        ]
+      }
+    },
+    {
+      "cut": 4,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 14,
+      "voiced": 14,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          5.0
+        ],
+        "valid": [
+          0,
+          4.23
+        ],
+        "std": [
+          0,
+          3.71
+        ]
+      }
+    },
+    {
+      "cut": 5,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 18,
+      "voiced": 18,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          2.24
+        ],
+        "valid": [
+          0,
+          3.74
+        ],
+        "std": [
+          0,
+          3.46
+        ]
+      }
+    },
+    {
+      "cut": 6,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 21,
+      "voiced": 21,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          5.9
+        ],
+        "valid": [
+          0,
+          6.35
+        ],
+        "std": [
+          0,
+          5.98
+        ]
+      }
+    },
+    {
+      "cut": 7,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 12,
+      "voiced": 12,
+      "closed": 5,
+      "sync": {
+        "fixed": [
+          -1,
+          3.99
+        ],
+        "valid": [
+          0,
+          2.52
+        ],
+        "std": [
+          0,
+          2.25
+        ]
+      }
+    },
+    {
+      "cut": 8,
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 11,
+      "voiced": 11,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          8.78
+        ],
+        "valid": [
+          0,
+          5.92
+        ],
+        "std": [
+          0,
+          5.41
+        ]
+      }
+    }
+  ]
+}

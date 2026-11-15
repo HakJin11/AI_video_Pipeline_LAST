@@ -1,0 +1,25 @@
+{
+  "label": "A8stop_v3",
+  "actor": "A",
+  "cuts": [
+    8
+  ],
+  "head": 4,
+  "visible_frames": 70,
+  "spoken_frames": 22,
+  "stop_tail_frames": 48,
+  "context_frames": 0,
+  "render_duration": 3.6666666666666665,
+  "seed": 9856892754532,
+  "prompt": "Continuous medium tracking shot. The woman continues the slow walking movement already underway in the first image. She makes one small, unhurried step toward screen left while saying the supplied short request with accurate natural lip articulation. Her hips move forward over the stepping leg and her arms swing gently, while her shoulder bag follows with a small delayed sway. The camera follows her at the same slow speed. Immediately after the spoken phrase, she finishes that last step and settles to a standstill. Her shoulders and bag settle gradually, and the camera eases to a stop with her. She then stands and breathes naturally for the remaining second, mouth relaxed. Maintain a readable three-quarter face, the same person, clothing and park. Exactly one woman, no cuts or sudden body turns.",
+  "start": 1794752792.066775,
+  "seconds": 37.92,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "d1f2d6246c2a0d591beee429b735398a8af5040edd5a91f34075dd843e0f32f8",
+  "new_tts_calls": 0,
+  "stop_target": true,
+  "end_target": false,
+  "guide_gain": 1.0,
+  "guide_tempo": 1.0
+}

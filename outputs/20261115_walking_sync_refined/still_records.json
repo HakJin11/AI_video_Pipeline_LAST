@@ -1,0 +1,56 @@
+[
+  {
+    "actor": "A",
+    "prompt": "A photorealistic medium tracking-shot film still on the same riverside promenade as image 1, with ONLY the woman from image 2. Frame from the top of the head down to just above the knees. The face is large and clearly readable, both eyes and the full mouth visible. The camera is in front and to the side of the walking direction, viewing the face at a gentle thirty-degree three-quarter angle, not a profile. The person is mid-stride walking diagonally toward screen left. The shoulders and hips follow the walking direction naturally. The face is angled slightly toward a close friend immediately beside the camera at screen left, not into the lens. Keep the person at screen center, head near the upper fifth, hips visible and room for the arms. Preserve the exact identity, hairstyle and natural proportions of image 2; wear gray blazer, white collared shirt, dark trousers and her black shoulder bag. The same bench, riverside railing, willow trees, bridge and skyline from image 1 are visible behind the person, at a natural photographic perspective. Soft afternoon sunlight, realistic skin texture, consistent shadows and depth of field, relaxed conversational expression, natural walking arm swing. One person only, no text, no extra faces or limbs. Match image 1 exactly for camera angle, framing, subject size, head position, stride phase and background geometry; change only the actor and their clothes.",
+    "seed": 819246685,
+    "start": 1794751747.0330503,
+    "seconds": 29.05,
+    "sha256": "607d30a83338b132e2401f3f7cb4b556ecaf6a55f5354c5c1f59e15f30922372"
+  },
+  {
+    "actor": "A",
+    "prompt": "Move the camera closer to frame the exact same woman from the top of her head to her mid thighs, with both hands visible. Preserve her exact female face, straight shoulder-length dark hair with bangs, gray casual zip jacket over pale blue collared shirt, black shoulder bag and dark trousers. She is in the middle of a relaxed short step toward screen left. Her face remains in a readable three-quarter front view, with both eyes and the whole mouth visible, looking slightly left of the lens. Keep the same riverside park, bench, bridge, willow foliage and sunlight. A natural location photograph with exactly one woman. No other person, no foreground shoulder, no man, no text.",
+    "start": 1794751877.908228,
+    "seconds": 14.73,
+    "sha256": "26c705ce51fde393425c245783f374fe59aeec90f6891fdafab9fee7b655abe2"
+  },
+  {
+    "prompt": "The same woman continues walking slowly along this same promenade toward screen left. The camera has moved left with her, keeping her at exactly the same center position, size, camera height and gentle three-quarter facial angle. She is mid-stride, with one arm slightly forward and the other back. Both eyes and her lips remain readable. Her face, shoulder-length hair with bangs, gray casual jacket, pale blue collar and black bag are unchanged. The nearby bench is now farther to screen right, showing the natural new perspective from moving a short distance left along the path. The distant bridge and skyline change only slightly. Same stable park geometry, no other people, photorealistic matching lighting.",
+    "start": 1794752249.4657638,
+    "seconds": 22.83
+  },
+  {
+    "actor": "B",
+    "prompt": "A photorealistic medium tracking-shot film still on the same riverside promenade as image 1, with ONLY the man from image 2. Frame from the top of the head down to just above the knees. The face is large and clearly readable, both eyes and the full mouth visible. The camera is in front and to the side of the walking direction, viewing the face at a gentle thirty-degree three-quarter angle, not a profile. The person is mid-stride walking diagonally toward screen left. The shoulders and hips follow the walking direction naturally. The face is angled slightly toward a close friend immediately beside the camera at screen left, not into the lens. Keep the person at screen center, head near the upper fifth, hips visible and room for the arms. Preserve the exact identity, hairstyle and natural proportions of image 2; wear plain black crew-neck T-shirt and dark trousers, no bag. The same bench, riverside railing, willow trees, bridge and skyline from image 1 are visible behind the person, at a natural photographic perspective. Soft afternoon sunlight, realistic skin texture, consistent shadows and depth of field, relaxed conversational expression, natural walking arm swing. One person only, no text, no extra faces or limbs.",
+    "seed": 819246686,
+    "start": 1794751477.5199344,
+    "seconds": 29.38,
+    "sha256": "069d630bd2069e92ef9ae8dfc213b6b0abe7f190a64f67320d437a0569fe7d66"
+  },
+  {
+    "prompt": "Remove the large blurry head and shoulder in the left foreground completely, filling that area with the natural continuation of the empty riverside path, grass, railing and water. Keep ONLY the single black T-shirt man in the middle of the picture. Keep his face, clothing, walking pose, size and position unchanged. Keep all other scenery, perspective, sunlight and colors unchanged. The left and right edges of the frame show only scenery. No foreground person, no other people, no text.",
+    "start": 1794751574.978708,
+    "seconds": 16.42,
+    "sha256": "a6122de425030943dcd6b4104550baf0a7682c70a9ac731432b40d0c5cf9d7ac"
+  },
+  {
+    "actor": "C",
+    "prompt": "A photorealistic medium tracking-shot film still on the same riverside promenade as image 1, with ONLY the man from image 2. Frame from the top of the head down to just above the knees. The face is large and clearly readable, both eyes and the full mouth visible. The camera is in front and to the side of the walking direction, viewing the face at a gentle thirty-degree three-quarter angle, not a profile. The person is mid-stride walking diagonally toward screen left. The shoulders and hips follow the walking direction naturally. The face is angled slightly toward a close friend immediately beside the camera at screen left, not into the lens. Keep the person at screen center, head near the upper fifth, hips visible and room for the arms. Preserve the exact identity, hairstyle and natural proportions of image 2; wear blue-and-white striped open overshirt over a white T-shirt and dark trousers, no bag. The same bench, riverside railing, willow trees, bridge and skyline from image 1 are visible behind the person, at a natural photographic perspective. Soft afternoon sunlight, realistic skin texture, consistent shadows and depth of field, relaxed conversational expression, natural walking arm swing. One person only, no text, no extra faces or limbs. Match image 1 exactly for camera angle, framing, subject size, head position, stride phase and background geometry; change only the actor and their clothes.",
+    "seed": 819246687,
+    "start": 1794751776.0890262,
+    "seconds": 22.58,
+    "sha256": "82898c8c3899571527386b610b33b64443e7bcbadd17f1108cc5c10c5eefa230"
+  },
+  {
+    "actor": "C",
+    "prompt": "Remove the blurred head and shoulder at the left edge completely and reconstruct the empty park scenery behind them. Keep only the striped-shirt man in the center. Do not change his face, hair, clothes, pose, size or position. Keep the bench, river, bridge, trees and lighting exactly the same. Empty scenery at both edges. No other person or body part, no text.",
+    "start": 1794751892.6488848,
+    "seconds": 14.81,
+    "sha256": "613ad353a8a1a1a8f871c2469e4b0a2c6a7a9cdee44a3bc7a9c4d38caffb363c"
+  },
+  {
+    "prompt": "The exact same woman has just finished walking and now stands comfortably in this same position, with relaxed shoulders, arms resting naturally at her sides and lips softly closed. Preserve her exact face, hairstyle, clothing, body size, image position and camera angle. Keep the entire park, bench, river and bridge unchanged. Natural standing posture and gentle breathing, exactly one woman, no additional person, no text.",
+    "start": 1794752435.3756082,
+    "seconds": 22.8
+  }
+]

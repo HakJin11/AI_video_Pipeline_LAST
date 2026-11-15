@@ -1,0 +1,7 @@
+{
+  "actor": "C",
+  "prompt": "Remove the blurred head and shoulder at the left edge completely and reconstruct the empty park scenery behind them. Keep only the striped-shirt man in the center. Do not change his face, hair, clothes, pose, size or position. Keep the bench, river, bridge, trees and lighting exactly the same. Empty scenery at both edges. No other person or body part, no text.",
+  "start": 1794751892.6488848,
+  "seconds": 14.81,
+  "sha256": "613ad353a8a1a1a8f871c2469e4b0a2c6a7a9cdee44a3bc7a9c4d38caffb363c"
+}

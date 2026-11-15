@@ -1,0 +1,25 @@
+{
+  "label": "C6_v7",
+  "actor": "C",
+  "cuts": [
+    6
+  ],
+  "head": 4,
+  "visible_frames": 33,
+  "spoken_frames": 33,
+  "stop_tail_frames": 0,
+  "context_frames": 0,
+  "render_duration": 2.0,
+  "seed": 66825910023101,
+  "prompt": "Medium side-tracking dialogue shot. The camera travels LEFT alongside the man at his walking speed, keeping him centered at the same size throughout. The man continues slowly walking LEFT along the path with short relaxed steps. Nearby park scenery moves RIGHT behind him; the distant skyline moves less. He remains a readable three-quarter view looking slightly toward screen left. He speaks the supplied recording with slight annoyance and naturally lifted eyebrows. The visible speaker follows the supplied voice: lips round or spread with the vowels, briefly meet on lip-closed sounds and open again with the next voiced beat. The jaw moves naturally; the eyes and cheeks carry the emotion during speech. Shoulders, neck and head move together naturally with the slow gait, with a loose arm swing. Keep the same single man, clothing, photographic park and lighting. Empty frame edges, one continuous take, fixed lens and camera side.",
+  "start": 1794753075.1346676,
+  "seconds": 30.41,
+  "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+  "profile": false,
+  "raw_sha256": "b098d78fe39244eb1dfdb06b430b230d0e22645fa463dac185e69604eb87d944",
+  "new_tts_calls": 0,
+  "stop_target": false,
+  "end_target": false,
+  "guide_gain": 1.0,
+  "guide_tempo": 1.0
+}

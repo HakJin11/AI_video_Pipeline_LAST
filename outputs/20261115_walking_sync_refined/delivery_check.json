@@ -1,0 +1,50 @@
+{
+  "walking_dialogue_refined_24fps.mp4": {
+    "probe": {
+      "frames": 299,
+      "fps": 24.0,
+      "size": [
+        1280,
+        720
+      ],
+      "pts_uniform": true,
+      "video_len": 12.458333,
+      "audio_len": 10.458333,
+      "start_gap_ms": 0.0
+    },
+    "http_range_matches": true,
+    "sha256": "298fc6f8de287b2afa244e8d9119080a9cdbd7ef81a5d5f204609f9d6feef844"
+  },
+  "before_after_walking_sync_24fps.mp4": {
+    "probe": {
+      "frames": 299,
+      "fps": 24.0,
+      "size": [
+        1920,
+        580
+      ],
+      "pts_uniform": true,
+      "video_len": 12.458333,
+      "audio_len": 10.458333,
+      "start_gap_ms": 0.0
+    },
+    "http_range_matches": true,
+    "sha256": "06c02cee46d299c3dd60db4d05ad8a878841778b4525a3014e4aa34b2c419a09"
+  },
+  "last_line_and_settle_24fps.mp4": {
+    "probe": {
+      "frames": 70,
+      "fps": 24.0,
+      "size": [
+        1280,
+        720
+      ],
+      "pts_uniform": true,
+      "video_len": 2.916667,
+      "audio_len": 0.916667,
+      "start_gap_ms": 0.0
+    },
+    "http_range_matches": true,
+    "sha256": "9e8799895550fc0317d8df4ca50c5046ccd9a1282deee5ca651bc4a58d785cbb"
+  }
+}

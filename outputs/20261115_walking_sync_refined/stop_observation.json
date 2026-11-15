@@ -1,0 +1,6 @@
+{
+  "last_second_unique_frames": 24,
+  "last_second_background_horizontal_median_pixels_per_frame": 5.616415000986308e-05,
+  "no_post_render_repeated_frames": true,
+  "feet_not_visible": "The closer framing cannot establish exact foot contact or metric walking speed."
+}
