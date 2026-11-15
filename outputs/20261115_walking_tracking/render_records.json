@@ -1,0 +1,265 @@
+[
+  {
+    "label": "fixed",
+    "prompt": "One continuous 2.71-second live-action full-body dialogue shot of exactly one woman on the riverside promenade. She completes the small step already beginning in the first image, then takes one more short, unhurried step toward screen left along the paved path while speaking both supplied phrases. Each step is driven by real weight transfer: one shoe plants on the pavement as the other lifts, the supporting knee accepts her weight, the hips travel over the planted foot, and the next foot lands. Her body travels approximately half a meter through the park. Her arms swing slightly opposite her legs, and her shoulder bag follows her body with a small delayed sway. Her shoulders, neck and head move with the walking body. Her face stays at a readable three-quarter angle toward screen left and her lips and jaw articulate the supplied recording throughout the two phrases. She slows at the end of the second step, plants both feet, and settles her weight as the last phrase ends. The final moment shows her standing naturally again. Keep both shoes and their contact with the pavement visible throughout. Her shoes grip the ground while each leg bears weight. One woman only, in one unbroken take.\nscene: The same riverside park, bench, paved promenade, river, bridge, willow tree and distant buildings seen in the first frame. All solid objects have stable shapes and remain fixed in the world. Subtle water ripples belong to the river; there is no dramatic wind. Her contact shadow moves with her feet on the pavement.\ncharacter: The same woman, face, bob haircut, grey jacket, white collar, black trousers, white shoes and black shoulder bag shown in the first frame. Natural skin texture and sunset lighting.\naudio: Use the supplied recording exactly, with the same first sound, pause and final consonant. Her visible mouth articulates each voiced syllable while she walks, and relaxes after the last sound.\ncamera: A stationary tripod at the initial position, lens, height and viewing direction throughout the shot. The woman physically walks across the frame toward screen left while the same bench, bridge and buildings retain their image positions. Keep her full body and both feet inside the frame. The camera remains still during her steps and after she stops.",
+    "seed": 9856892754532,
+    "pin_end": false,
+    "source_sha256": "030b80177d8155c8815a57ac5757366349e2625c1a7a323f430fedf7707e6630",
+    "guide_sha256": "bad95b7d330d070312b3dc04053f7dbcf3ae32657df9c2b1f4c7d891b10ed991",
+    "fps": 24,
+    "render_seconds": 3.3333333333333335,
+    "final_frames": 65,
+    "new_tts_calls": 0,
+    "start": 1794746341.2818546,
+    "seconds": 119.94,
+    "device": "cuda:0 NVIDIA GeForce RTX 4070 Ti SUPER : cudaMallocAsync",
+    "history": [
+      {
+        "prompt_id": "1444c446-2e2c-464c-afd1-0e2a1ee22a58",
+        "status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "1444c446-2e2c-464c-afd1-0e2a1ee22a58",
+                "timestamp": 1794746343752
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [
+                  "340:288",
+                  "340:289",
+                  "340:298",
+                  "340:308",
+                  "340:314",
+                  "340:330",
+                  "340:333",
+                  "340:335",
+                  "340:305",
+                  "340:301",
+                  "340:299",
+                  "340:304",
+                  "340:323",
+                  "340:324",
+                  "340:313",
+                  "340:293",
+                  "340:317",
+                  "340:318"
+                ],
+                "prompt_id": "1444c446-2e2c-464c-afd1-0e2a1ee22a58",
+                "timestamp": 1794746343944
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "1444c446-2e2c-464c-afd1-0e2a1ee22a58",
+                "timestamp": 1794746460918
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "raw_sha256": "1a583c36b3a9cb6f90ff90e3121072995e20e990cdfa967d06ee0fdde2d6a5bb"
+  },
+  {
+    "label": "tracking",
+    "prompt": "One continuous 2.71-second live-action full-body dialogue shot of exactly one woman on the riverside promenade. She completes the small step already beginning in the first image, then takes one more short, unhurried step toward screen left along the paved path while speaking both supplied phrases. Each step is driven by real weight transfer: one shoe plants on the pavement as the other lifts, the supporting knee accepts her weight, the hips travel over the planted foot, and the next foot lands. Her body travels approximately half a meter through the park. Her arms swing slightly opposite her legs, and her shoulder bag follows her body with a small delayed sway. Her shoulders, neck and head move with the walking body. Her face stays at a readable three-quarter angle toward screen left and her lips and jaw articulate the supplied recording throughout the two phrases. She slows at the end of the second step, plants both feet, and settles her weight as the last phrase ends. The final moment shows her standing naturally again. Keep both shoes and their contact with the pavement visible throughout. Her shoes grip the ground while each leg bears weight. One woman only, in one unbroken take.\nscene: The same riverside park, bench, paved promenade, river, bridge, willow tree and distant buildings seen in the first frame. All solid objects have stable shapes and remain fixed in the world. Subtle water ripples belong to the river; there is no dramatic wind. Her contact shadow moves with her feet on the pavement.\ncharacter: The same woman, face, bob haircut, grey jacket, white collar, black trousers, white shoes and black shoulder bag shown in the first frame. Natural skin texture and sunset lighting.\naudio: Use the supplied recording exactly, with the same first sound, pause and final consonant. Her visible mouth articulates each voiced syllable while she walks, and relaxes after the last sound.\ncamera: Track slowly left alongside the woman's actual travel, at constant eye level, lens and distance. Start tracking only as her weight and feet advance. Match her walking pace so her full body remains in a similar part of the image. Background parallax is caused by this physical camera translation: the nearby bench shifts more than the distant bridge. As she plants both feet and stops, the camera eases to a complete stop with her. The background settles when the camera settles. No independent camera orbit or zoom.",
+    "seed": 9856892754532,
+    "pin_end": false,
+    "source_sha256": "030b80177d8155c8815a57ac5757366349e2625c1a7a323f430fedf7707e6630",
+    "guide_sha256": "bad95b7d330d070312b3dc04053f7dbcf3ae32657df9c2b1f4c7d891b10ed991",
+    "fps": 24,
+    "render_seconds": 3.3333333333333335,
+    "final_frames": 65,
+    "new_tts_calls": 0,
+    "start": 1794746341.2804394,
+    "seconds": 50.83,
+    "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+    "history": [
+      {
+        "prompt_id": "84d83bf0-44a1-41d6-8012-41f529801212",
+        "status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "84d83bf0-44a1-41d6-8012-41f529801212",
+                "timestamp": 1794746341513
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "84d83bf0-44a1-41d6-8012-41f529801212",
+                "timestamp": 1794746341613
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "84d83bf0-44a1-41d6-8012-41f529801212",
+                "timestamp": 1794746391126
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "raw_sha256": "31bbb3d14126845b59175997e4a98154c25ec49a78e8f954843a47b5405f7b87"
+  },
+  {
+    "prompt": "Full-body side-tracking shot. The woman takes two short steps left along the promenade, then stands still for the final moment. The camera travels left beside her at her walking speed, keeping her centered and both shoes visible. When she plants both feet and stops, the camera stops. The bench and pavement shift behind her with coherent parallax during this tracking move only. Her feet alternately plant and push off; her weight, arms and shoulder bag follow the steps. She speaks the supplied recording with visible syllable articulation, then relaxes after its last sound. Keep the same woman, clothes, lighting and park geometry. One continuous take, one person, fixed lens.",
+    "seed": 9856892754532,
+    "pin_end": false,
+    "start": 1794746584.5413318,
+    "seconds": 36.42,
+    "raw_sha256": "04ffaa955a23cdbca92bd6ada98987cd40429ca0769bb3a2d7d5da164a74e203",
+    "new_tts_calls": 0
+  },
+  {
+    "label": "wide_walk",
+    "prompt": "Wide full-body lateral tracking shot. The woman walks slowly left, parallel to the picture plane, speaking the supplied recording. The camera trucks left alongside her at the same slow speed and constant distance. Keep her centered at the original size, with her entire head and both shoes visible and clear pavement below her feet. She walks along the path, without approaching the lens. The nearby bench and pavement pass right behind her while the distant skyline shifts less. Her shoes alternately grip the pavement and push her body forward; her hips, shoulders, arms and bag move together naturally. One woman, same appearance, one continuous shot, steady lens, stable park geometry. Her lips articulate the supplied speech.",
+    "seed": 9856892754532,
+    "pin_end": false,
+    "start": 1794746818.5931363,
+    "seconds": 35.53,
+    "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+    "history": [
+      {
+        "prompt_id": "29ea539f-932d-4583-b56a-01c98e6a4da3",
+        "status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "29ea539f-932d-4583-b56a-01c98e6a4da3",
+                "timestamp": 1794746818825
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [
+                  "340:288",
+                  "340:289",
+                  "340:298",
+                  "340:308",
+                  "340:314",
+                  "340:330",
+                  "340:333",
+                  "340:335",
+                  "340:305",
+                  "340:301",
+                  "340:299",
+                  "340:304",
+                  "340:323",
+                  "340:324",
+                  "340:313",
+                  "340:293",
+                  "340:317",
+                  "340:318",
+                  "340:349",
+                  "340:285#0",
+                  "340:286#0",
+                  "340:331#0",
+                  "340:302#0",
+                  "340:329#0"
+                ],
+                "prompt_id": "29ea539f-932d-4583-b56a-01c98e6a4da3",
+                "timestamp": 1794746818927
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "29ea539f-932d-4583-b56a-01c98e6a4da3",
+                "timestamp": 1794746853368
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "raw_sha256": "4815f66cd88bb26631b0efa6cd6ee6b88fd10306da589bab90ba243e2e44202a",
+    "new_tts_calls": 0
+  },
+  {
+    "label": "walk_stop",
+    "prompt": "Wide full-body tracking shot. The woman walks two small steps left in the first half, then stops walking and finishes speaking while standing in the second half. The camera travels left alongside her during those two steps, then stops with her. Keep her centered at the original scale, with both shoes and pavement below them visible throughout. Her planted shoes grip the ground; her weight, shoulders and bag move naturally with each step. The nearby bench passes right during the walk and stays still after she stops; the distant skyline shifts less. Same woman, clothes and park, fixed lens, one continuous shot. Her mouth articulates the supplied recording, including its final sound.",
+    "seed": 9856892754532,
+    "pin_end": false,
+    "start": 1794746818.5944471,
+    "seconds": 103.28,
+    "device": "cuda:0 NVIDIA GeForce RTX 4070 Ti SUPER : cudaMallocAsync",
+    "history": [
+      {
+        "prompt_id": "3331ef34-a85c-472d-9cf9-0cc92d303339",
+        "status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "3331ef34-a85c-472d-9cf9-0cc92d303339",
+                "timestamp": 1794746820774
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [
+                  "340:288",
+                  "340:289",
+                  "340:298",
+                  "340:308",
+                  "340:314",
+                  "340:330",
+                  "340:333",
+                  "340:335",
+                  "340:305",
+                  "340:301",
+                  "340:299",
+                  "340:304",
+                  "340:323",
+                  "340:324",
+                  "340:313",
+                  "340:293",
+                  "340:317",
+                  "340:318",
+                  "340:285#0",
+                  "340:286#0",
+                  "340:331#0",
+                  "340:302#0",
+                  "340:329#0"
+                ],
+                "prompt_id": "3331ef34-a85c-472d-9cf9-0cc92d303339",
+                "timestamp": 1794746820890
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "3331ef34-a85c-472d-9cf9-0cc92d303339",
+                "timestamp": 1794746922380
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "raw_sha256": "c359e3f38632729ddace9d32a24d0ee0f06b03fc45aa7e99c432935ac4496918",
+    "new_tts_calls": 0
+  }
+]

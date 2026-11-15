@@ -1,0 +1,15 @@
+{
+  "compare": {
+    "duration": 3.375,
+    "currentTime": 3.375,
+    "ended": true,
+    "error": null
+  },
+  "single": {
+    "duration": 3.375,
+    "currentTime": 3.375,
+    "ended": true,
+    "error": null
+  },
+  "method": "Visible browser playback of both locally served videos; CPU frame contact sheets inspected separately."
+}

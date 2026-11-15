@@ -1,0 +1,145 @@
+{
+  "fps": 24,
+  "files": [
+    {
+      "file": "delivery_check.json",
+      "bytes": 274,
+      "sha256": "9599e9fe385cf8c78eecd869ccefef1cd5319ee5a13b6f62e44b514262e395c8"
+    },
+    {
+      "file": "evidence/fixed_audit.json",
+      "bytes": 3520,
+      "sha256": "bca6152dc1932d0e15d239c7c4a6330f8dc62cd925fd39f37bf5f6411d2153ad"
+    },
+    {
+      "file": "evidence/tracking_audit.json",
+      "bytes": 3519,
+      "sha256": "fca7b5a71f6b41f42d27b12a2c17857573bc0d4d8890731b6e2a40e5d9f05689"
+    },
+    {
+      "file": "evidence/tracking_short_audit.json",
+      "bytes": 3520,
+      "sha256": "496776f67037b72b9265357f68baddb996d1ab4837dcc2ff4dad39548cb454f9"
+    },
+    {
+      "file": "evidence/walk_stop_audit.json",
+      "bytes": 3526,
+      "sha256": "cf3fe840c67f92a92d91ff696ff6676154ab4c5d7860ed5f56eaea060ea46d86"
+    },
+    {
+      "file": "evidence/wide_walk_audit.json",
+      "bytes": 3520,
+      "sha256": "3f192b00e5409e0995aeb0547881a236451f4d634be64842a8934e38897ac99e"
+    },
+    {
+      "file": "fixed_24fps.mp4",
+      "bytes": 1989740,
+      "sha256": "9100e2503773d109b1165c6aac255f73eeb5e0f28fdf70205d45b797ff9ddc3f"
+    },
+    {
+      "file": "fixed_frames.jpg",
+      "bytes": 282513,
+      "sha256": "b463205e42a1a1d0119918f6319660b6e0fd3ecb6e0fa21bb432081e7c801aca"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1200,
+      "sha256": "f1477aa356a5ee9097cb820dc71571f4f0e840b25636d499b97a13027e71a160"
+    },
+    {
+      "file": "playback_check.json",
+      "bytes": 331,
+      "sha256": "c91dc06efc6796d11d2ab17e106e4aae4bdee66379247bfc5567de2aa65060bd"
+    },
+    {
+      "file": "raw/fixed.mp4",
+      "bytes": 1940559,
+      "sha256": "1a583c36b3a9cb6f90ff90e3121072995e20e990cdfa967d06ee0fdde2d6a5bb"
+    },
+    {
+      "file": "raw/tracking.mp4",
+      "bytes": 915341,
+      "sha256": "31bbb3d14126845b59175997e4a98154c25ec49a78e8f954843a47b5405f7b87"
+    },
+    {
+      "file": "raw/tracking_short.mp4",
+      "bytes": 1975728,
+      "sha256": "04ffaa955a23cdbca92bd6ada98987cd40429ca0769bb3a2d7d5da164a74e203"
+    },
+    {
+      "file": "raw/walk_stop.mp4",
+      "bytes": 2080712,
+      "sha256": "c359e3f38632729ddace9d32a24d0ee0f06b03fc45aa7e99c432935ac4496918"
+    },
+    {
+      "file": "raw/wide_walk.mp4",
+      "bytes": 961528,
+      "sha256": "4815f66cd88bb26631b0efa6cd6ee6b88fd10306da589bab90ba243e2e44202a"
+    },
+    {
+      "file": "README.md",
+      "bytes": 4096,
+      "sha256": "34ce32b7f688d03e9b89957463e33079899d321a0cc25687e7d56c2205fca122"
+    },
+    {
+      "file": "render_records.json",
+      "bytes": 14408,
+      "sha256": "00b37159267ce940d149fb39b8188509ffd55abc36abcc28e296a226c1a4ebca"
+    },
+    {
+      "file": "still_record.json",
+      "bytes": 1594,
+      "sha256": "7df66a63142eb2d715729fe1000315b060c3ec6e6b717ccf924e230d1643f49b"
+    },
+    {
+      "file": "tracking_24fps.mp4",
+      "bytes": 1399798,
+      "sha256": "5714760e1697d5d3d767ad5b744a50da141b090e253484c8c040cb4a380c95bc"
+    },
+    {
+      "file": "tracking_short_24fps.mp4",
+      "bytes": 3102856,
+      "sha256": "1b97dd83664ba612c356ef85f9ddbabe9d94ddc4f8a5530257e04614b2f55307"
+    },
+    {
+      "file": "tracking_short_frames.jpg",
+      "bytes": 286969,
+      "sha256": "f168dce85660d807ef6a08dcc7c0b10d98f679d8750a87a609f1bc5842e0533f"
+    },
+    {
+      "file": "verification.json",
+      "bytes": 15623,
+      "sha256": "bbf282a72b665a1349acdd23584df19ed61afc0cc634cd49e48b42738732a9ab"
+    },
+    {
+      "file": "walk_stop_24fps.mp4",
+      "bytes": 2143930,
+      "sha256": "f8b0ece133754785dfddf53032e6387447abf11618b448f8b32a43926f730598"
+    },
+    {
+      "file": "walk_stop_frames.jpg",
+      "bytes": 286296,
+      "sha256": "db0287abb641ed07cffc317063eb8eda1eb60e4fd5800e6dfe8ffa1fc359b8a6"
+    },
+    {
+      "file": "walking_camera_compare_24fps.mp4",
+      "bytes": 1225954,
+      "sha256": "6ae0738a7fe1974aec2dfce74ae1487ac72929583497feb88b24b89ac3f7e920"
+    },
+    {
+      "file": "walking_start.png",
+      "bytes": 1592918,
+      "sha256": "030b80177d8155c8815a57ac5757366349e2625c1a7a323f430fedf7707e6630"
+    },
+    {
+      "file": "wide_walk_24fps.mp4",
+      "bytes": 1480087,
+      "sha256": "95f6698ff8a35aa14254391bd1882472b1f25a3739a4df2e16048a85ebb5621a"
+    },
+    {
+      "file": "wide_walk_frames.jpg",
+      "bytes": 283539,
+      "sha256": "08fde31c4c2f3dda80a319bbb561af6f4dd1226e6879d3cd3f7872823ae6518e"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "probe": {
+    "frames": 81,
+    "fps": 24.0,
+    "size": [
+      1280,
+      404
+    ],
+    "pts_uniform": true,
+    "video_len": 3.375,
+    "audio_len": 3.375,
+    "start_gap_ms": 0.0
+  },
+  "audio_matches_single_candidate": true,
+  "http_range_sha256_matches": true
+}

@@ -1,0 +1,9 @@
+{
+  "source_sha256": "bb2090d4cd0f88b154dffa7cd0ed08387f70b25fda2fc364081ed6743938b54f",
+  "output_sha256": "030b80177d8155c8815a57ac5757366349e2625c1a7a323f430fedf7707e6630",
+  "seed": 9856892754532,
+  "prompt": "将镜头向后拉远，显示同一个女人从头到脚的全身。 Pull the camera back to a full-body photograph of the SAME woman in the SAME riverside park. Exactly one woman stands on the paved promenade beside the bench, ready to take a step toward screen left. Show her complete body from the top of her head to both shoes, with a little pavement below her feet. Her head is in the upper tenth of the frame and her shoes near the lower edge; she occupies most of the image height. Her weight rests naturally on one leg with both feet on the solid pavement. Preserve her face, brown bob haircut, grey striped jacket, white collar, gold necklace and black shoulder bag from the reference. Complete the lower outfit with straight black trousers and plain white low-top sneakers. Keep her face at a readable three-quarter angle toward screen left. Keep the same river, bridge, skyline, willow tree and bench in their coherent spatial arrangement. The promenade provides a continuous clear walking surface in front of the bench. Natural sunset illumination, contact shadows directly beneath her shoes, matching scale and perspective throughout the scene. A realistic eye-level 16:9 location photograph, with one woman only.",
+  "start": 1794746222.7212002,
+  "seconds": 24.45,
+  "purpose": "Full body and planted feet must be visible before judging a walking/tracking shot."
+}
