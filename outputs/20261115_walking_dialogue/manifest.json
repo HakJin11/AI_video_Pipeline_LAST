@@ -1,0 +1,114 @@
+{
+  "files": [
+    {
+      "file": "before_after_dialogue_24fps.mp4",
+      "bytes": 6511201,
+      "sha256": "19788406602eaebd910d7a252fe0bc26f99c9504a36b95804ffd98e9b0a9b0ea"
+    },
+    {
+      "file": "delivery_check.json",
+      "bytes": 783,
+      "sha256": "88331a33bb50755c7041bc334a077b38324c061c4a9628e02cd0c60c4daa3a76"
+    },
+    {
+      "file": "evidence/cut4_audit.json",
+      "bytes": 1723,
+      "sha256": "f77c51aa7fad998d319ab7a591db62f251fe0379ae70af88924f9a7811f2eab7"
+    },
+    {
+      "file": "evidence/cut5_audit.json",
+      "bytes": 1828,
+      "sha256": "f650b0689972c0b1c2f05fbb518ce5ef6010a82d841b3873a791934bbdb72ab6"
+    },
+    {
+      "file": "evidence/helper_face_sequence.jpg",
+      "bytes": 69436,
+      "sha256": "5696a9740ea5c4ab6f791c9e4d496e55601e615409dbd3e93e6e907e7d4994d2"
+    },
+    {
+      "file": "evidence/return_helper_audit.json",
+      "bytes": 1400,
+      "sha256": "874af6a9ee09bc828a969419752d46057a5bc52078f1deaa9b420b95e09fb885"
+    },
+    {
+      "file": "evidence/return_helper_render.json",
+      "bytes": 1003,
+      "sha256": "29a3dd4f9831b7cc488cc7be5f4c531215faf59aec78e712e7a35667c87e1ede"
+    },
+    {
+      "file": "evidence/return_main_audit.json",
+      "bytes": 1400,
+      "sha256": "6b64c2e3fe6d49064e2f90938d90fe2dce7151c5cac17a8c63f84efeccc1df0a"
+    },
+    {
+      "file": "evidence/return_main_render.json",
+      "bytes": 999,
+      "sha256": "0022fe14117b997e450b5beec5dc798c7277d720aebfadf3f3a35d98d387e42b"
+    },
+    {
+      "file": "index.html",
+      "bytes": 984,
+      "sha256": "87f92786e401d0b80ca6f5ea1eafc7ef0318a8b3b8639edb0db326f23a10e648"
+    },
+    {
+      "file": "plan.json",
+      "bytes": 759,
+      "sha256": "cebc5a21003f23905febc1127aac1cce69dce9e235edf8b0ab230bdf2a492a2a"
+    },
+    {
+      "file": "playback_check.json",
+      "bytes": 267,
+      "sha256": "b9856fddf0c2e70e05a9922034117b1191c0d27956873ea85232ffec5470a49b"
+    },
+    {
+      "file": "raw/return_helper.mp4",
+      "bytes": 1285484,
+      "sha256": "c269bf7283e94b0069edfff77592ac64ebd1bcd2489ce30182273567f98b84fc"
+    },
+    {
+      "file": "raw/return_main.mp4",
+      "bytes": 688918,
+      "sha256": "1f41ee1b164174a11f37d1cdcb8cb55a7bacc292c2e8eb3adcdfc2023b3e47ef"
+    },
+    {
+      "file": "README.md",
+      "bytes": 3393,
+      "sha256": "72b3323e46322eed6102df86a1e3549920ced5fc2a97869ebaaa2fdcef4f5867"
+    },
+    {
+      "file": "rejected_passerby_8cuts_24fps.mp4",
+      "bytes": 7400193,
+      "sha256": "a8cd6e3fb3547655369d779f279e95d02eaca037488465bf7dd8ddb67eea9bb7"
+    },
+    {
+      "file": "render_records.json",
+      "bytes": 2137,
+      "sha256": "8ea63347485ad7e09093c40d63ff18e09997e3bb918bd0d1ba12b72af345f865"
+    },
+    {
+      "file": "return_helper_frames.jpg",
+      "bytes": 720331,
+      "sha256": "f5220e09ec5f67e15234d985aba96011cec11b49fee08c54c82812f93a92fb9b"
+    },
+    {
+      "file": "return_main_frames.jpg",
+      "bytes": 714707,
+      "sha256": "dbd645d1a74cc4773e0d7c592660b4964d69d9c674be95132216478908a2a39c"
+    },
+    {
+      "file": "return_medium.png",
+      "bytes": 291864,
+      "sha256": "9369ea4338423bb4c2fcaa5460622c35f2bc599912e7a75e371e1da1a4c34c4f"
+    },
+    {
+      "file": "verification.json",
+      "bytes": 1269,
+      "sha256": "79a9753db219f7ef4c3fe86b37b98e9209ca7b81782df14852e9580e86f10424"
+    },
+    {
+      "file": "walking_dialogue_8cuts_24fps.mp4",
+      "bytes": 7494243,
+      "sha256": "18aa56bb77acc82548cd344b251b9a6db07bc938c55dc0903b1c0b0fb30cbbb4"
+    }
+  ]
+}

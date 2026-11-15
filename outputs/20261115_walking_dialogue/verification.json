@@ -1,0 +1,63 @@
+{
+  "seconds": 15.56,
+  "source_project": 1677,
+  "new_generated_cut": 8,
+  "reused_walking_cuts": [
+    4,
+    5
+  ],
+  "preserved_cuts": [
+    1,
+    2,
+    3,
+    6,
+    7
+  ],
+  "new_tts_calls": 0,
+  "results": [
+    {
+      "label": "return_main",
+      "probe": {
+        "frames": 251,
+        "fps": 24.0,
+        "size": [
+          1280,
+          720
+        ],
+        "pts_uniform": true,
+        "video_len": 10.458333,
+        "audio_len": 10.458333,
+        "start_gap_ms": 0.0
+      },
+      "full_audio_pcm_identical": true,
+      "max_timeline_frame_mad": 1.5293,
+      "return_sync_class": "uncertain",
+      "return_sync_ms": null,
+      "return_readable": 0,
+      "return_voiced": 11,
+      "return_closed": 0
+    },
+    {
+      "label": "return_helper",
+      "probe": {
+        "frames": 251,
+        "fps": 24.0,
+        "size": [
+          1280,
+          720
+        ],
+        "pts_uniform": true,
+        "video_len": 10.458333,
+        "audio_len": 10.458333,
+        "start_gap_ms": 0.0
+      },
+      "full_audio_pcm_identical": true,
+      "max_timeline_frame_mad": 1.5293,
+      "return_sync_class": "uncertain",
+      "return_sync_ms": null,
+      "return_readable": 0,
+      "return_voiced": 11,
+      "return_closed": 0
+    }
+  ]
+}

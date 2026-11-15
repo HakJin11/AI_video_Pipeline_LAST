@@ -1,0 +1,30 @@
+{
+  "start": 1794747610.286052,
+  "source_project": 1677,
+  "walking_source": "outputs\\20261115_보행_추적카메라_24fps\\raw\\tracking_short.mp4",
+  "walking_source_sha256": "04ffaa955a23cdbca92bd6ada98987cd40429ca0769bb3a2d7d5da164a74e203",
+  "walking_raw_frame_range": [
+    4,
+    69
+  ],
+  "return_source_raw_frame": 68,
+  "return_crop_xywh": [
+    320,
+    0,
+    640,
+    360
+  ],
+  "voice_guide_sha256": "1fbd73440da1c021b19cd512fdb55fe9a25d903dcb7e6e61fa28b9627d6338e9",
+  "tts_generation_calls": 0,
+  "planned_cut_frames": [
+    31,
+    33,
+    39,
+    31,
+    34,
+    33,
+    28,
+    22
+  ],
+  "note": "Same walking source is reused for cuts 4/5; the return shot is newly generated from its final displayed frame, reframed as a medium shot."
+}

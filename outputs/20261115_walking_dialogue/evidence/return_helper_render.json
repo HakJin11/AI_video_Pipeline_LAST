@@ -1,0 +1,11 @@
+{
+  "label": "return_helper",
+  "prompt": "Medium side-tracking dialogue shot. The same woman continues walking slowly left, speaking a short hopeful request to her friend just off screen left. The camera travels beside her at the same speed and distance, keeping her head and upper body inside the frame. The park shifts behind her because the camera follows her walk. Her shoulders and head rise and fall gently with her steps, and her bag follows her body. Her face stays in a readable three-quarter view toward her friend. Her lips and jaw clearly articulate the supplied recording, then relax after its final sound. Preserve her identity, clothing, lighting and park geometry. One woman, one continuous take, fixed lens.",
+  "seed": 21468734056644,
+  "pin_end": false,
+  "started": 1794747615.8536537,
+  "seconds": 86.38,
+  "device": "cuda:0 NVIDIA GeForce RTX 4070 Ti SUPER : cudaMallocAsync",
+  "profile": true,
+  "raw_sha256": "c269bf7283e94b0069edfff77592ac64ebd1bcd2489ce30182273567f98b84fc"
+}
