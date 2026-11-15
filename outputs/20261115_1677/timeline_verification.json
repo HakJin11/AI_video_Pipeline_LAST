@@ -1,0 +1,113 @@
+{
+  "24": {
+    "file": {
+      "frames": 251,
+      "fps": 24.0,
+      "size": [
+        1280,
+        720
+      ],
+      "pts_uniform": true,
+      "video_len": 10.458333,
+      "audio_len": 10.458333,
+      "start_gap_ms": 0.0
+    },
+    "part_order_and_all_frames_verified": [
+      {
+        "start_frame": 0,
+        "frames": 31,
+        "max_pixel_mad": 1.7961
+      },
+      {
+        "start_frame": 31,
+        "frames": 33,
+        "max_pixel_mad": 1.4925
+      },
+      {
+        "start_frame": 64,
+        "frames": 39,
+        "max_pixel_mad": 2.4743
+      },
+      {
+        "start_frame": 103,
+        "frames": 31,
+        "max_pixel_mad": 1.4042
+      },
+      {
+        "start_frame": 134,
+        "frames": 34,
+        "max_pixel_mad": 1.4858
+      },
+      {
+        "start_frame": 168,
+        "frames": 33,
+        "max_pixel_mad": 1.8352
+      },
+      {
+        "start_frame": 201,
+        "frames": 28,
+        "max_pixel_mad": 1.5318
+      },
+      {
+        "start_frame": 229,
+        "frames": 22,
+        "max_pixel_mad": 1.8048
+      }
+    ],
+    "same_audio": true,
+    "http_sha256_matches": true
+  },
+  "60": {
+    "file": {
+      "frames": 628,
+      "fps": 60.0,
+      "size": [
+        1280,
+        720
+      ],
+      "pts_uniform": true,
+      "video_len": 10.466667,
+      "audio_len": 10.458333,
+      "start_gap_ms": 0.0
+    },
+    "part_order_and_all_frames_verified": [
+      {
+        "start_frame": 0,
+        "frames": 78,
+        "max_pixel_mad": 1.9875
+      },
+      {
+        "start_frame": 78,
+        "frames": 82,
+        "max_pixel_mad": 1.6091
+      },
+      {
+        "start_frame": 160,
+        "frames": 98,
+        "max_pixel_mad": 2.7357
+      },
+      {
+        "start_frame": 258,
+        "frames": 162,
+        "max_pixel_mad": 1.6192
+      },
+      {
+        "start_frame": 420,
+        "frames": 83,
+        "max_pixel_mad": 2.0587
+      },
+      {
+        "start_frame": 503,
+        "frames": 70,
+        "max_pixel_mad": 1.7489
+      },
+      {
+        "start_frame": 573,
+        "frames": 55,
+        "max_pixel_mad": 1.9952
+      }
+    ],
+    "same_audio": true,
+    "http_sha256_matches": true
+  }
+}

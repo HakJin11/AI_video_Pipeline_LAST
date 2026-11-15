@@ -1,0 +1,47 @@
+{
+  "render_requests": [
+    {
+      "label": "first 45,7,8 (4 cuts in 3 jobs)",
+      "start": 1794739336.682715,
+      "seconds": 110.3,
+      "device": "main"
+    },
+    {
+      "label": "45 retry",
+      "start": 1794739715.016633,
+      "seconds": 36.72,
+      "device": "main"
+    },
+    {
+      "label": "7b retry",
+      "start": 1794739614.8582008,
+      "seconds": 129.14,
+      "device": "helper"
+    },
+    {
+      "label": "7c retry",
+      "start": 1794740059.0710144,
+      "seconds": 28.51,
+      "device": "main"
+    },
+    {
+      "label": "7d retry",
+      "start": 1794740223.7600021,
+      "seconds": 28.61,
+      "device": "main"
+    },
+    {
+      "label": "7e retry",
+      "start": 1794740223.7600021,
+      "seconds": 89.42,
+      "device": "helper"
+    }
+  ],
+  "render_interval_union_seconds": 365.11,
+  "elapsed_between_first_and_last_render_seconds": 976.5,
+  "interpolation_60fps_seconds": 25.56,
+  "offline_audit_seconds": 18.28,
+  "assembly_and_comparisons_seconds": 11.41,
+  "primary_24_comparison_seconds": 2.44,
+  "fresh8_cut_single_request_benchmark": false
+}

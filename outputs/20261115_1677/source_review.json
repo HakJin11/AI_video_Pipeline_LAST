@@ -1,0 +1,43 @@
+{
+  "review_date": "2026-11-15 Asia/Seoul",
+  "project": 1598,
+  "source_video_unchanged": true,
+  "source_fps": 24,
+  "delivered_fps": 24,
+  "total_frames": 251,
+  "video_seconds": 10.458333,
+  "voice8_unchanged_in_projects": [
+    1583,
+    1592,
+    1596,
+    1598
+  ],
+  "voice8_assembly_additional_lag_ms": 0,
+  "voice8_recognized_as": [
+    "한 번만",
+    "한 번만",
+    "한 번만"
+  ],
+  "voice8_recognition_limit": "음성 인식이 반복으로 들리는 현상을 배제하는 정답은 아니다. 저장된 동일한 TTS라는 것을 확인했으며 새로 합성하거나 편집으로 음절을 삽입한 증거는 없다.",
+  "problems": [
+    {
+      "time": "5.583s",
+      "type": "same-speaker pose reset",
+      "evidence": "Frame 133 has a lowered tilted smiling face; frame 134 restarts upright, closed-mouth neutral pose and a different background crop.",
+      "proposal": "Generate shots 4 and 5 as one performance using their existing joined clean voice timeline, retaining individual chapter metadata."
+    },
+    {
+      "time": "8.375–9.542s",
+      "type": "unwanted camera/background motion",
+      "evidence": "The locked-camera shot changes background positions during the actor gesture; remaining motion was only partly corrected.",
+      "proposal": "Preserve the requested actor gesture; use consistent camera placement and focal length in a new shot 7. Do not lock the body to a still."
+    },
+    {
+      "time": "9.542–10.458s",
+      "type": "tone-performance conflict",
+      "evidence": "Voice style is aegyo; the actual video prompt asks for drawing back in surprise, widening the eyes and settling with a wide-eyed expression.",
+      "proposal": "Keep the existing TTS; use a coherent small pleading gesture and a relaxed mouth on the final consonant, preserving desired natural body movement."
+    }
+  ],
+  "fps_proposal": "Validate performance and continuity at the original 24fps first; if 60fps delivery is desired, interpolate only within each shot while keeping audio timing, and inspect lips/hands for interpolation artifacts. No conversion or render was performed in this review."
+}

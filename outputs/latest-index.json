@@ -1,0 +1,136 @@
+{
+  "primary_project": 1677,
+  "primary_fps": 24,
+  "files": [
+    {
+      "file": "20261115_1677/before_after_24fps.mp4",
+      "bytes": 6058021,
+      "sha256": "30c815b79e9d368ef92d8b6833d6fbf60b262959fd796f4da4d374ada7103eba"
+    },
+    {
+      "file": "20261115_1677/cuts/01.mp4",
+      "bytes": 480291,
+      "sha256": "98620797faf81da3ef386e570f6a5b05bd02639a47c2afa0a11a03dd413da7e1"
+    },
+    {
+      "file": "20261115_1677/cuts/02.mp4",
+      "bytes": 717338,
+      "sha256": "335560fb3169605286f3940b6353a1fc23805640ad819319cfc92d409f5fb7fb"
+    },
+    {
+      "file": "20261115_1677/cuts/03.mp4",
+      "bytes": 2434361,
+      "sha256": "fddd87470d04d852ad80ba8e3a220762bf8cf9dbca13885f6d653b024ebb4b8a"
+    },
+    {
+      "file": "20261115_1677/cuts/04.mp4",
+      "bytes": 369839,
+      "sha256": "f2716f342852e9660c59d932f4480011274bad7b65716618bb36af9f343b501f"
+    },
+    {
+      "file": "20261115_1677/cuts/05.mp4",
+      "bytes": 405681,
+      "sha256": "d275eae9280eb242f66806b35d0124277c1dc601f7dd66dc0181ee3f437daeac"
+    },
+    {
+      "file": "20261115_1677/cuts/06.mp4",
+      "bytes": 537713,
+      "sha256": "11f2d5d13363ac456485be13bb0d9d00ae1ad7398ac1085fe8c2c3b93bfcaf47"
+    },
+    {
+      "file": "20261115_1677/cuts/07.mp4",
+      "bytes": 431619,
+      "sha256": "3c2d5d9b833d75c07cee00d38b935c62954a2ddad8456ed095238a9c2d227623"
+    },
+    {
+      "file": "20261115_1677/cuts/08.mp4",
+      "bytes": 494511,
+      "sha256": "1524613e6b856af666c5f4e7397793f95e9fa7327108ed2610778e86e071d711"
+    },
+    {
+      "file": "20261115_1677/experiments/final_60fps.mp4",
+      "bytes": 6224483,
+      "sha256": "efcc54ac4e82e509fec9ffb342bffe7f7b6a1f1e50cd2088fbaa84bad97735d0"
+    },
+    {
+      "file": "20261115_1677/final_24fps.mp4",
+      "bytes": 6305553,
+      "sha256": "d71211964909dd668e39b5bcd4df897948e9e8f3d76b6e0ba80b681ef461db27"
+    },
+    {
+      "file": "20261115_1677/frames.jpg",
+      "bytes": 869535,
+      "sha256": "c7690ae2a55f0ec6c13288a253e92dc2265ca865f9957d80b905e3227d57460f"
+    },
+    {
+      "file": "20261115_1677/README.md",
+      "bytes": 3763,
+      "sha256": "26e14766ea5a4e3df22c95f618cc48e3e4b8ba26ff2bd4cb367c46700156090d"
+    },
+    {
+      "file": "20261115_1677/reference_compare_24fps.mp4",
+      "bytes": 4171211,
+      "sha256": "cc29cdf19ae5a6615650d5b792397ffa2cf670ba8e75b10cd982748028286f7d"
+    },
+    {
+      "file": "20261115_1677/rejected/04_first_extra_person.mp4",
+      "bytes": 798620,
+      "sha256": "6b14c3944e90af5ffa784b36d473dfcd127f0df2b718d91770c49800c55fff6d"
+    },
+    {
+      "file": "20261115_1677/rejected/05_first_extra_person.mp4",
+      "bytes": 676896,
+      "sha256": "2c7ba3ea1d7f55992252862564e86f0a21443b8459ae50cc776fb02b6288c6ca"
+    },
+    {
+      "file": "20261115_1677/rejected/07_b_camera_motion.mp4",
+      "bytes": 1689922,
+      "sha256": "36e4f2fa3872252f17777d7645011e44838c19f1da4279f3202d2067e1b45ae7"
+    },
+    {
+      "file": "20261115_1677/rejected/07_c_lips_still.mp4",
+      "bytes": 491023,
+      "sha256": "90a99abcaeec893dab1fa5a20fd0d9f9dc49c23f9ca05f9a2d2369143012876b"
+    },
+    {
+      "file": "20261115_1677/rejected/07_d_sync_uncertain.mp4",
+      "bytes": 548268,
+      "sha256": "ceaa7a6778cc689469e88331c9c5fc5a3b0c4a69db12ded303a0fc819ab8327e"
+    },
+    {
+      "file": "20261115_1677/rejected/07_first_lips_still.mp4",
+      "bytes": 1589040,
+      "sha256": "04961a872d1405a896124d4734525a83fc79ab4c3713d2c589def73ab0b15edd"
+    },
+    {
+      "file": "20261115_1677/selected_prompts.json",
+      "bytes": 6634,
+      "sha256": "ea8774d202a596ab05e9b394613e1d8547d29cd2970e1a2bb4e1914d52d8ca7c"
+    },
+    {
+      "file": "20261115_1677/source_problems.jpg",
+      "bytes": 305541,
+      "sha256": "a618f8e888f6ca836190f57a04f4f2bece9e073d0255351a9ddaba31ac78822a"
+    },
+    {
+      "file": "20261115_1677/source_review.json",
+      "bytes": 2187,
+      "sha256": "c556dde4713c597cac5c870324cca30e4cf55f16b318696adb6745a36767de30"
+    },
+    {
+      "file": "20261115_1677/timeline_verification.json",
+      "bytes": 2285,
+      "sha256": "6a871bf1695b602d89473a412ed84ae39bddcd5dff62d1f78720aef040be8746"
+    },
+    {
+      "file": "20261115_1677/timing.json",
+      "bytes": 1142,
+      "sha256": "5818eed92b96c7afbb527de3794a3ea55d4fc6ea8824b5ebc2e8a02eed48d70d"
+    },
+    {
+      "file": "20261115_1677/verification.json",
+      "bytes": 6111,
+      "sha256": "cf3c97ea8559ae16500627d4478b7105b9dd2089b4326043b44b575416ebefc6"
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "project": 1677,
+  "source_project": 1598,
+  "all8_cuts": [
+    {
+      "cut": 1,
+      "line": "빨리빨리",
+      "fps": 24.0,
+      "frames": 31,
+      "class_": "near",
+      "sync_ms": 40,
+      "closed": 4,
+      "voiced": 16,
+      "multiple_faces": 0,
+      "camera": {
+        "tracked_pairs": 30,
+        "total_pairs": 30,
+        "max_estimated_background_shift_pct": 0.02,
+        "max_estimated_scale_change_pct": 0.02
+      },
+      "same_audio": true,
+      "assembly_audio": {
+        "ms": 0.0,
+        "corr": 0.9996
+      },
+      "tail_below_minus35db_ms": 440.6
+    },
+    {
+      "cut": 2,
+      "line": "아 진짜...",
+      "fps": 24.0,
+      "frames": 33,
+      "class_": "near",
+      "sync_ms": -40,
+      "closed": 0,
+      "voiced": 13,
+      "multiple_faces": 0,
+      "camera": {
+        "tracked_pairs": 27,
+        "total_pairs": 32,
+        "max_estimated_background_shift_pct": 0.8,
+        "max_estimated_scale_change_pct": 0.3
+      },
+      "same_audio": true,
+      "assembly_audio": {
+        "ms": 0.0,
+        "corr": 0.9925
+      },
+      "tail_below_minus35db_ms": 408.5
+    },
+    {
+      "cut": 3,
+      "line": "야 보드게임 뭐 이런 거 재밌나?",
+      "fps": 24.0,
+      "frames": 39,
+      "class_": "near",
+      "sync_ms": 40,
+      "closed": 0,
+      "voiced": 23,
+      "multiple_faces": 0,
+      "camera": {
+        "tracked_pairs": 17,
+        "total_pairs": 38,
+        "max_estimated_background_shift_pct": 0.2,
+        "max_estimated_scale_change_pct": 0.06
+      },
+      "same_audio": true,
+      "assembly_audio": {
+        "ms": 0.0,
+        "corr": 0.9957
+      },
+      "tail_below_minus35db_ms": 280.9
+    },
+    {
+      "cut": 4,
+      "line": "레드버튼에",
+      "fps": 24.0,
+      "frames": 31,
+      "class_": "near",
+      "sync_ms": 0,
+      "closed": 1,
+      "voiced": 14,
+      "multiple_faces": 0,
+      "camera": {
+        "tracked_pairs": 30,
+        "total_pairs": 30,
+        "max_estimated_background_shift_pct": 0.12,
+        "max_estimated_scale_change_pct": 0.21
+      },
+      "same_audio": true,
+      "assembly_audio": {
+        "ms": 0.0,
+        "corr": 0.9823
+      },
+      "tail_below_minus35db_ms": 410.5
+    },
+    {
+      "cut": 5,
+      "line": "게임 진짜 많아",
+      "fps": 24.0,
+      "frames": 34,
+      "class_": "near",
+      "sync_ms": 0,
+      "closed": 3,
+      "voiced": 18,
+      "multiple_faces": 0,
+      "camera": {
+        "tracked_pairs": 33,
+        "total_pairs": 33,
+        "max_estimated_background_shift_pct": 0.24,
+        "max_estimated_scale_change_pct": 0.56
+      },
+      "same_audio": true,
+      "assembly_audio": {
+        "ms": 0.0,
+        "corr": 0.9621
+      },
+      "tail_below_minus35db_ms": 289.3
+    },
+    {
+      "cut": 6,
+      "line": "여자랑 와야 되는데",
+      "fps": 24.0,
+      "frames": 33,
+      "class_": "near",
+      "sync_ms": -40,
+      "closed": 0,
+      "voiced": 21,
+      "multiple_faces": 0,
+      "camera": {
+        "tracked_pairs": 32,
+        "total_pairs": 32,
+        "max_estimated_background_shift_pct": 0.19,
+        "max_estimated_scale_change_pct": 0.46
+      },
+      "same_audio": true,
+      "assembly_audio": {
+        "ms": 0.0,
+        "corr": 0.9963
+      },
+      "tail_below_minus35db_ms": 269.0
+    },
+    {
+      "cut": 7,
+      "line": "그냥 코노나 가자",
+      "fps": 24.0,
+      "frames": 28,
+      "class_": "near",
+      "sync_ms": -40,
+      "closed": 0,
+      "voiced": 12,
+      "multiple_faces": 0,
+      "camera": {
+        "tracked_pairs": 27,
+        "total_pairs": 27,
+        "max_estimated_background_shift_pct": 0.01,
+        "max_estimated_scale_change_pct": 0.0
+      },
+      "same_audio": true,
+      "assembly_audio": {
+        "ms": 0.0,
+        "corr": 0.9999
+      },
+      "tail_below_minus35db_ms": 179.5
+    },
+    {
+      "cut": 8,
+      "line": "한 번만...",
+      "fps": 24.0,
+      "frames": 22,
+      "class_": "near",
+      "sync_ms": 40,
+      "closed": 0,
+      "voiced": 11,
+      "multiple_faces": 0,
+      "camera": {
+        "tracked_pairs": 21,
+        "total_pairs": 21,
+        "max_estimated_background_shift_pct": 0.09,
+        "max_estimated_scale_change_pct": 0.08
+      },
+      "same_audio": true,
+      "assembly_audio": {
+        "ms": 0.0,
+        "corr": 0.9914
+      },
+      "tail_below_minus35db_ms": 199.3
+    }
+  ],
+  "same_complete_audio": true,
+  "new_tts_calls": 0,
+  "http_range_sha256_matches": true,
+  "continuous45_boundary_mad": {
+    "before": 60.69,
+    "after": 3.069
+  },
+  "sixty_fps": {
+    "frames": 628,
+    "native_frames": 251,
+    "adjacent_pairs_above_025_mad": 529,
+    "unique_decoded_frames": 628
+  },
+  "offline_audit_seconds": 18.28,
+  "auxiliary_60fps_file": {
+    "frames": 628,
+    "fps": 60.0,
+    "size": [
+      1280,
+      720
+    ],
+    "pts_uniform": true,
+    "video_len": 10.466667,
+    "audio_len": 10.458333,
+    "start_gap_ms": 0.0
+  },
+  "file": {
+    "frames": 251,
+    "fps": 24.0,
+    "size": [
+      1280,
+      720
+    ],
+    "pts_uniform": true,
+    "video_len": 10.458333,
+    "audio_len": 10.458333,
+    "start_gap_ms": 0.0
+  },
+  "primary_fps": 24,
+  "primary_http_range_sha256_matches": true,
+  "limitations": [
+    "SyncNet reports 40 ms bins and is not phoneme-level ground truth.",
+    "Shots 2 and 3 still show unwanted background movement; low tracked camera estimates must not be read as proof that the camera stayed still. Shot 3 has only 17/38 tracked pairs.",
+    "Shot 5 briefly looks more toward the camera than the selected left eyeline.",
+    "Shot 7 lip movement and background improved, but the requested arm-fold gesture is weak.",
+    "No body masking, mouth compositing, new TTS generation or web service restart in this experiment."
+  ],
+  "final_sha256": "d71211964909dd668e39b5bcd4df897948e9e8f3d76b6e0ba80b681ef461db27"
+}
