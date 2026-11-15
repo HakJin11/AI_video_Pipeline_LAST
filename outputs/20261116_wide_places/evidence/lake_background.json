@@ -1,0 +1,16 @@
+{
+  "kind": "background",
+  "place": "lake",
+  "prompt": "An unstaged, photorealistic location photograph of a spacious South Korean lake park promenade, a broad gently worn light concrete path runs horizontally across the foreground, a low dark railing beyond a strip of grass, a wide natural lake and softly forested hills in the distance, a few widely spaced willow trees and low benches set well back from the walking area. Eye-level camera looking across the walkway toward the far landscape, 35mm lens, level horizon, generous unobstructed walking space from the left to the right edge. Soft late-afternoon daylight, restrained natural colors, ordinary surface wear and subtle irregularities in paving, physically consistent shadows, detailed but not oversharpened. Real place, no people, no text, no large object or furniture in the foreground, no CGI or glossy architectural rendering. Horizontal 16:9 composition.",
+  "seed": 1611202602,
+  "began": 1794755279.8946705,
+  "ended": 1794755384.2954416,
+  "queue": {
+    "prompt_id": "00f9eb68-92c4-4b9d-95c0-039622acb914",
+    "observed_total_sec": 104.344,
+    "execution_sec": 59.85199999809265,
+    "queue_wait_sec": 44.266,
+    "timing_source": "comfy_history"
+  },
+  "sha256": "1370ae332eb8bc7652824a3efedd75b729d391f7805a1a3e237e3fc385f996ff"
+}

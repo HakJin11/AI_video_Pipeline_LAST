@@ -1,0 +1,26 @@
+{
+  "name": "campus_A8stop_v1",
+  "place": "campus",
+  "label": "A8stop",
+  "cuts": [
+    8
+  ],
+  "head": 2,
+  "prompt": "One continuous medium tracking shot of exactly one woman, continuing her gentle walking pose in the first frame. She clearly speaks the supplied short request, with lip shapes synchronized to each syllable. She looks just left of the camera and keeps both eyes and her mouth visible. While speaking she takes one short final step toward screen left, with a small natural arm swing and gentle movement of her shoulder bag. After the final word, her pace slows and she settles comfortably into standing. Her shoulders and bag settle softly and her lips rest. The camera follows the small step at the same speed and eases to a stop with her. The remainder shows natural standing stillness, subtle breathing and blinking. Keep her face, hair, clothes and the same campus plaza consistent. No sudden turn, cut or zoom. Maintain the same broad open walking area throughout, continuous ground plane and coherent natural parallax. No change of location.",
+  "seed": 486112440,
+  "began": 1794756631.8928235,
+  "ended": 1794756669.0007634,
+  "queue": {
+    "prompt_id": "a16afe3c-69ae-417f-bae3-7b7ee2841750",
+    "observed_total_sec": 36.75,
+    "execution_sec": 36.026999950408936,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://127.0.0.1:8188",
+  "profile": false,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\campus_Astop.png",
+  "guide_sha256": "432716564608e2b864c06cb670a67e8fb8ceafdddf9a17ebddb9ea5825f105ea",
+  "frames": 70,
+  "new_tts_calls": 0
+}

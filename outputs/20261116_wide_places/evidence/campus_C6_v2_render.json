@@ -1,0 +1,28 @@
+{
+  "name": "campus_C6_v2",
+  "place": "campus",
+  "label": "C6",
+  "cuts": [
+    6
+  ],
+  "head": 1,
+  "prompt": "One uninterrupted medium shot of the striped-shirt man. He clearly speaks every word in the supplied recording with natural changing vowel and consonant mouth shapes, following its exact rhythm. His jaw and lips keep articulating until the last audible syllable, then relax. He keeps looking toward the conversation just outside screen left, with both eyes and the entire mouth visible. He walks slowly toward screen left with a small natural arm swing and subtle shoulder sway. The camera follows at his pace with constant framing. Preserve the exact face, tousled brown hair, striped shirt and open setting in the first frame. Real location lighting, coherent background parallax, one person only. Location: a spacious South Korean university campus pedestrian plaza, a broad pale stone walkway runs horizontally across the foreground, open lawn behind it, widely spaced mature ginkgo trees and low concrete benches set back from the walkway, a modest red-brick university library and glass academic building far behind the lawn.",
+  "seed": 21468734056644,
+  "began": 1794756862.4564936,
+  "ended": 1794756891.4708905,
+  "queue": {
+    "prompt_id": "7e72b25f-6a44-451d-a1e1-c2b257e028ad",
+    "observed_total_sec": 28.797,
+    "execution_sec": 28.04699993133545,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://127.0.0.1:8188",
+  "profile": false,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\campus_C.png",
+  "guide_sha256": "cb06131ef9ecd1330e0805f29b94a27521f1cc1933718292e564d12391446f70",
+  "frames": 33,
+  "new_tts_calls": 0,
+  "stop_strength": null,
+  "end_strength": null
+}

@@ -1,0 +1,54 @@
+{
+  "name": "campus_A1_v1",
+  "head": 1,
+  "seconds": 3.242,
+  "cuts": [
+    {
+      "cut": 1,
+      "full": {
+        "class": "near",
+        "reason": null,
+        "strong_offset_ms": -40,
+        "readable": 15,
+        "voiced": 16,
+        "closed": 1,
+        "sync": {
+          "fixed": [
+            -1,
+            5.43
+          ],
+          "valid": [
+            -1,
+            5.29
+          ],
+          "std": [
+            -1,
+            4.58
+          ]
+        }
+      },
+      "face": {
+        "class": "near",
+        "reason": null,
+        "strong_offset_ms": -40,
+        "readable": 16,
+        "voiced": 16,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            -1,
+            4.8
+          ],
+          "valid": [
+            -1,
+            4.9
+          ],
+          "std": [
+            -1,
+            4.21
+          ]
+        }
+      }
+    }
+  ]
+}

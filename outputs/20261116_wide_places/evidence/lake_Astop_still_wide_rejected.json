@@ -1,0 +1,18 @@
+{
+  "kind": "composite",
+  "place": "lake",
+  "actor": "Astop",
+  "prompt": "A candid live-action film still of ONLY the exact woman in image 2, now at the location in image 1. Use image 1 for the entire environment, walkway, distant scenery and lighting. Preserve the exact face, hair, clothes, body proportions and readable three-quarter face angle of image 2. Match image 2 for the size and position of the person in frame, with both eyes and the whole mouth clearly visible. The single person has just finished a small step toward screen left, standing with a relaxed balanced posture, face gently angled just left of camera, shoulders and hips following the walking direction. Use a natural medium shot with head, torso and arm movement readable, head fully inside the frame with some breathing room. Place the person on the broad unobstructed foreground path; the open space extends naturally beyond both sides. The background is continuous real scenery behind the person, with matching perspective, natural depth of field, soft directional light and realistic contact shadows. Keep distant buildings, trees or hills far away rather than immediately behind the head. Only one person, no foreground shoulder or head, no companions, no text. The location is a spacious South Korean lake park promenade, a broad gently worn light concrete path runs horizontally across the foreground, a low dark railing beyond a strip of grass, a wide natural lake and softly forested hills in the distance, a few widely spaced willow trees and low benches set well back from the walking area.",
+  "seed": 1611202633,
+  "began": 1794755692.470041,
+  "ended": 1794755767.8095963,
+  "queue": {
+    "prompt_id": "027d953f-c146-4779-a488-7bd4802f9438",
+    "observed_total_sec": 74.453,
+    "execution_sec": 30.763000011444092,
+    "queue_wait_sec": 42.281,
+    "timing_source": "comfy_history"
+  },
+  "reference": "outputs\\20261115_립싱크_보행거리_개선\\inputs\\A_walk_end.png",
+  "sha256": "1fd5526d910e0a24713e0d5f5a1da3ec6518d037d4c65db1728077367a8642ef"
+}

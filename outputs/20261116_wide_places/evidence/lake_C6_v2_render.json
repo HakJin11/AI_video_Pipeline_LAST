@@ -1,0 +1,28 @@
+{
+  "name": "lake_C6_v2",
+  "place": "lake",
+  "label": "C6",
+  "cuts": [
+    6
+  ],
+  "head": 1,
+  "prompt": "One uninterrupted medium shot of the striped-shirt man. He clearly speaks every word in the supplied recording with natural changing vowel and consonant mouth shapes, following its exact rhythm. His jaw and lips keep articulating until the last audible syllable, then relax. He keeps looking toward the conversation just outside screen left, with both eyes and the entire mouth visible. He walks slowly toward screen left with a small natural arm swing and subtle shoulder sway. The camera follows at his pace with constant framing. Preserve the exact face, tousled brown hair, striped shirt and open setting in the first frame. Real location lighting, coherent background parallax, one person only. Location: a spacious South Korean lake park promenade, a broad gently worn light concrete path runs horizontally across the foreground, a low dark railing beyond a strip of grass, a wide natural lake and softly forested hills in the distance, a few widely spaced willow trees and low benches set well back from the walking area.",
+  "seed": 21468734056644,
+  "began": 1794756891.761471,
+  "ended": 1794756920.3138728,
+  "queue": {
+    "prompt_id": "49a2c803-734f-44a9-b9df-aa26019e0ad7",
+    "observed_total_sec": 28.25,
+    "execution_sec": 27.522000074386597,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://127.0.0.1:8188",
+  "profile": false,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\lake_C.png",
+  "guide_sha256": "cb06131ef9ecd1330e0805f29b94a27521f1cc1933718292e564d12391446f70",
+  "frames": 33,
+  "new_tts_calls": 0,
+  "stop_strength": null,
+  "end_strength": null
+}

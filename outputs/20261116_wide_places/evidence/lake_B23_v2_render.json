@@ -1,0 +1,29 @@
+{
+  "name": "lake_B23_v2",
+  "place": "lake",
+  "label": "B23",
+  "cuts": [
+    2,
+    3
+  ],
+  "head": 0,
+  "prompt": "One uninterrupted medium shot of the black-shirt man walking slowly toward screen left. He speaks the entire supplied recording: the initial weary exclamation, the brief recorded pause, then the full conversational question. Each spoken phrase has continuously changing natural lip and jaw articulation timed to the recording; the lips rest during the recorded pause. His expression is mildly unimpressed but relaxed, both eyes and the mouth remain visible at the original three-quarter angle. Gentle shoulder sway and arm swing, short even steps. The camera tracks alongside at the same slow pace, keeping the original subject size and position. Same person, clothes, empty open location and lighting, natural background parallax, one continuous take. Location: a spacious South Korean lake park promenade, a broad gently worn light concrete path runs horizontally across the foreground, a low dark railing beyond a strip of grass, a wide natural lake and softly forested hills in the distance, a few widely spaced willow trees and low benches set well back from the walking area.",
+  "seed": 33806045047503,
+  "began": 1794756825.417606,
+  "ended": 1794756861.8935676,
+  "queue": {
+    "prompt_id": "90ada29e-ac2c-4132-8925-b0cb0aa35fb3",
+    "observed_total_sec": 36.219,
+    "execution_sec": 35.32099986076355,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://127.0.0.1:8188",
+  "profile": false,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\lake_B.png",
+  "guide_sha256": "624c26fcdb4552df1c70ae27569f00df79eec07e68f1ea7dde90e5a770ea1328",
+  "frames": 72,
+  "new_tts_calls": 0,
+  "stop_strength": null,
+  "end_strength": null
+}

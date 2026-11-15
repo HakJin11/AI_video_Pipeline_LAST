@@ -1,0 +1,6 @@
+{"at": 1794756146.9029882, "worker": "http://192.168.115.192:8188", "state": "selected"}
+{"at": 1794756147.0428622, "worker": "http://192.168.115.192:8188", "state": "submitting", "client_id": "aivp-research-fifo-001c1364a53f42f48ecb0371fd168bb5"}
+{"at": 1794756147.4083574, "worker": "http://192.168.115.192:8188", "state": "accepted", "prompt_id": "65716d69-bcc8-457a-833e-39b2f59fb8e8", "client_id": "aivp-research-fifo-001c1364a53f42f48ecb0371fd168bb5"}
+{"at": 1794756147.429089, "worker": "http://192.168.115.192:8188", "state": "queued", "prompt_id": "65716d69-bcc8-457a-833e-39b2f59fb8e8", "render_timer_running": false}
+{"at": 1794756185.812896, "worker": "http://192.168.115.192:8188", "state": "running", "prompt_id": "65716d69-bcc8-457a-833e-39b2f59fb8e8", "render_timer_running": true}
+{"at": 1794756291.1948295, "worker": "http://192.168.115.192:8188", "state": "completed", "render_timer_running": false, "prompt_id": "65716d69-bcc8-457a-833e-39b2f59fb8e8", "observed_total_sec": 143.782, "execution_sec": 104.37299990653992, "queue_wait_sec": 38.391, "timing_source": "comfy_history"}

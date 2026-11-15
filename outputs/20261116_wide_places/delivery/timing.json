@@ -1,0 +1,28 @@
+{
+  "started_kst": "2026-11-16T00:06:16.510664+09:00",
+  "test_recorded_wall_sec": 2185.79,
+  "all_our_gpu_work_waiting_sec_estimate": 342.131,
+  "recorded_elapsed_excluding_all_gpu_wait_estimate_sec": 1843.659,
+  "own_gpu_active_union_sec_estimate": 1371.21,
+  "image_execution_sum_sec": 699.979,
+  "video_execution_sum_sec": 986.039,
+  "selected_video_execution_sum_sec": 657.695,
+  "completed_image_jobs": 20,
+  "completed_video_jobs": 19,
+  "workers": {
+    "http://127.0.0.1:8188": {
+      "jobs": 28,
+      "execution_sum_sec": 927.562
+    },
+    "http://192.168.115.192:8188": {
+      "jobs": 11,
+      "execution_sum_sec": 758.456
+    }
+  },
+  "caveats": [
+    "This is two new eight-cut location tests plus photo preparation, failed photo candidates, review and any video retries; not one eight-cut benchmark.",
+    "Execution sums use server execution_start/success and may overlap across GPUs; they are not wall time.",
+    "Queue pause excludes only intervals with confirmed pending work and no observed running work of ours on either GPU. Polling interval is 2 seconds.",
+    "Other PC work is not interrupted; comparison retains the old Hangang baseline rather than counting it as a new render."
+  ]
+}

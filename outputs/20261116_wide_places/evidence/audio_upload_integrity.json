@@ -1,0 +1,62 @@
+[
+  {
+    "name": "lake_C6_v2",
+    "uploaded_audio_matches": true,
+    "audio": {
+      "rate": 24000,
+      "frames": 48000,
+      "channels": 1
+    },
+    "conditioning": {
+      "start_index": 0,
+      "duration": [
+        "340:331#0",
+        0
+      ],
+      "audio": [
+        "276#0",
+        0
+      ]
+    }
+  },
+  {
+    "name": "campus_A8stop_v2",
+    "uploaded_audio_matches": true,
+    "audio": {
+      "rate": 24000,
+      "frames": 88000,
+      "channels": 1
+    },
+    "conditioning": {
+      "start_index": 0,
+      "duration": [
+        "340:331#0",
+        0
+      ],
+      "audio": [
+        "276#0",
+        0
+      ]
+    }
+  },
+  {
+    "name": "lake_B23_v2",
+    "uploaded_audio_matches": true,
+    "audio": {
+      "rate": 24000,
+      "frames": 88000,
+      "channels": 1
+    },
+    "conditioning": {
+      "start_index": 0,
+      "duration": [
+        "340:331#0",
+        0
+      ],
+      "audio": [
+        "276#0",
+        0
+      ]
+    }
+  }
+]

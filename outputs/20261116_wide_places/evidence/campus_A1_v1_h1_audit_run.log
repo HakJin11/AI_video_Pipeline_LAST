@@ -1,0 +1,8 @@
+{"name": "campus_A1_v1", "head": 1, "seconds": 3.242, "cuts": [{"cut": 1, "full": {"class": "near", "reason": null, "strong_offset_ms": -40, "readable": 15, "voiced": 16, "closed": 1, "sync": {"fixed": [-1, 5.43], "valid": [-1, 5.29], "std": [-1, 4.58]}}, "face": {"class": "near", "reason": null, "strong_offset_ms": -40, "readable": 16, "voiced": 16, "closed": 0, "sync": {"fixed": [-1, 4.8], "valid": [-1, 4.9], "std": [-1, 4.21]}}}]}
+
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1794756620.811751   19988 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1794756620.814919   12876 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+C:\Users\user\Desktop\AI_video_Pipeline\server\data\booth_qa\deps\google\protobuf\symbol_database.py:55: UserWarning: SymbolDatabase.GetPrototype() is deprecated. Please use message_factory.GetMessageClass() instead. SymbolDatabase.GetPrototype() will be removed soon.
+  warnings.warn('SymbolDatabase.GetPrototype() is deprecated. Please '

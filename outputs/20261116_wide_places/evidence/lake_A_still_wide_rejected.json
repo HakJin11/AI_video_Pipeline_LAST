@@ -1,0 +1,18 @@
+{
+  "kind": "composite",
+  "place": "lake",
+  "actor": "A",
+  "prompt": "A candid live-action film still of ONLY the exact woman in image 2, now at the location in image 1. Use image 1 for the entire environment, walkway, distant scenery and lighting. Preserve the exact face, hair, clothes, body proportions and readable three-quarter face angle of image 2. Match image 2 for the size and position of the person in frame, with both eyes and the whole mouth clearly visible. The single person is taking a small relaxed step toward screen left, face gently angled just left of camera, shoulders and hips following the walking direction. Use a natural medium shot with head, torso and arm movement readable, head fully inside the frame with some breathing room. Place the person on the broad unobstructed foreground path; the open space extends naturally beyond both sides. The background is continuous real scenery behind the person, with matching perspective, natural depth of field, soft directional light and realistic contact shadows. Keep distant buildings, trees or hills far away rather than immediately behind the head. Only one person, no foreground shoulder or head, no companions, no text. The location is a spacious South Korean lake park promenade, a broad gently worn light concrete path runs horizontally across the foreground, a low dark railing beyond a strip of grass, a wide natural lake and softly forested hills in the distance, a few widely spaced willow trees and low benches set well back from the walking area.",
+  "seed": 1611202630,
+  "began": 1794755384.296528,
+  "ended": 1794755462.426995,
+  "queue": {
+    "prompt_id": "fb8420ab-480a-4fa3-b912-6e7011a0717b",
+    "observed_total_sec": 76.906,
+    "execution_sec": 34.11900019645691,
+    "queue_wait_sec": 42.734,
+    "timing_source": "comfy_history"
+  },
+  "reference": "outputs\\20261115_립싱크_보행거리_개선\\inputs\\A_closer_walk.png",
+  "sha256": "a57411f6b8c96dcbc7b1fbe6773c903a6e30f00071212d2e901f6ab0133fed44"
+}

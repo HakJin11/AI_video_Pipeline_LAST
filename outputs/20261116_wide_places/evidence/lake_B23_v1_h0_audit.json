@@ -1,0 +1,101 @@
+{
+  "name": "lake_B23_v1",
+  "head": 0,
+  "seconds": 7.554,
+  "cuts": [
+    {
+      "cut": 2,
+      "full": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 13,
+        "voiced": 13,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            -3,
+            1.04
+          ],
+          "valid": [
+            -2,
+            0.87
+          ],
+          "std": [
+            -2,
+            0.91
+          ]
+        }
+      },
+      "face": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 13,
+        "voiced": 13,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            -3,
+            0.81
+          ],
+          "valid": [
+            -2,
+            0.66
+          ],
+          "std": [
+            -2,
+            0.55
+          ]
+        }
+      }
+    },
+    {
+      "cut": 3,
+      "full": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 23,
+        "voiced": 23,
+        "closed": 1,
+        "sync": {
+          "fixed": [
+            1,
+            1.17
+          ],
+          "valid": [
+            0,
+            1.64
+          ],
+          "std": [
+            0,
+            1.31
+          ]
+        }
+      },
+      "face": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 23,
+        "voiced": 23,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            -1,
+            0.47
+          ],
+          "valid": [
+            0,
+            1.2
+          ],
+          "std": [
+            0,
+            0.75
+          ]
+        }
+      }
+    }
+  ]
+}

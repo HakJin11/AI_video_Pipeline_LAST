@@ -1,0 +1,54 @@
+{
+  "name": "campus_C6_v2",
+  "head": 1,
+  "seconds": 3.694,
+  "cuts": [
+    {
+      "cut": 6,
+      "full": {
+        "class": "underarticulation",
+        "reason": null,
+        "strong_offset_ms": null,
+        "readable": 21,
+        "voiced": 21,
+        "closed": 14,
+        "sync": {
+          "fixed": [
+            -1,
+            0.51
+          ],
+          "valid": [
+            -2,
+            0.65
+          ],
+          "std": [
+            -3,
+            0.61
+          ]
+        }
+      },
+      "face": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 21,
+        "voiced": 21,
+        "closed": 11,
+        "sync": {
+          "fixed": [
+            -2,
+            1.09
+          ],
+          "valid": [
+            -2,
+            1.13
+          ],
+          "std": [
+            -2,
+            0.97
+          ]
+        }
+      }
+    }
+  ]
+}

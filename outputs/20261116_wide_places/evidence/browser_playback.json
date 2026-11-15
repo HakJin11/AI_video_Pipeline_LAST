@@ -1,0 +1,13 @@
+{
+  "url": "http://127.0.0.1:8010/media/follow/1677/wide_places_compare/index.html",
+  "checked": [
+    "campus_dialogue_24fps.mp4",
+    "lake_dialogue_24fps.mp4",
+    "three_places_compare_24fps.mp4"
+  ],
+  "each_duration": 12.458333,
+  "each_ended": true,
+  "each_media_error": null,
+  "method": "User-facing buttons through CUA; read-only DOM currentTime/duration/ended/error verification. Image content reviewed separately in extracted video frames; browser overlay capture was black.",
+  "production_default_replaced": false
+}

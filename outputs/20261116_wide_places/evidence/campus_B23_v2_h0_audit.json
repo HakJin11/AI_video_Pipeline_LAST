@@ -1,0 +1,101 @@
+{
+  "name": "campus_B23_v2",
+  "head": 0,
+  "seconds": 6.79,
+  "cuts": [
+    {
+      "cut": 2,
+      "full": {
+        "class": "underarticulation",
+        "reason": null,
+        "strong_offset_ms": null,
+        "readable": 13,
+        "voiced": 13,
+        "closed": 11,
+        "sync": {
+          "fixed": [
+            -5,
+            1.26
+          ],
+          "valid": [
+            -2,
+            0.38
+          ],
+          "std": [
+            -3,
+            0.57
+          ]
+        }
+      },
+      "face": {
+        "class": "underarticulation",
+        "reason": null,
+        "strong_offset_ms": null,
+        "readable": 13,
+        "voiced": 13,
+        "closed": 13,
+        "sync": {
+          "fixed": [
+            -5,
+            0.78
+          ],
+          "valid": [
+            0,
+            0.44
+          ],
+          "std": [
+            0,
+            0.26
+          ]
+        }
+      }
+    },
+    {
+      "cut": 3,
+      "full": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 23,
+        "voiced": 23,
+        "closed": 1,
+        "sync": {
+          "fixed": [
+            -5,
+            1.28
+          ],
+          "valid": [
+            0,
+            0.43
+          ],
+          "std": [
+            -5,
+            0.38
+          ]
+        }
+      },
+      "face": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 23,
+        "voiced": 23,
+        "closed": 5,
+        "sync": {
+          "fixed": [
+            -5,
+            1.87
+          ],
+          "valid": [
+            -5,
+            0.41
+          ],
+          "std": [
+            -5,
+            0.53
+          ]
+        }
+      }
+    }
+  ]
+}

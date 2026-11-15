@@ -1,0 +1,27 @@
+{
+  "name": "campus_A45_v1",
+  "place": "campus",
+  "label": "A45",
+  "cuts": [
+    4,
+    5
+  ],
+  "head": 0,
+  "prompt": "A single continuous live-action medium dialogue shot of one woman continuing the walking pose in the supplied image. She speaks both supplied phrases with a friendly, persuasive expression. Her lips and jaw articulate each syllable clearly, including the second phrase, with the brief recorded pause between phrases. Vowels open the mouth naturally, consonants briefly interrupt them, and her mouth relaxes only after the final audible sound. She walks slowly toward screen left with short even steps, gentle shoulder sway and a relaxed swing of the free arm; her shoulder bag moves with the body. The camera moves left alongside at the same walking speed, preserving the initial size and gentle three-quarter face angle. The nearby paving and path pass slowly right behind her, while the distant campus buildings shifts less. Same woman, hair, jacket and campus plaza, exactly one person with empty edges. No zoom, cut or sudden change of direction. Maintain the same broad open walking area throughout, continuous ground plane and coherent natural parallax. No change of location.",
+  "seed": 9856892754532,
+  "began": 1794756146.8143058,
+  "ended": 1794756291.346336,
+  "queue": {
+    "prompt_id": "65716d69-bcc8-457a-833e-39b2f59fb8e8",
+    "observed_total_sec": 143.782,
+    "execution_sec": 104.37299990653992,
+    "queue_wait_sec": 38.391,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://192.168.115.192:8188",
+  "profile": true,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\campus_A.png",
+  "guide_sha256": "c4632dbd11c5cb42cac79fd622de7661bce9f302e87bd9b4586da255a7381f2b",
+  "frames": 65,
+  "new_tts_calls": 0
+}

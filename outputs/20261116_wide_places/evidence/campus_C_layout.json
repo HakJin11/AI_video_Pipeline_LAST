@@ -1,0 +1,18 @@
+{
+  "kind": "composite",
+  "place": "campus",
+  "actor": "C",
+  "prompt": "Replace ONLY the black-shirt man in image 1 with the striped-shirt man from image 2. Keep image 1 exactly for camera position, framing, the size and position of the person, the three-quarter face angle looking toward screen left, and the natural walking posture. Keep the precise face, hair and clothing of the person in image 2. Preserve all of the background from image 1 with the same geometry and perspective. Match the daylight and shadows naturally. Exactly one striped-shirt man, no other people, empty scenery at both frame edges. No text.",
+  "seed": 1611202802,
+  "began": 1794756010.3618894,
+  "ended": 1794756103.4321926,
+  "queue": {
+    "prompt_id": "4a64a762-14a5-4197-87db-42c0203665cc",
+    "observed_total_sec": 91.187,
+    "execution_sec": 44.80299997329712,
+    "queue_wait_sec": 44.735,
+    "timing_source": "comfy_history"
+  },
+  "layout": "inputs/campus_B.png",
+  "reference": "outputs\\20261115_립싱크_보행거리_개선\\inputs\\C_closer.png"
+}

@@ -1,0 +1,54 @@
+{
+  "name": "lake_A8stop_v1",
+  "head": 2,
+  "seconds": 2.05,
+  "cuts": [
+    {
+      "cut": 8,
+      "full": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 11,
+        "voiced": 11,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            5,
+            3.81
+          ],
+          "valid": [
+            5,
+            0.59
+          ],
+          "std": [
+            5,
+            1.74
+          ]
+        }
+      },
+      "face": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 11,
+        "voiced": 11,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            5,
+            3.6
+          ],
+          "valid": [
+            0,
+            0.54
+          ],
+          "std": [
+            5,
+            1.31
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{"at": 1794755589.4370925, "worker": "http://192.168.115.192:8188", "state": "selected"}
+{"at": 1794755589.7075639, "worker": "http://192.168.115.192:8188", "state": "submitting", "client_id": "aivp-research-fifo-25b20ed6e9084cf88bb0cbfc2d86eebd"}
+{"at": 1794755590.5517762, "worker": "http://192.168.115.192:8188", "state": "accepted", "prompt_id": "b61a40f7-090c-4070-b1ee-daeed64108c5", "client_id": "aivp-research-fifo-25b20ed6e9084cf88bb0cbfc2d86eebd"}
+{"at": 1794755590.5659008, "worker": "http://192.168.115.192:8188", "state": "queued", "prompt_id": "b61a40f7-090c-4070-b1ee-daeed64108c5", "render_timer_running": false}
+{"at": 1794755663.4658895, "worker": "http://192.168.115.192:8188", "state": "running", "prompt_id": "b61a40f7-090c-4070-b1ee-daeed64108c5", "render_timer_running": true}
+{"at": 1794755705.933707, "worker": "http://192.168.115.192:8188", "state": "completed", "render_timer_running": false, "prompt_id": "b61a40f7-090c-4070-b1ee-daeed64108c5", "observed_total_sec": 115.391, "execution_sec": 40.480000019073486, "queue_wait_sec": 72.906, "timing_source": "comfy_history"}
+{"at": 1794755862.9487593, "worker": "http://192.168.115.192:8188", "state": "selected"}
+{"at": 1794755863.2900364, "worker": "http://192.168.115.192:8188", "state": "submitting", "client_id": "aivp-research-fifo-6ac01bb0a77e487dbe1703c37582832e"}
+{"at": 1794755864.272703, "worker": "http://192.168.115.192:8188", "state": "accepted", "prompt_id": "05ea8c6e-6938-4009-ad14-052bc74894b5", "client_id": "aivp-research-fifo-6ac01bb0a77e487dbe1703c37582832e"}
+{"at": 1794755864.2831972, "worker": "http://192.168.115.192:8188", "state": "queued", "prompt_id": "05ea8c6e-6938-4009-ad14-052bc74894b5", "render_timer_running": false}
+{"at": 1794755932.9907098, "worker": "http://192.168.115.192:8188", "state": "running", "prompt_id": "05ea8c6e-6938-4009-ad14-052bc74894b5", "render_timer_running": true}
+{"at": 1794755973.3639987, "worker": "http://192.168.115.192:8188", "state": "completed", "render_timer_running": false, "prompt_id": "05ea8c6e-6938-4009-ad14-052bc74894b5", "observed_total_sec": 109.093, "execution_sec": 39.699000120162964, "queue_wait_sec": 68.703, "timing_source": "comfy_history"}

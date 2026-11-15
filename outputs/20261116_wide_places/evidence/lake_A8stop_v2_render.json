@@ -1,0 +1,28 @@
+{
+  "name": "lake_A8stop_v2",
+  "place": "lake",
+  "label": "A8stop",
+  "cuts": [
+    8
+  ],
+  "head": 2,
+  "prompt": "One continuous medium tracking shot of the woman walking slowly left. She says the supplied short request aloud with clear lip and jaw articulation synchronized to the recording. Her face stays at the same readable three-quarter angle. She makes one small final step with natural arm and shoulder motion while speaking. After the last word, she gently slows to a relaxed standing posture; the camera slows together with her. The remaining time shows small natural breathing and blinking, with lips at rest. Same woman, clothes, camera side and location throughout. Location: a spacious South Korean lake park promenade, a broad gently worn light concrete path runs horizontally across the foreground, a low dark railing beyond a strip of grass, a wide natural lake and softly forested hills in the distance, a few widely spaced willow trees and low benches set well back from the walking area.",
+  "seed": 486112440,
+  "began": 1794756958.0824604,
+  "ended": 1794756994.7355835,
+  "queue": {
+    "prompt_id": "f16b1752-b773-42e9-b866-b5a37694e3fc",
+    "observed_total_sec": 36.297,
+    "execution_sec": 35.520999908447266,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://127.0.0.1:8188",
+  "profile": false,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\lake_Astop.png",
+  "guide_sha256": "432716564608e2b864c06cb670a67e8fb8ceafdddf9a17ebddb9ea5825f105ea",
+  "frames": 70,
+  "new_tts_calls": 0,
+  "stop_strength": 0.35,
+  "end_strength": 0.45
+}

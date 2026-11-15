@@ -1,0 +1,101 @@
+{
+  "name": "campus_A45_v1",
+  "head": 0,
+  "seconds": 7.601,
+  "cuts": [
+    {
+      "cut": 4,
+      "full": {
+        "class": "uncertain",
+        "reason": "insufficient single-face speech frames",
+        "strong_offset_ms": null,
+        "readable": 2,
+        "voiced": 14,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            -1,
+            1.56
+          ],
+          "valid": [
+            0,
+            3.26
+          ],
+          "std": [
+            0,
+            2.5
+          ]
+        }
+      },
+      "face": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 14,
+        "voiced": 14,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            0,
+            0.71
+          ],
+          "valid": [
+            0,
+            2.42
+          ],
+          "std": [
+            0,
+            1.86
+          ]
+        }
+      }
+    },
+    {
+      "cut": 5,
+      "full": {
+        "class": "uncertain",
+        "reason": "insufficient single-face speech frames",
+        "strong_offset_ms": null,
+        "readable": 1,
+        "voiced": 18,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            0,
+            1.66
+          ],
+          "valid": [
+            0,
+            2.04
+          ],
+          "std": [
+            0,
+            1.65
+          ]
+        }
+      },
+      "face": {
+        "class": "near",
+        "reason": null,
+        "strong_offset_ms": 0,
+        "readable": 18,
+        "voiced": 18,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            0,
+            2.17
+          ],
+          "valid": [
+            0,
+            2.78
+          ],
+          "std": [
+            0,
+            2.45
+          ]
+        }
+      }
+    }
+  ]
+}

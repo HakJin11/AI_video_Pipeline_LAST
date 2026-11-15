@@ -1,0 +1,66 @@
+[
+  {
+    "place": "campus",
+    "role": "A",
+    "face_height_fraction": [
+      0.194416872660319
+    ],
+    "repair": false
+  },
+  {
+    "place": "campus",
+    "role": "B",
+    "face_height_fraction": [
+      0.2313468721177843
+    ],
+    "repair": false
+  },
+  {
+    "place": "campus",
+    "role": "C",
+    "face_height_fraction": [
+      0.43336266411675345
+    ],
+    "repair": false
+  },
+  {
+    "place": "campus",
+    "role": "Astop",
+    "face_height_fraction": [
+      0.38952272203233507
+    ],
+    "repair": false
+  },
+  {
+    "place": "lake",
+    "role": "A",
+    "face_height_fraction": [
+      0.4092845916748047
+    ],
+    "repair": false
+  },
+  {
+    "place": "lake",
+    "role": "B",
+    "face_height_fraction": [
+      0.22710834079318576
+    ],
+    "repair": false
+  },
+  {
+    "place": "lake",
+    "role": "C",
+    "face_height_fraction": [
+      0.4188905504014757
+    ],
+    "repair": false
+  },
+  {
+    "place": "lake",
+    "role": "Astop",
+    "face_height_fraction": [
+      0.4131902906629774
+    ],
+    "repair": false
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "name": "lake_A1_v1",
+  "place": "lake",
+  "label": "A1",
+  "cuts": [
+    1
+  ],
+  "head": 1,
+  "prompt": "Medium tracking shot. The woman in the image talks expressively with accurate lip movements synchronized to the supplied voice. She keeps the face angled gently toward screen left with both eyes and mouth clearly visible while walking slowly left. The camera follows her at the same relaxed walking speed, keeping the same framing and subject size. Short even strides, gentle natural shoulder sway and arm swing. The path, bench and trees move slowly right behind the actor with coherent parallax. Exactly one person throughout, empty lake promenade edges. Same face, clothes and lighting, one continuous take. Maintain the same broad open walking area throughout, continuous ground plane and coherent natural parallax. No change of location.",
+  "seed": 21468734056644,
+  "began": 1794756497.3768773,
+  "ended": 1794756528.0842478,
+  "queue": {
+    "prompt_id": "a20f8342-a66b-4fa8-90e9-5c3c581af13e",
+    "observed_total_sec": 30.438,
+    "execution_sec": 29.710000038146973,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://127.0.0.1:8188",
+  "profile": false,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\lake_A.png",
+  "guide_sha256": "531e2bbc73a77fae7f71a7e296358dfbb2ddb3910390c6c7b37b97814c256fa5",
+  "frames": 31,
+  "new_tts_calls": 0
+}

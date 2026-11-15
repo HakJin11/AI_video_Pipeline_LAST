@@ -1,0 +1,54 @@
+{
+  "name": "lake_A1_v1",
+  "head": 1,
+  "seconds": 3.532,
+  "cuts": [
+    {
+      "cut": 1,
+      "full": {
+        "class": "near",
+        "reason": null,
+        "strong_offset_ms": 0,
+        "readable": 16,
+        "voiced": 16,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            0,
+            5.87
+          ],
+          "valid": [
+            0,
+            4.56
+          ],
+          "std": [
+            0,
+            4.25
+          ]
+        }
+      },
+      "face": {
+        "class": "near",
+        "reason": null,
+        "strong_offset_ms": -40,
+        "readable": 16,
+        "voiced": 16,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            0,
+            5.4
+          ],
+          "valid": [
+            -1,
+            4.38
+          ],
+          "std": [
+            -1,
+            4.41
+          ]
+        }
+      }
+    }
+  ]
+}

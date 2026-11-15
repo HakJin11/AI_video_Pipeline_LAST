@@ -1,0 +1,12 @@
+{"at": 1794755546.6282847, "worker": "http://127.0.0.1:8188", "state": "selected"}
+{"at": 1794755546.6505406, "worker": "http://127.0.0.1:8188", "state": "submitting", "client_id": "aivp-research-fifo-8e39715692274166b3b53435e3668b8f"}
+{"at": 1794755547.5601718, "worker": "http://127.0.0.1:8188", "state": "accepted", "prompt_id": "c37e7b8a-3fbd-45c3-b877-6015693921da", "client_id": "aivp-research-fifo-8e39715692274166b3b53435e3668b8f"}
+{"at": 1794755547.5631616, "worker": "http://127.0.0.1:8188", "state": "queued", "prompt_id": "c37e7b8a-3fbd-45c3-b877-6015693921da", "render_timer_running": false}
+{"at": 1794755590.3971243, "worker": "http://127.0.0.1:8188", "state": "running", "prompt_id": "c37e7b8a-3fbd-45c3-b877-6015693921da", "render_timer_running": true}
+{"at": 1794755616.5426486, "worker": "http://127.0.0.1:8188", "state": "completed", "render_timer_running": false, "prompt_id": "c37e7b8a-3fbd-45c3-b877-6015693921da", "observed_total_sec": 68.984, "execution_sec": 26.384000062942505, "queue_wait_sec": 42.828, "timing_source": "comfy_history"}
+{"at": 1794755814.6069696, "worker": "http://127.0.0.1:8188", "state": "selected"}
+{"at": 1794755814.6601667, "worker": "http://127.0.0.1:8188", "state": "submitting", "client_id": "aivp-research-fifo-f023a72d044e4fae9b2b5f832201d7a4"}
+{"at": 1794755815.1249948, "worker": "http://127.0.0.1:8188", "state": "accepted", "prompt_id": "61c5c0f9-7f29-4905-9d0f-111d4adc4ef2", "client_id": "aivp-research-fifo-f023a72d044e4fae9b2b5f832201d7a4"}
+{"at": 1794755815.1261117, "worker": "http://127.0.0.1:8188", "state": "queued", "prompt_id": "61c5c0f9-7f29-4905-9d0f-111d4adc4ef2", "render_timer_running": false}
+{"at": 1794755817.137959, "worker": "http://127.0.0.1:8188", "state": "running", "prompt_id": "61c5c0f9-7f29-4905-9d0f-111d4adc4ef2", "render_timer_running": true}
+{"at": 1794755853.271631, "worker": "http://127.0.0.1:8188", "state": "completed", "render_timer_running": false, "prompt_id": "61c5c0f9-7f29-4905-9d0f-111d4adc4ef2", "observed_total_sec": 38.141, "execution_sec": 35.555999994277954, "queue_wait_sec": 2.016, "timing_source": "comfy_history"}

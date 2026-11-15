@@ -1,0 +1,26 @@
+{
+  "name": "campus_C6_v1",
+  "place": "campus",
+  "label": "C6",
+  "cuts": [
+    6
+  ],
+  "head": 1,
+  "prompt": "A 1.38-second candid live-action conversation shot, continuing from the supplied first frame. The single actor keeps the established three-quarter angle and focuses at eye height just beyond the left edge. The face stays readable in the selected framing. The visible speaker follows the supplied voice: lips round or spread with the vowels, briefly meet on lip-closed sounds and open again with the next voiced beat. The jaw moves naturally; the eyes and cheeks carry the emotion during speech. The face and body carry one thought through the shot, with natural residual movement. The speaker holds a look of slight annoyance with his eyebrows lifted. While walking slowly left, he briefly turns one palm upward in a small conversational gesture. The upper body inclines a few degrees toward the conversation, with the head carried at the same height and the face remaining about the same size in frame. His shoulders and hips sway naturally with short slow steps.\nThe supplied voice is the exact timing reference; mouth shapes follow every syllable and relax at the end. Camera: a smooth leftward tracking shot at his slow walking speed, preserving the initial face size and three-quarter angle. The nearby nearby paving shifts right, with coherent background parallax. Exactly one speaker in the same a spacious South Korean university campus pedestrian plaza, a broad pale stone walkway runs horizontally across the foreground, open lawn behind it, widely spaced mature ginkgo trees and low concrete benches set back from the walkway, a modest red-brick university library and glass academic building far behind the lawn, same face and clothing, continuous take. Maintain the same broad open walking area throughout, continuous ground plane and coherent natural parallax. No change of location.",
+  "seed": 66825910023101,
+  "began": 1794756602.505409,
+  "ended": 1794756631.5871074,
+  "queue": {
+    "prompt_id": "0534998a-30f5-478e-bef3-232badba8414",
+    "observed_total_sec": 28.844,
+    "execution_sec": 28.104000091552734,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://127.0.0.1:8188",
+  "profile": false,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\campus_C.png",
+  "guide_sha256": "cb06131ef9ecd1330e0805f29b94a27521f1cc1933718292e564d12391446f70",
+  "frames": 33,
+  "new_tts_calls": 0
+}

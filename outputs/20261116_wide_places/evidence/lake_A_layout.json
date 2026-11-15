@@ -1,0 +1,18 @@
+{
+  "kind": "composite",
+  "place": "lake",
+  "actor": "A",
+  "prompt": "Replace ONLY the black-shirt man in image 1 with the woman from image 2. Keep image 1 exactly for camera position, framing, the size and position of the person, the three-quarter face angle looking toward screen left, and the natural walking posture. Keep the precise face, hair and clothing of the person in image 2. Preserve all of the background from image 1 with the same geometry and perspective. Match the daylight and shadows naturally. Exactly one woman, no other people, empty scenery at both frame edges. No text.",
+  "seed": 1611202811,
+  "began": 1794756010.3618894,
+  "ended": 1794756067.4561284,
+  "queue": {
+    "prompt_id": "decdedd4-03c0-47c5-8179-acd0941fec6f",
+    "observed_total_sec": 56.312,
+    "execution_sec": 26.22100019454956,
+    "queue_wait_sec": 28.14,
+    "timing_source": "comfy_history"
+  },
+  "layout": "inputs/lake_B.png",
+  "reference": "outputs\\20261115_립싱크_보행거리_개선\\inputs\\A_closer_walk.png"
+}

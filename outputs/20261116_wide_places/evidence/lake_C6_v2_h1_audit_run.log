@@ -1,0 +1,8 @@
+{"name": "lake_C6_v2", "head": 1, "seconds": 3.999, "cuts": [{"cut": 6, "full": {"class": "underarticulation", "reason": null, "strong_offset_ms": null, "readable": 21, "voiced": 21, "closed": 19, "sync": {"fixed": [-5, 1.68], "valid": [-5, 0.9], "std": [-5, 1.46]}}, "face": {"class": "underarticulation", "reason": null, "strong_offset_ms": null, "readable": 21, "voiced": 21, "closed": 16, "sync": {"fixed": [-5, 1.18], "valid": [3, 0.38], "std": [-5, 0.62]}}}]}
+
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1794756924.730501   31700 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1794756924.735086   35240 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+C:\Users\user\Desktop\AI_video_Pipeline\server\data\booth_qa\deps\google\protobuf\symbol_database.py:55: UserWarning: SymbolDatabase.GetPrototype() is deprecated. Please use message_factory.GetMessageClass() instead. SymbolDatabase.GetPrototype() will be removed soon.
+  warnings.warn('SymbolDatabase.GetPrototype() is deprecated. Please '

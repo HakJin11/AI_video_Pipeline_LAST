@@ -1,0 +1,29 @@
+{
+  "name": "campus_B23_v2",
+  "place": "campus",
+  "label": "B23",
+  "cuts": [
+    2,
+    3
+  ],
+  "head": 0,
+  "prompt": "One uninterrupted medium shot of the black-shirt man walking slowly toward screen left. He speaks the entire supplied recording: the initial weary exclamation, the brief recorded pause, then the full conversational question. Each spoken phrase has continuously changing natural lip and jaw articulation timed to the recording; the lips rest during the recorded pause. His expression is mildly unimpressed but relaxed, both eyes and the mouth remain visible at the original three-quarter angle. Gentle shoulder sway and arm swing, short even steps. The camera tracks alongside at the same slow pace, keeping the original subject size and position. Same person, clothes, empty open location and lighting, natural background parallax, one continuous take. Location: a spacious South Korean university campus pedestrian plaza, a broad pale stone walkway runs horizontally across the foreground, open lawn behind it, widely spaced mature ginkgo trees and low concrete benches set back from the walkway, a modest red-brick university library and glass academic building far behind the lawn.",
+  "seed": 33806045047503,
+  "began": 1794756825.417606,
+  "ended": 1794756992.5962641,
+  "queue": {
+    "prompt_id": "5afa674d-8496-4aad-b13c-3391b99bc811",
+    "observed_total_sec": 166.078,
+    "execution_sec": 116.67300009727478,
+    "queue_wait_sec": 48.656,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://192.168.115.192:8188",
+  "profile": true,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\campus_B.png",
+  "guide_sha256": "624c26fcdb4552df1c70ae27569f00df79eec07e68f1ea7dde90e5a770ea1328",
+  "frames": 72,
+  "new_tts_calls": 0,
+  "stop_strength": null,
+  "end_strength": null
+}

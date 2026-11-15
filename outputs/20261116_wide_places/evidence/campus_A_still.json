@@ -1,0 +1,18 @@
+{
+  "kind": "composite",
+  "place": "campus",
+  "actor": "A",
+  "prompt": "A candid live-action film still of ONLY the exact woman in image 2, now at the location in image 1. Use image 1 for the entire environment, walkway, distant scenery and lighting. Preserve the exact face, hair, clothes, body proportions and readable three-quarter face angle of image 2. Match image 2 for the size and position of the person in frame, with both eyes and the whole mouth clearly visible. The single person is taking a small relaxed step toward screen left, face gently angled just left of camera, shoulders and hips following the walking direction. Use a natural medium shot with head, torso and arm movement readable, head fully inside the frame with some breathing room. Place the person on the broad unobstructed foreground path; the open space extends naturally beyond both sides. The background is continuous real scenery behind the person, with matching perspective, natural depth of field, soft directional light and realistic contact shadows. Keep distant buildings, trees or hills far away rather than immediately behind the head. Only one person, no foreground shoulder or head, no companions, no text. The location is a spacious South Korean university campus pedestrian plaza, a broad pale stone walkway runs horizontally across the foreground, open lawn behind it, widely spaced mature ginkgo trees and low concrete benches set back from the walkway, a modest red-brick university library and glass academic building far behind the lawn.",
+  "seed": 1611202620,
+  "began": 1794755196.6237922,
+  "ended": 1794755279.8857677,
+  "queue": {
+    "prompt_id": "f617a35d-e3a2-401c-8ed2-790e61dc5494",
+    "observed_total_sec": 82.453,
+    "execution_sec": 39.48099994659424,
+    "queue_wait_sec": 44.265,
+    "timing_source": "comfy_history"
+  },
+  "reference": "outputs\\20261115_립싱크_보행거리_개선\\inputs\\A_closer_walk.png",
+  "sha256": "9b60d385fc53924b2910624cd7b2a135f38ada29549febe977cc34a0c822b7d7"
+}

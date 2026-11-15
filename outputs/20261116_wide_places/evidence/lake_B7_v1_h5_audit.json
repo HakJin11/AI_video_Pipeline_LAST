@@ -1,0 +1,54 @@
+{
+  "name": "lake_B7_v1",
+  "head": 5,
+  "seconds": 2.597,
+  "cuts": [
+    {
+      "cut": 7,
+      "full": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 12,
+        "voiced": 12,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            -4,
+            1.29
+          ],
+          "valid": [
+            -4,
+            0.72
+          ],
+          "std": [
+            -5,
+            0.99
+          ]
+        }
+      },
+      "face": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 12,
+        "voiced": 12,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            -5,
+            0.97
+          ],
+          "valid": [
+            2,
+            0.78
+          ],
+          "std": [
+            -5,
+            0.7
+          ]
+        }
+      }
+    }
+  ]
+}

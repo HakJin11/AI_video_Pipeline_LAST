@@ -1,0 +1,6 @@
+{
+  "rejected": ["campus_C", "campus_Astop", "lake_A", "lake_C", "lake_Astop"],
+  "stage": "close framing attempt",
+  "reason": "Faces became too large and front-facing; several backgrounds also changed camera direction. The minimum-face-size check alone is insufficient. These are not accepted source frames.",
+  "next_action": "Replace identity on the already accepted B composition in each location; preserve its framing, camera, background and leftward gaze. Use the accepted A composition for the stop guide."
+}

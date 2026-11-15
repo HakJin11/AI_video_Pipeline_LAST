@@ -1,0 +1,18 @@
+{
+  "kind": "composite",
+  "place": "lake",
+  "actor": "Astop",
+  "prompt": "Keep the exact woman in image 1 at exactly the same size, framing and pose as image 1. Change only the background to the outdoor location of image 2, matching its natural daylight on the face and clothes. A medium conversation shot framed from the top of the head to the hips. The head is near the upper edge with a little headroom, the face is large, both eyes and the mouth clearly visible. The hips are at the lower frame edge; no knees or feet are shown. The person is close to the camera in the foreground. Keep the exact facial identity, hair, clothing, gaze direction and body posture of image 1. The wide open path, grass, distant water or buildings from image 2 are behind the person, receding naturally into the distance. The setting has space to walk but the camera does not move far from the person. One person only, no other people, no text, natural location photography.",
+  "seed": 1611202733,
+  "began": 1794755925.7385573,
+  "ended": 1794755995.965863,
+  "queue": {
+    "prompt_id": "da0a15a7-0b08-4739-a92f-f61fd9a543ad",
+    "observed_total_sec": 69.0,
+    "execution_sec": 26.513000011444092,
+    "queue_wait_sec": 40.844,
+    "timing_source": "comfy_history"
+  },
+  "reference": "outputs\\20261115_립싱크_보행거리_개선\\inputs\\A_walk_end.png",
+  "sha256": "73a3bb3e0fabd31aaa92f9e8036f1686095e432529aee5f324598d8c8319ad7d"
+}

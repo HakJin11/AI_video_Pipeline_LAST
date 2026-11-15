@@ -1,0 +1,18 @@
+{
+  "kind": "composite",
+  "place": "lake",
+  "actor": "C",
+  "prompt": "Replace ONLY the black-shirt man in image 1 with the striped-shirt man from image 2. Keep image 1 exactly for camera position, framing, the size and position of the person, the three-quarter face angle looking toward screen left, and the natural walking posture. Keep the precise face, hair and clothing of the person in image 2. Preserve all of the background from image 1 with the same geometry and perspective. Match the daylight and shadows naturally. Exactly one striped-shirt man, no other people, empty scenery at both frame edges. No text.",
+  "seed": 1611202812,
+  "began": 1794756067.4582732,
+  "ended": 1794756137.4249911,
+  "queue": {
+    "prompt_id": "1c9a5ff9-a424-4ced-9f95-cf782b153556",
+    "observed_total_sec": 68.781,
+    "execution_sec": 26.54099988937378,
+    "queue_wait_sec": 42.625,
+    "timing_source": "comfy_history"
+  },
+  "layout": "inputs/lake_B.png",
+  "reference": "outputs\\20261115_립싱크_보행거리_개선\\inputs\\C_closer.png"
+}

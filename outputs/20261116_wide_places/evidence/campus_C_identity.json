@@ -1,0 +1,17 @@
+{
+  "kind": "composite",
+  "place": "campus",
+  "actor": "C",
+  "prompt": "Keep the striped-shirt man in image 1 completely unchanged: his exact facial identity, tousled brown hair, three-quarter face looking toward screen left, clothes, pose, size and placement. Replace ONLY the scenery behind him with the location from image 2. The foreground walking path and distant scenery of image 2 surround him naturally with matching daylight. The camera and framing stay exactly as image 1. One man only, no other person, no text.",
+  "seed": 1611202950,
+  "began": 1794756338.1700585,
+  "ended": 1794756367.306923,
+  "queue": {
+    "prompt_id": "d6e9524e-75a3-4e1a-bc74-90e4bd403023",
+    "observed_total_sec": 28.562,
+    "execution_sec": 27.878999948501587,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "reason": "Previous layout replacement retained too much of B face and straight hair."
+}

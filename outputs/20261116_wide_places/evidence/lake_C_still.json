@@ -1,0 +1,18 @@
+{
+  "kind": "composite",
+  "place": "lake",
+  "actor": "C",
+  "prompt": "Keep the exact man in image 1 at exactly the same size, framing and pose as image 1. Change only the background to the outdoor location of image 2, matching its natural daylight on the face and clothes. A medium conversation shot framed from the top of the head to the hips. The head is near the upper edge with a little headroom, the face is large, both eyes and the mouth clearly visible. The hips are at the lower frame edge; no knees or feet are shown. The person is close to the camera in the foreground. Keep the exact facial identity, hair, clothing, gaze direction and body posture of image 1. The wide open path, grass, distant water or buildings from image 2 are behind the person, receding naturally into the distance. The setting has space to walk but the camera does not move far from the person. One person only, no other people, no text, natural location photography.",
+  "seed": 1611202732,
+  "began": 1794755862.9160144,
+  "ended": 1794755973.459681,
+  "queue": {
+    "prompt_id": "05ea8c6e-6938-4009-ad14-052bc74894b5",
+    "observed_total_sec": 109.093,
+    "execution_sec": 39.699000120162964,
+    "queue_wait_sec": 68.703,
+    "timing_source": "comfy_history"
+  },
+  "reference": "outputs\\20261115_립싱크_보행거리_개선\\inputs\\C_closer.png",
+  "sha256": "879d6275181b4f49205051d11d69c3687f575bab6b72a3bb8847250b3b04786b"
+}

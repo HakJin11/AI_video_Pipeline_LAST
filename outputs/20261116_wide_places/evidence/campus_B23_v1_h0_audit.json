@@ -1,0 +1,101 @@
+{
+  "name": "campus_B23_v1",
+  "head": 0,
+  "seconds": 7.462,
+  "cuts": [
+    {
+      "cut": 2,
+      "full": {
+        "class": "offset",
+        "reason": null,
+        "strong_offset_ms": -120,
+        "readable": 13,
+        "voiced": 13,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            -3,
+            2.54
+          ],
+          "valid": [
+            -3,
+            1.51
+          ],
+          "std": [
+            -3,
+            1.62
+          ]
+        }
+      },
+      "face": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 13,
+        "voiced": 13,
+        "closed": 1,
+        "sync": {
+          "fixed": [
+            -3,
+            1.1
+          ],
+          "valid": [
+            -3,
+            0.9
+          ],
+          "std": [
+            -3,
+            0.89
+          ]
+        }
+      }
+    },
+    {
+      "cut": 3,
+      "full": {
+        "class": "near",
+        "reason": null,
+        "strong_offset_ms": 0,
+        "readable": 23,
+        "voiced": 23,
+        "closed": 1,
+        "sync": {
+          "fixed": [
+            1,
+            1.72
+          ],
+          "valid": [
+            0,
+            2.67
+          ],
+          "std": [
+            0,
+            2.49
+          ]
+        }
+      },
+      "face": {
+        "class": "near",
+        "reason": null,
+        "strong_offset_ms": 0,
+        "readable": 23,
+        "voiced": 23,
+        "closed": 2,
+        "sync": {
+          "fixed": [
+            0,
+            1.88
+          ],
+          "valid": [
+            0,
+            3.12
+          ],
+          "std": [
+            0,
+            2.82
+          ]
+        }
+      }
+    }
+  ]
+}

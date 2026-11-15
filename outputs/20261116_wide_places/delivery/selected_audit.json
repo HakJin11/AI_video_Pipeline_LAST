@@ -1,0 +1,802 @@
+[
+  {
+    "place": "campus",
+    "name": "campus_A1_v1",
+    "head": 1,
+    "cut": 1,
+    "full": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": -40,
+      "readable": 15,
+      "voiced": 16,
+      "closed": 1,
+      "sync": {
+        "fixed": [
+          -1,
+          5.43
+        ],
+        "valid": [
+          -1,
+          5.29
+        ],
+        "std": [
+          -1,
+          4.58
+        ]
+      }
+    },
+    "face": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": -40,
+      "readable": 16,
+      "voiced": 16,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -1,
+          4.8
+        ],
+        "valid": [
+          -1,
+          4.9
+        ],
+        "std": [
+          -1,
+          4.21
+        ]
+      }
+    }
+  },
+  {
+    "place": "campus",
+    "name": "campus_B23_v1",
+    "head": 0,
+    "cut": 2,
+    "full": {
+      "class": "offset",
+      "reason": null,
+      "strong_offset_ms": -120,
+      "readable": 13,
+      "voiced": 13,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -3,
+          2.54
+        ],
+        "valid": [
+          -3,
+          1.51
+        ],
+        "std": [
+          -3,
+          1.62
+        ]
+      }
+    },
+    "face": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 13,
+      "voiced": 13,
+      "closed": 1,
+      "sync": {
+        "fixed": [
+          -3,
+          1.1
+        ],
+        "valid": [
+          -3,
+          0.9
+        ],
+        "std": [
+          -3,
+          0.89
+        ]
+      }
+    }
+  },
+  {
+    "place": "campus",
+    "name": "campus_B23_v1",
+    "head": 0,
+    "cut": 3,
+    "full": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 23,
+      "voiced": 23,
+      "closed": 1,
+      "sync": {
+        "fixed": [
+          1,
+          1.72
+        ],
+        "valid": [
+          0,
+          2.67
+        ],
+        "std": [
+          0,
+          2.49
+        ]
+      }
+    },
+    "face": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 23,
+      "voiced": 23,
+      "closed": 2,
+      "sync": {
+        "fixed": [
+          0,
+          1.88
+        ],
+        "valid": [
+          0,
+          3.12
+        ],
+        "std": [
+          0,
+          2.82
+        ]
+      }
+    }
+  },
+  {
+    "place": "campus",
+    "name": "campus_A45_v1",
+    "head": 0,
+    "cut": 4,
+    "full": {
+      "class": "uncertain",
+      "reason": "insufficient single-face speech frames",
+      "strong_offset_ms": null,
+      "readable": 2,
+      "voiced": 14,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -1,
+          1.56
+        ],
+        "valid": [
+          0,
+          3.26
+        ],
+        "std": [
+          0,
+          2.5
+        ]
+      }
+    },
+    "face": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 14,
+      "voiced": 14,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          0.71
+        ],
+        "valid": [
+          0,
+          2.42
+        ],
+        "std": [
+          0,
+          1.86
+        ]
+      }
+    }
+  },
+  {
+    "place": "campus",
+    "name": "campus_A45_v1",
+    "head": 0,
+    "cut": 5,
+    "full": {
+      "class": "uncertain",
+      "reason": "insufficient single-face speech frames",
+      "strong_offset_ms": null,
+      "readable": 1,
+      "voiced": 18,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          1.66
+        ],
+        "valid": [
+          0,
+          2.04
+        ],
+        "std": [
+          0,
+          1.65
+        ]
+      }
+    },
+    "face": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 18,
+      "voiced": 18,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          2.17
+        ],
+        "valid": [
+          0,
+          2.78
+        ],
+        "std": [
+          0,
+          2.45
+        ]
+      }
+    }
+  },
+  {
+    "place": "campus",
+    "name": "campus_C6_v1",
+    "head": 1,
+    "cut": 6,
+    "full": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 21,
+      "voiced": 21,
+      "closed": 6,
+      "sync": {
+        "fixed": [
+          -4,
+          0.89
+        ],
+        "valid": [
+          -4,
+          0.29
+        ],
+        "std": [
+          -4,
+          0.29
+        ]
+      }
+    },
+    "face": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 21,
+      "voiced": 21,
+      "closed": 6,
+      "sync": {
+        "fixed": [
+          -4,
+          0.74
+        ],
+        "valid": [
+          2,
+          0.44
+        ],
+        "std": [
+          -4,
+          0.4
+        ]
+      }
+    }
+  },
+  {
+    "place": "campus",
+    "name": "campus_B7_v1",
+    "head": 5,
+    "cut": 7,
+    "full": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 12,
+      "voiced": 12,
+      "closed": 2,
+      "sync": {
+        "fixed": [
+          -5,
+          0.7
+        ],
+        "valid": [
+          -5,
+          1.73
+        ],
+        "std": [
+          -5,
+          1.75
+        ]
+      }
+    },
+    "face": {
+      "class": "underarticulation",
+      "reason": null,
+      "strong_offset_ms": null,
+      "readable": 12,
+      "voiced": 12,
+      "closed": 11,
+      "sync": {
+        "fixed": [
+          -5,
+          1.82
+        ],
+        "valid": [
+          -5,
+          2.18
+        ],
+        "std": [
+          -5,
+          2.13
+        ]
+      }
+    }
+  },
+  {
+    "place": "campus",
+    "name": "campus_A8stop_v2",
+    "head": 2,
+    "cut": 8,
+    "full": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 10,
+      "voiced": 11,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          5,
+          2.27
+        ],
+        "valid": [
+          0,
+          0.7
+        ],
+        "std": [
+          5,
+          0.84
+        ]
+      }
+    },
+    "face": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 11,
+      "voiced": 11,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          5,
+          1.62
+        ],
+        "valid": [
+          0,
+          1.07
+        ],
+        "std": [
+          5,
+          0.56
+        ]
+      }
+    }
+  },
+  {
+    "place": "lake",
+    "name": "lake_A1_v1",
+    "head": 1,
+    "cut": 1,
+    "full": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 16,
+      "voiced": 16,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          5.87
+        ],
+        "valid": [
+          0,
+          4.56
+        ],
+        "std": [
+          0,
+          4.25
+        ]
+      }
+    },
+    "face": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": -40,
+      "readable": 16,
+      "voiced": 16,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          5.4
+        ],
+        "valid": [
+          -1,
+          4.38
+        ],
+        "std": [
+          -1,
+          4.41
+        ]
+      }
+    }
+  },
+  {
+    "place": "lake",
+    "name": "lake_B23_v1",
+    "head": 0,
+    "cut": 2,
+    "full": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 13,
+      "voiced": 13,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -3,
+          1.04
+        ],
+        "valid": [
+          -2,
+          0.87
+        ],
+        "std": [
+          -2,
+          0.91
+        ]
+      }
+    },
+    "face": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 13,
+      "voiced": 13,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -3,
+          0.81
+        ],
+        "valid": [
+          -2,
+          0.66
+        ],
+        "std": [
+          -2,
+          0.55
+        ]
+      }
+    }
+  },
+  {
+    "place": "lake",
+    "name": "lake_B23_v1",
+    "head": 0,
+    "cut": 3,
+    "full": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 23,
+      "voiced": 23,
+      "closed": 1,
+      "sync": {
+        "fixed": [
+          1,
+          1.17
+        ],
+        "valid": [
+          0,
+          1.64
+        ],
+        "std": [
+          0,
+          1.31
+        ]
+      }
+    },
+    "face": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 23,
+      "voiced": 23,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -1,
+          0.47
+        ],
+        "valid": [
+          0,
+          1.2
+        ],
+        "std": [
+          0,
+          0.75
+        ]
+      }
+    }
+  },
+  {
+    "place": "lake",
+    "name": "lake_A45_v1",
+    "head": 0,
+    "cut": 4,
+    "full": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 40,
+      "readable": 14,
+      "voiced": 14,
+      "closed": 1,
+      "sync": {
+        "fixed": [
+          1,
+          2.92
+        ],
+        "valid": [
+          1,
+          3.64
+        ],
+        "std": [
+          1,
+          3.27
+        ]
+      }
+    },
+    "face": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 14,
+      "voiced": 14,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          0,
+          2.61
+        ],
+        "valid": [
+          0,
+          3.53
+        ],
+        "std": [
+          0,
+          3.19
+        ]
+      }
+    }
+  },
+  {
+    "place": "lake",
+    "name": "lake_A45_v1",
+    "head": 0,
+    "cut": 5,
+    "full": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 17,
+      "voiced": 18,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          1,
+          2.66
+        ],
+        "valid": [
+          0,
+          2.41
+        ],
+        "std": [
+          0,
+          2.01
+        ]
+      }
+    },
+    "face": {
+      "class": "near",
+      "reason": null,
+      "strong_offset_ms": 0,
+      "readable": 17,
+      "voiced": 18,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          1,
+          2.36
+        ],
+        "valid": [
+          0,
+          2.43
+        ],
+        "std": [
+          0,
+          2.07
+        ]
+      }
+    }
+  },
+  {
+    "place": "lake",
+    "name": "lake_C6_v1",
+    "head": 1,
+    "cut": 6,
+    "full": {
+      "class": "uncertain",
+      "reason": "insufficient single-face speech frames",
+      "strong_offset_ms": null,
+      "readable": 12,
+      "voiced": 21,
+      "closed": 2,
+      "sync": {
+        "fixed": [
+          -4,
+          1.69
+        ],
+        "valid": [
+          -4,
+          0.28
+        ],
+        "std": [
+          -5,
+          0.95
+        ]
+      }
+    },
+    "face": {
+      "class": "underarticulation",
+      "reason": null,
+      "strong_offset_ms": null,
+      "readable": 18,
+      "voiced": 21,
+      "closed": 13,
+      "sync": {
+        "fixed": [
+          -5,
+          2.01
+        ],
+        "valid": [
+          -5,
+          0.29
+        ],
+        "std": [
+          -5,
+          0.88
+        ]
+      }
+    }
+  },
+  {
+    "place": "lake",
+    "name": "lake_B7_v1",
+    "head": 5,
+    "cut": 7,
+    "full": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 12,
+      "voiced": 12,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -4,
+          1.29
+        ],
+        "valid": [
+          -4,
+          0.72
+        ],
+        "std": [
+          -5,
+          0.99
+        ]
+      }
+    },
+    "face": {
+      "class": "uncertain",
+      "reason": "weak, disagreeing or boundary lag estimates",
+      "strong_offset_ms": null,
+      "readable": 12,
+      "voiced": 12,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -5,
+          0.97
+        ],
+        "valid": [
+          2,
+          0.78
+        ],
+        "std": [
+          -5,
+          0.7
+        ]
+      }
+    }
+  },
+  {
+    "place": "lake",
+    "name": "lake_A8stop_v2",
+    "head": 2,
+    "cut": 8,
+    "full": {
+      "class": "uncertain",
+      "reason": "insufficient single-face speech frames",
+      "strong_offset_ms": null,
+      "readable": 2,
+      "voiced": 11,
+      "closed": 0,
+      "sync": {
+        "fixed": [
+          -1,
+          5.47
+        ],
+        "valid": [
+          0,
+          4.69
+        ],
+        "std": [
+          0,
+          4.03
+        ]
+      }
+    },
+    "face": {
+      "class": "uncertain",
+      "reason": "insufficient single-face speech frames",
+      "strong_offset_ms": null,
+      "readable": 6,
+      "voiced": 11,
+      "closed": 2,
+      "sync": {
+        "fixed": [
+          -1,
+          4.32
+        ],
+        "valid": [
+          0,
+          4.11
+        ],
+        "std": [
+          0,
+          3.52
+        ]
+      }
+    }
+  }
+]

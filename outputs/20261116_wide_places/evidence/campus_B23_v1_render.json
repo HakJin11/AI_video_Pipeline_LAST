@@ -1,0 +1,27 @@
+{
+  "name": "campus_B23_v1",
+  "place": "campus",
+  "label": "B23",
+  "cuts": [
+    2,
+    3
+  ],
+  "head": 0,
+  "prompt": "A single continuous three-second candid live-action conversation shot of the young man in a black T-shirt. He delivers BOTH supplied phrases aloud, beginning with a weary exclamation and then asking a casual question. His lips and jaw visibly articulate the first phrase as well as the second phrase. The visible speaker follows the supplied voice: lips round or spread with the vowels, briefly meet on lip-closed sounds and open again with the next voiced beat. The jaw moves naturally; the eyes and cheeks carry the emotion during speech. He looks slightly unimpressed, with softly lifted eyebrows, but speaks naturally without pressing his lips together. He walks slowly left with short unhurried steps and a relaxed arm swing, the head and shoulders moving together with his gait. The camera tracks smoothly alongside at the same speed, keeping his face centered and the same size. The nearby paving and path pass slowly right behind him with coherent parallax. His face remains at a readable three-quarter angle, eyes toward the same point just outside screen left. After the final word his mouth relaxes. Same person, black shirt, campus plaza and lighting. Exactly one person, empty frame edges, no cut or zoom. Maintain the same broad open walking area throughout, continuous ground plane and coherent natural parallax. No change of location.",
+  "seed": 33806045047502,
+  "began": 1794756528.2814097,
+  "ended": 1794756566.7113907,
+  "queue": {
+    "prompt_id": "50c729a9-5de1-4905-9ae1-ff86296c878f",
+    "observed_total_sec": 38.219,
+    "execution_sec": 36.960999965667725,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://127.0.0.1:8188",
+  "profile": false,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\campus_B.png",
+  "guide_sha256": "624c26fcdb4552df1c70ae27569f00df79eec07e68f1ea7dde90e5a770ea1328",
+  "frames": 72,
+  "new_tts_calls": 0
+}

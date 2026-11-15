@@ -1,0 +1,54 @@
+{
+  "name": "lake_C6_v2",
+  "head": 1,
+  "seconds": 3.999,
+  "cuts": [
+    {
+      "cut": 6,
+      "full": {
+        "class": "underarticulation",
+        "reason": null,
+        "strong_offset_ms": null,
+        "readable": 21,
+        "voiced": 21,
+        "closed": 19,
+        "sync": {
+          "fixed": [
+            -5,
+            1.68
+          ],
+          "valid": [
+            -5,
+            0.9
+          ],
+          "std": [
+            -5,
+            1.46
+          ]
+        }
+      },
+      "face": {
+        "class": "underarticulation",
+        "reason": null,
+        "strong_offset_ms": null,
+        "readable": 21,
+        "voiced": 21,
+        "closed": 16,
+        "sync": {
+          "fixed": [
+            -5,
+            1.18
+          ],
+          "valid": [
+            3,
+            0.38
+          ],
+          "std": [
+            -5,
+            0.62
+          ]
+        }
+      }
+    }
+  ]
+}

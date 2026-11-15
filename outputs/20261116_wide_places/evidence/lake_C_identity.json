@@ -1,0 +1,17 @@
+{
+  "kind": "composite",
+  "place": "lake",
+  "actor": "C",
+  "prompt": "Keep the striped-shirt man in image 1 completely unchanged: his exact facial identity, tousled brown hair, three-quarter face looking toward screen left, clothes, pose, size and placement. Replace ONLY the scenery behind him with the location from image 2. The foreground walking path and distant scenery of image 2 surround him naturally with matching daylight. The camera and framing stay exactly as image 1. One man only, no other person, no text.",
+  "seed": 1611202951,
+  "began": 1794756338.1700585,
+  "ended": 1794756421.3804882,
+  "queue": {
+    "prompt_id": "341eb9f8-3a9f-44bf-b0fa-99e72aff94b1",
+    "observed_total_sec": 81.297,
+    "execution_sec": 44.170000076293945,
+    "queue_wait_sec": 36.391,
+    "timing_source": "comfy_history"
+  },
+  "reason": "Previous layout replacement retained too much of B face and straight hair."
+}

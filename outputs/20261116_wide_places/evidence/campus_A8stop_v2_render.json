@@ -1,0 +1,28 @@
+{
+  "name": "campus_A8stop_v2",
+  "place": "campus",
+  "label": "A8stop",
+  "cuts": [
+    8
+  ],
+  "head": 2,
+  "prompt": "One continuous medium tracking shot of the woman walking slowly left. She says the supplied short request aloud with clear lip and jaw articulation synchronized to the recording. Her face stays at the same readable three-quarter angle. She makes one small final step with natural arm and shoulder motion while speaking. After the last word, she gently slows to a relaxed standing posture; the camera slows together with her. The remaining time shows small natural breathing and blinking, with lips at rest. Same woman, clothes, camera side and location throughout. Location: a spacious South Korean university campus pedestrian plaza, a broad pale stone walkway runs horizontally across the foreground, open lawn behind it, widely spaced mature ginkgo trees and low concrete benches set back from the walkway, a modest red-brick university library and glass academic building far behind the lawn.",
+  "seed": 486112440,
+  "began": 1794756920.586275,
+  "ended": 1794756957.7909272,
+  "queue": {
+    "prompt_id": "412684ad-378f-4aca-a899-5c7028294824",
+    "observed_total_sec": 36.828,
+    "execution_sec": 36.08200001716614,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://127.0.0.1:8188",
+  "profile": false,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\campus_Astop.png",
+  "guide_sha256": "432716564608e2b864c06cb670a67e8fb8ceafdddf9a17ebddb9ea5825f105ea",
+  "frames": 70,
+  "new_tts_calls": 0,
+  "stop_strength": 0.35,
+  "end_strength": 0.45
+}

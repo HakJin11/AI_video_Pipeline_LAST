@@ -1,0 +1,16 @@
+{
+  "kind": "background",
+  "place": "campus",
+  "prompt": "An unstaged, photorealistic location photograph of a spacious South Korean university campus pedestrian plaza, a broad pale stone walkway runs horizontally across the foreground, open lawn behind it, widely spaced mature ginkgo trees and low concrete benches set back from the walkway, a modest red-brick university library and glass academic building far behind the lawn. Eye-level camera looking across the walkway toward the far landscape, 35mm lens, level horizon, generous unobstructed walking space from the left to the right edge. Soft late-afternoon daylight, restrained natural colors, ordinary surface wear and subtle irregularities in paving, physically consistent shadows, detailed but not oversharpened. Real place, no people, no text, no large object or furniture in the foreground, no CGI or glossy architectural rendering. Horizontal 16:9 composition.",
+  "seed": 1611202601,
+  "began": 1794755176.494168,
+  "ended": 1794755196.621799,
+  "queue": {
+    "prompt_id": "89cbcb70-1121-4632-81e7-e4a0c5661c6d",
+    "observed_total_sec": 20.078,
+    "execution_sec": 18.575999975204468,
+    "queue_wait_sec": 0.0,
+    "timing_source": "comfy_history"
+  },
+  "sha256": "b024ec38080dd11574f949084ccceb900b42bfd3ec8cd9ea400e01b857186161"
+}

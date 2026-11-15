@@ -1,0 +1,54 @@
+{
+  "name": "campus_A8stop_v2",
+  "head": 2,
+  "seconds": 2.575,
+  "cuts": [
+    {
+      "cut": 8,
+      "full": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 10,
+        "voiced": 11,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            5,
+            2.27
+          ],
+          "valid": [
+            0,
+            0.7
+          ],
+          "std": [
+            5,
+            0.84
+          ]
+        }
+      },
+      "face": {
+        "class": "uncertain",
+        "reason": "weak, disagreeing or boundary lag estimates",
+        "strong_offset_ms": null,
+        "readable": 11,
+        "voiced": 11,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            5,
+            1.62
+          ],
+          "valid": [
+            0,
+            1.07
+          ],
+          "std": [
+            5,
+            0.56
+          ]
+        }
+      }
+    }
+  ]
+}

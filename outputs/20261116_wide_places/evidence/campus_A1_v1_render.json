@@ -1,0 +1,26 @@
+{
+  "name": "campus_A1_v1",
+  "place": "campus",
+  "label": "A1",
+  "cuts": [
+    1
+  ],
+  "head": 1,
+  "prompt": "Medium tracking shot. The woman in the image talks expressively with accurate lip movements synchronized to the supplied voice. She keeps the face angled gently toward screen left with both eyes and mouth clearly visible while walking slowly left. The camera follows her at the same relaxed walking speed, keeping the same framing and subject size. Short even strides, gentle natural shoulder sway and arm swing. The path, bench and trees move slowly right behind the actor with coherent parallax. Exactly one person throughout, empty campus plaza edges. Same face, clothes and lighting, one continuous take. Maintain the same broad open walking area throughout, continuous ground plane and coherent natural parallax. No change of location.",
+  "seed": 21468734056644,
+  "began": 1794756446.3825653,
+  "ended": 1794756609.3617444,
+  "queue": {
+    "prompt_id": "5c5e624a-6e0c-4b1e-a60c-2d3bb7b77fb5",
+    "observed_total_sec": 162.078,
+    "execution_sec": 90.62100005149841,
+    "queue_wait_sec": 70.89,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://192.168.115.192:8188",
+  "profile": true,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\campus_A.png",
+  "guide_sha256": "531e2bbc73a77fae7f71a7e296358dfbb2ddb3910390c6c7b37b97814c256fa5",
+  "frames": 31,
+  "new_tts_calls": 0
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "composite",
+  "place": "campus",
+  "actor": "Astop",
+  "prompt": "A candid live-action film still of ONLY the exact woman in image 2, now at the location in image 1. Use image 1 for the entire environment, walkway, distant scenery and lighting. Preserve the exact face, hair, clothes, body proportions and readable three-quarter face angle of image 2. Match image 2 for the size and position of the person in frame, with both eyes and the whole mouth clearly visible. The single person has just finished a small step toward screen left, standing with a relaxed balanced posture, face gently angled just left of camera, shoulders and hips following the walking direction. Use a natural medium shot with head, torso and arm movement readable, head fully inside the frame with some breathing room. Place the person on the broad unobstructed foreground path; the open space extends naturally beyond both sides. The background is continuous real scenery behind the person, with matching perspective, natural depth of field, soft directional light and realistic contact shadows. Keep distant buildings, trees or hills far away rather than immediately behind the head. Only one person, no foreground shoulder or head, no companions, no text. The location is a spacious South Korean university campus pedestrian plaza, a broad pale stone walkway runs horizontally across the foreground, open lawn behind it, widely spaced mature ginkgo trees and low concrete benches set back from the walkway, a modest red-brick university library and glass academic building far behind the lawn.",
+  "seed": 1611202623,
+  "began": 1794755616.5571718,
+  "ended": 1794755692.4690442,
+  "queue": {
+    "prompt_id": "532d71dd-3828-4719-8da1-198d0ec7d46e",
+    "observed_total_sec": 74.937,
+    "execution_sec": 31.193000078201294,
+    "queue_wait_sec": 42.218,
+    "timing_source": "comfy_history"
+  },
+  "reference": "outputs\\20261115_립싱크_보행거리_개선\\inputs\\A_walk_end.png",
+  "sha256": "6ceba62cfcfae6fa1fcd1a7152f97dda5a115d4595bd00e3a51eb0cdd401c60c"
+}

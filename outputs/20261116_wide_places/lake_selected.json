@@ -1,0 +1,26 @@
+[
+  {
+    "name": "lake_A1_v1",
+    "head": 1
+  },
+  {
+    "name": "lake_B23_v1",
+    "head": 0
+  },
+  {
+    "name": "lake_A45_v1",
+    "head": 0
+  },
+  {
+    "name": "lake_C6_v1",
+    "head": 1
+  },
+  {
+    "name": "lake_B7_v1",
+    "head": 5
+  },
+  {
+    "name": "lake_A8stop_v2",
+    "head": 2
+  }
+]

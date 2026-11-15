@@ -1,0 +1,28 @@
+{
+  "name": "campus_B7_v1",
+  "place": "campus",
+  "label": "B7",
+  "cuts": [
+    7
+  ],
+  "head": 5,
+  "prompt": "Medium tracking shot. The man in the image talks expressively with accurate lip movements synchronized to the supplied voice. He keeps the face angled gently toward screen left with both eyes and mouth clearly visible while walking slowly left. The camera follows him at the same relaxed walking speed, keeping the same framing and subject size. Short even strides, gentle natural shoulder sway and arm swing. The path, bench and trees move slowly right behind the actor with coherent parallax. Exactly one person throughout, empty campus plaza edges. Same face, clothes and lighting, one continuous take. Maintain the same broad open walking area throughout, continuous ground plane and coherent natural parallax. No change of location.",
+  "seed": 6579301676547,
+  "began": 1794757151.6672049,
+  "ended": 1794757266.255988,
+  "queue": {
+    "prompt_id": "293c4402-a990-424a-b5c9-a0bb6c7ce862",
+    "observed_total_sec": 110.109,
+    "execution_sec": 103.8899998664856,
+    "queue_wait_sec": 4.218,
+    "timing_source": "comfy_history"
+  },
+  "worker": "http://192.168.115.192:8188",
+  "profile": true,
+  "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\campus_B7_v1_context\\frame_01.png",
+  "guide_sha256": "2966f0f84d0012ba48a309ad609f916ec47cb576b57132b4b463d1b58dcf5d5d",
+  "frames": 28,
+  "new_tts_calls": 0,
+  "stop_strength": null,
+  "end_strength": null
+}

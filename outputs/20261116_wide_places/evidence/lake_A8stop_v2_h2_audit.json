@@ -1,0 +1,54 @@
+{
+  "name": "lake_A8stop_v2",
+  "head": 2,
+  "seconds": 2.037,
+  "cuts": [
+    {
+      "cut": 8,
+      "full": {
+        "class": "uncertain",
+        "reason": "insufficient single-face speech frames",
+        "strong_offset_ms": null,
+        "readable": 2,
+        "voiced": 11,
+        "closed": 0,
+        "sync": {
+          "fixed": [
+            -1,
+            5.47
+          ],
+          "valid": [
+            0,
+            4.69
+          ],
+          "std": [
+            0,
+            4.03
+          ]
+        }
+      },
+      "face": {
+        "class": "uncertain",
+        "reason": "insufficient single-face speech frames",
+        "strong_offset_ms": null,
+        "readable": 6,
+        "voiced": 11,
+        "closed": 2,
+        "sync": {
+          "fixed": [
+            -1,
+            4.32
+          ],
+          "valid": [
+            0,
+            4.11
+          ],
+          "std": [
+            0,
+            3.52
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+file 'C:/Users/user/Desktop/AI_video_Pipeline/outputs/20261116_넓은배경_보행비교/cuts/lake_final/01.mp4'
+file 'C:/Users/user/Desktop/AI_video_Pipeline/outputs/20261116_넓은배경_보행비교/cuts/lake_final/02.mp4'
+file 'C:/Users/user/Desktop/AI_video_Pipeline/outputs/20261116_넓은배경_보행비교/cuts/lake_final/03.mp4'
+file 'C:/Users/user/Desktop/AI_video_Pipeline/outputs/20261116_넓은배경_보행비교/cuts/lake_final/04.mp4'
+file 'C:/Users/user/Desktop/AI_video_Pipeline/outputs/20261116_넓은배경_보행비교/cuts/lake_final/05.mp4'
+file 'C:/Users/user/Desktop/AI_video_Pipeline/outputs/20261116_넓은배경_보행비교/cuts/lake_final/06.mp4'
+file 'C:/Users/user/Desktop/AI_video_Pipeline/outputs/20261116_넓은배경_보행비교/cuts/lake_final/07.mp4'
+file 'C:/Users/user/Desktop/AI_video_Pipeline/outputs/20261116_넓은배경_보행비교/cuts/lake_final/08.mp4'
