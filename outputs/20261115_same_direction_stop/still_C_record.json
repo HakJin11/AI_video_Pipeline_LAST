@@ -1,0 +1,10 @@
+{
+  "actor": "C",
+  "prompt": "Use image 1 as the exact park, camera position, full-body framing and leftward walking pose. Replace the woman in image 1 with ONLY the man from image 2. Preserve the exact facial identity and hairstyle of the man in image 2. There is one person only. blue-and-white vertically striped overshirt over a plain white T-shirt, dark straight trousers and white sneakers. His whole body walks toward screen left along the same paved path, with the same scale and ground contact as the person in image 1. His face is a readable three-quarter view looking toward his friend further along the path at screen left. Both shoes remain visible. Keep the bench, willow tree, river, bridge and skyline in image 1 unchanged in position, scale, lighting and perspective. The camera remains on the same side of the path. A realistic film frame, natural anatomy and matching contact shadow, no bag, no additional people.",
+  "seed": 246812416,
+  "start": 1794748694.9385123,
+  "seconds": 22.55,
+  "image_sha256": "6ab07628a31db959b1549f72f2ccdcc75dde223c6b26a2793d5a5bfe6b17b841",
+  "layout_sha256": "030b80177d8155c8815a57ac5757366349e2625c1a7a323f430fedf7707e6630",
+  "identity_reference_sha256": "fc8b7c109b1009bf174864331a40f43c2efae01d78cea70101409dda83c3e6d0"
+}

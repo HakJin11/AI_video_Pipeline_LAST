@@ -1,0 +1,6 @@
+{
+  "method": "Visible browser playback with native video controls",
+  "full": {"duration": 12.458333, "currentTime": 12.458333, "ended": true, "error": null},
+  "comparison": {"duration": 12.458333, "currentTime": 12.458333, "ended": true, "error": null},
+  "stopping": {"duration": 2.916667, "currentTime": 2.916667, "ended": true, "error": null}
+}

@@ -1,0 +1,149 @@
+[
+  {
+    "label": "A1_v2",
+    "actor": "A",
+    "cuts": [
+      1
+    ],
+    "head": 9,
+    "visible_frames": 31,
+    "spoken_frames": 31,
+    "stop_tail_frames": 0,
+    "context_frames": 9,
+    "previous": "verified_walking_bootstrap",
+    "render_duration": 2.0,
+    "seed": 21468734056644,
+    "prompt": "Full-body side-tracking shot. The woman continues walking slowly left along the promenade. The camera travels left beside the woman at the same walking speed, keeping her centered and both shoes visible at the same size. The bench and pavement shift right behind her with coherent parallax during this tracking move. Continue the current stride and weight transfer: each shoe plants and pushes off, with the hips, shoulders and arms following naturally. She speaks the supplied recording to the friend ahead, with visible syllable articulation and natural pauses. Keep the same face, clothing, lighting and stable park geometry. Exactly one person, empty frame edges, one continuous take, fixed lens and camera side.",
+    "start": 1794749174.076703,
+    "seconds": 35.25,
+    "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+    "profile": false,
+    "raw_sha256": "12d743b69e3b16bc1ca0928e0d858faa9f8daf7fcb8d47f60d40b96575446f17",
+    "guide_sha256": "3f92e816741ef8e685b699f802978f20050002c0bc60ee6e2fc3ea40474070d6",
+    "new_tts_calls": 0
+  },
+  {
+    "label": "B23_v2",
+    "actor": "B",
+    "cuts": [
+      2,
+      3
+    ],
+    "head": 4,
+    "visible_frames": 72,
+    "spoken_frames": 72,
+    "stop_tail_frames": 0,
+    "context_frames": 0,
+    "previous": null,
+    "render_duration": 3.6666666666666665,
+    "seed": 987654320003,
+    "prompt": "Full-body side-tracking shot. The man continues walking slowly left along the promenade. The camera travels left beside the man at the same walking speed, keeping his centered and both shoes visible at the same size. The bench and pavement shift right behind his with coherent parallax during this tracking move. Continue the current stride and weight transfer: each shoe plants and pushes off, with the hips, shoulders and arms following naturally. He speaks the supplied recording to the friend ahead, with visible syllable articulation and natural pauses. Keep the same face, clothing, lighting and stable park geometry. Exactly one person, empty frame edges, one continuous take, fixed lens and camera side.",
+    "start": 1794749174.0977645,
+    "seconds": 103.05,
+    "device": "cuda:0 NVIDIA GeForce RTX 4070 Ti SUPER : cudaMallocAsync",
+    "profile": true,
+    "raw_sha256": "8666a4f396b17db841418ec1750fb7e6ec533132e81b067931a55ddf72576947",
+    "guide_sha256": "b95b58854205d418b1908afbb3cc74ef3722586b4ee3a6e19cf380a023755258",
+    "new_tts_calls": 0
+  },
+  {
+    "label": "A45_v2",
+    "actor": "A",
+    "cuts": [
+      4,
+      5
+    ],
+    "head": 9,
+    "visible_frames": 65,
+    "spoken_frames": 65,
+    "stop_tail_frames": 0,
+    "context_frames": 9,
+    "previous": "A1_v2",
+    "render_duration": 3.6666666666666665,
+    "seed": 21468734056644,
+    "prompt": "Full-body side-tracking shot. The woman continues walking slowly left along the promenade. The camera travels left beside the woman at the same walking speed, keeping her centered and both shoes visible at the same size. The bench and pavement shift right behind her with coherent parallax during this tracking move. Continue the current stride and weight transfer: each shoe plants and pushes off, with the hips, shoulders and arms following naturally. She speaks the supplied recording to the friend ahead, with visible syllable articulation and natural pauses. Keep the same face, clothing, lighting and stable park geometry. Exactly one person, empty frame edges, one continuous take, fixed lens and camera side.",
+    "start": 1794749227.928037,
+    "seconds": 35.47,
+    "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+    "profile": false,
+    "raw_sha256": "70a31df977d966b72504e69ee3211b44b0959ffa3ebd8f01018fa77480c0542e",
+    "guide_sha256": "0ab5281b33508fad3342d7b468fb283491831cf60ece368f3ea6d089d01516f7",
+    "new_tts_calls": 0
+  },
+  {
+    "label": "C6",
+    "actor": "C",
+    "cuts": [
+      6
+    ],
+    "head": 4,
+    "visible_frames": 33,
+    "spoken_frames": 33,
+    "stop_tail_frames": 0,
+    "context_frames": 0,
+    "previous": null,
+    "render_duration": 2.0,
+    "seed": 987654320003,
+    "prompt": "Full-body side-tracking shot. The man continues walking slowly left along the promenade. The camera travels left beside the man at the same walking speed, keeping his centered and both shoes visible at the same size. The bench and pavement shift right behind his with coherent parallax during this tracking move. Continue the current stride and weight transfer: each shoe plants and pushes off, with the hips, shoulders and arms following naturally. He speaks the supplied recording to the friend ahead, with visible syllable articulation and natural pauses. Keep the same face, clothing, lighting and stable park geometry. Exactly one person, empty frame edges, one continuous take, fixed lens and camera side.",
+    "start": 1794748953.840458,
+    "seconds": 29.44,
+    "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+    "profile": false,
+    "raw_sha256": "f3c83cac41c8ee8c4010edc9e5a7893859aca6c889ff04da76603f744523dff1",
+    "guide_sha256": "fc8b21a81548f2732d3c422e91c070be78575ffba08dd4ac79a72a349c047c23",
+    "new_tts_calls": 0
+  },
+  {
+    "label": "B7_v2",
+    "actor": "B",
+    "cuts": [
+      7
+    ],
+    "head": 9,
+    "visible_frames": 28,
+    "spoken_frames": 28,
+    "stop_tail_frames": 0,
+    "context_frames": 9,
+    "previous": "B23_v2",
+    "render_duration": 2.0,
+    "seed": 21468734056644,
+    "prompt": "Full-body side-tracking shot. The man continues walking slowly left along the promenade. The camera travels left beside the man at the same walking speed, keeping his centered and both shoes visible at the same size. The bench and pavement shift right behind his with coherent parallax during this tracking move. Continue the current stride and weight transfer: each shoe plants and pushes off, with the hips, shoulders and arms following naturally. He speaks the supplied recording to the friend ahead, with visible syllable articulation and natural pauses. Keep the same face, clothing, lighting and stable park geometry. Exactly one person, empty frame edges, one continuous take, fixed lens and camera side.",
+    "start": 1794749380.362947,
+    "seconds": 35.97,
+    "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+    "profile": false,
+    "raw_sha256": "8da446eb398c6a9863f1708394b38b284530ceb22a596ee5fc1a785f6cf58e81",
+    "guide_sha256": "655d7b13de07a5c08bdbe3dcbf7c5d5b2651feb90dcc4ccef60e5a6706256b60",
+    "new_tts_calls": 0
+  },
+  {
+    "label": "A8stop_v3",
+    "actor": "A",
+    "cuts": [
+      8
+    ],
+    "head": 9,
+    "visible_frames": 70,
+    "spoken_frames": 22,
+    "stop_tail_frames": 48,
+    "context_frames": 9,
+    "previous": "A45_v2",
+    "render_duration": 3.3333333333333335,
+    "seed": 21468734056644,
+    "prompt": "Full-body tracking shot ending in a stop. The woman finishes her short spoken request while completing one slow step left. Immediately after the final spoken sound she plants the trailing foot beside the other and settles into standing. Both feet remain planted for the rest of the shot, with a relaxed upright stance and softly breathing shoulders. The camera follows her last step, smoothly decelerates with her and then remains stationary. The bench and pavement stop shifting when she stops. Preserve the current full-body framing, both shoes visible, the same person, clothes, park and lighting. Her lips articulate the supplied request, then rest naturally. Exactly one person, one continuous take, fixed lens.",
+    "start": 1794749507.7206492,
+    "seconds": 56.38,
+    "device": "cuda:0 NVIDIA GeForce RTX 4080 SUPER : cudaMallocAsync",
+    "profile": false,
+    "raw_sha256": "984c72dc697e67a3bf57492014dba1f7600f2a6a59a2df46541ccc3f2b098ff2",
+    "guide_sha256": "e8d7246ba8fbb25f6b52f7edd6552843d21530ea0ea60b7ecf68204bb90e3cb0",
+    "new_tts_calls": 0,
+    "standing_target_frames": [
+      49,
+      -1
+    ],
+    "standing_target_strength": 1.0,
+    "standing_target_sha256": "4f1d5454d50f06b66935ecdbcdb8a4100bef90fad385a17704571ce5a164d4c5",
+    "guide_method": "Two generated standing-pose keyframes condition the video; no post-render frozen frames."
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "same_direction_dialogue_stop_24fps.mp4": {
+    "probe": {
+      "frames": 299,
+      "fps": 24.0,
+      "size": [
+        1280,
+        720
+      ],
+      "pts_uniform": true,
+      "video_len": 12.458333,
+      "audio_len": 10.458333,
+      "start_gap_ms": 0.0
+    },
+    "http_range_sha256_matches": true,
+    "sha256": "dbc767d434c53babe15b326c6ee99e30b943676183d0a6cfaaab6dea3bee2da4"
+  },
+  "before_after_same_direction_24fps.mp4": {
+    "probe": {
+      "frames": 299,
+      "fps": 24.0,
+      "size": [
+        1920,
+        580
+      ],
+      "pts_uniform": true,
+      "video_len": 12.458333,
+      "audio_len": 10.458333,
+      "start_gap_ms": 0.0
+    },
+    "http_range_sha256_matches": true,
+    "sha256": "7a6f2da4d188e98517b8ff5c3a5cd0cb59be5042dad667eed696bbc214b5dfff"
+  },
+  "last_request_and_stop_24fps.mp4": {
+    "probe": {
+      "frames": 70,
+      "fps": 24.0,
+      "size": [
+        1280,
+        720
+      ],
+      "pts_uniform": true,
+      "video_len": 2.916667,
+      "audio_len": 0.916667,
+      "start_gap_ms": 0.0
+    },
+    "http_range_sha256_matches": true,
+    "sha256": "f2343441053b8a2e9d23974edf32f1be20e5566ad4e953e90371b2880c80bd95"
+  }
+}

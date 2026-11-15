@@ -1,0 +1,10 @@
+{
+  "selected_gpu_jobs": 6,
+  "all_gpu_jobs": 10,
+  "selected_render_interval_union_seconds": 224.86,
+  "all_render_interval_union_seconds": 383.4,
+  "new_still_preparation_seconds": 77.64,
+  "offline_analysis_seconds": 27.17,
+  "standalone_continuity_probe_seconds": 32.75,
+  "not_a_single_request_benchmark": true
+}
