@@ -17,7 +17,7 @@ def main():
   else:shutil.copy2(src,dst)
  summary=(D/'results_summary.txt').read_text(encoding='utf8')
  (P/'README.md').write_text('# 립싱크 저장자료 전수 재검증\n\n'+summary+'\n## 자료 범위\n\n`results/`는 고유 원본 SHA별 자동 원판정, `reviewed_objects/`는 확인된 배경 사물 오검출 5컷만 별도 재판독한 기록입니다. `stratified_40.json`은 배우·장소·대사별 상세 집계입니다.\n\n이번 폴더의 MP4 40개는 검사기를 검증하기 위해 음성을 이동·교체하거나 화면을 정지·역재생한 대조 영상이며 생성 성공 영상이 아닙니다. 4,569개 입력의 사본을 전부 새로 올렸다는 뜻이 아닙니다. 원래 경로와 해시는 inventory.json에 있습니다. 재생 보고서는 원 작업 PC의 8010 서버에서 열 수 있으며 GitHub HTML은 서버 역할을 하지 않습니다.\n\n재현 스크립트는 원 프로젝트의 server/scripts, SyncNet 가중치·의존성과 원 입력 경로가 필요합니다. 이 저장소 사본만으로 GPU 생성이나 분석을 자동 실행하지 않습니다.\n',encoding='utf8',newline='\n')
- put(P/'manifest.json',dict(files=[dict(file=p.relative_to(P).as_posix(),bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(P.rglob('*')) if p.is_file() and p.name!='manifest.json']))
+ put(P/'manifest.json',dict(files=[dict(file=p.relative_to(P).as_posix(),bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(P.rglob('*')) if p.is_file() and p!=P/'manifest.json']))
  videos=list(T.rglob('*.mp4'));unique={hashlib.sha256(p.read_bytes()).hexdigest() for p in videos}
  upload=T/'upload-summary.json';v=json.loads(upload.read_text(encoding='utf8'));v.update(current_video_files=len(videos),current_unique_videos=len(unique),current_video_bytes=sum(p.stat().st_size for p in videos),latest_audit_folder=P.name);put(upload,v)
  root=T/'README.md';content=root.read_text(encoding='utf8');heading='\n## 립싱크 저장자료 전수 재검증 · 2026-11-16\n'

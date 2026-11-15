@@ -2,8 +2,8 @@
   "files": [
     {
       "file": "archive.py",
-      "bytes": 3664,
-      "sha256": "08f4154b1b2d2689b1a3d7d3d576762f46c810c77b9a67b9fffd146b01699c6b"
+      "bytes": 3661,
+      "sha256": "0eaeb33c03b5ffe82029b3689c22dd6c827638a30e42d225ec7a24473e9a4fe0"
     },
     {
       "file": "assets/plotly-LICENSE.txt",
@@ -194,6 +194,11 @@
       "file": "controls/08_wrong_line.mp4",
       "bytes": 523365,
       "sha256": "ac608a82e3644bab41af0fbc639add55e14a052ced7ab0024c251b794bbf15e0"
+    },
+    {
+      "file": "controls/manifest.json",
+      "bytes": 6162,
+      "sha256": "27054db7375a8127a279db15dc0e367448bdade0bdd7fe14433c235fefe7d57e"
     },
     {
       "file": "controls/results/08af0777bc5bdb63b326df5cd4b4378d9e099f2977fb7cf31773279a62b5e4f3.json",
@@ -399,6 +404,11 @@
       "file": "controls_stress/08_reverse_picture.mp4",
       "bytes": 591130,
       "sha256": "6ecdbe9ffa9aa7b8a72a301f670daa81dabadf67748a5c458dbdd74e11be208f"
+    },
+    {
+      "file": "controls_stress/manifest.json",
+      "bytes": 8030,
+      "sha256": "34d1423e3d4cddc90b5b6cb7f301d19ec9e941a1aecfdaa106da27be89cf81d1"
     },
     {
       "file": "controls_stress/results/0be3a29354dfc9761ed4385f2a18a26a2cd69bc9fd39625c489df95b65094ef6.json",
