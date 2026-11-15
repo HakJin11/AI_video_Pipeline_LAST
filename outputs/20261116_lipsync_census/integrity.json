@@ -1,0 +1,13 @@
+{
+  "expected": 4569,
+  "checked": 4569,
+  "errors": [],
+  "complete": true,
+  "checks": [
+    "all planned SHA result files exist",
+    "source file SHA still matches snapshot",
+    "stored result SHA matches source key",
+    "decoded frame count matches ffprobe metadata",
+    "no swallowed analysis exceptions"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "sha256": "a3ac7c3c7e82556cd8f10760466b0777d1b87728e745fcbdebd0b3d183830153",
+  "source": "ouputd/20261113_40회_전체검증/case_04/시작점_비교/02_영상만_2프레임_늦춤.mp4",
+  "paths": [
+    "ouputd/20261113_40회_전체검증/case_04/시작점_비교/02_영상만_2프레임_늦춤.mp4"
+  ],
+  "kind": "edited_candidate",
+  "raw_href": "results/a3ac7c3c7e82556cd8f10760466b0777d1b87728e745fcbdebd0b3d183830153.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 33,
+      "fps": 24.0,
+      "loud_frames": 14,
+      "readable_loud_frames": 2,
+      "single_face_frames": 4,
+      "closed_readable_frames": 2,
+      "longest_closed_streak": 2,
+      "readable_loud_ratio": 0.14285714285714285,
+      "single_face_ratio": 0.12121212121212122,
+      "closed_readable_ratio": 1.0,
+      "tracking_gates": {
+        "readable_at_least_7": false,
+        "readable_at_least_75pct_of_loud_frames": false,
+        "single_face_in_at_least_70pct_of_all_frames": false
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": false,
+        "closed_in_at_least_60pct_of_readable_frames": true,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 0.86
+        },
+        "valid": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 0.48
+        },
+        "std": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 0.85
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "insufficient single-face speech frames"
+    },
+    "face": {
+      "available": false,
+      "reported_class": "uncertain",
+      "reason": "not exactly one detected face in every frame",
+      "recomputed_class": "uncertain"
+    }
+  },
+  "original_record_canonical_sha256": "9999b9c430378a1082338ebdaba5675d41ed7c5d1139413fd14370ed2f0e19d3",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../ouputd/20261113_40%ED%9A%8C_%EC%A0%84%EC%B2%B4%EA%B2%80%EC%A6%9D/case_04/%EC%8B%9C%EC%9E%91%EC%A0%90_%EB%B9%84%EA%B5%90/02_%EC%98%81%EC%83%81%EB%A7%8C_2%ED%94%84%EB%A0%88%EC%9E%84_%EB%8A%A6%EC%B6%A4.mp4",
+  "web_href": "clips/a3ac7c3c7e82556cd8f10760466b0777d1b87728e745fcbdebd0b3d183830153.mp4",
+  "timestamps": {
+    "sha256": "a3ac7c3c7e82556cd8f10760466b0777d1b87728e745fcbdebd0b3d183830153",
+    "source": "ouputd/20261113_40회_전체검증/case_04/시작점_비교/02_영상만_2프레임_늦춤.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "1.375000",
+      "nb_frames": "33"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "1.334000",
+      "nb_frames": "64"
+    },
+    "video_packet_pts_count": 33,
+    "expected_frames": 33,
+    "first_video_pts": 0.0,
+    "last_video_pts": 1.333333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "cut": 1,
+    "mode": "delay120",
+    "status": "sync_offset_flag",
+    "full": -120,
+    "face": -120
+  },
+  {
+    "cut": 1,
+    "mode": "advance120",
+    "status": "sync_offset_flag",
+    "full": 120,
+    "face": 120
+  },
+  {
+    "cut": 1,
+    "mode": "wrong_line",
+    "status": "inconclusive",
+    "full": null,
+    "face": null
+  },
+  {
+    "cut": 2,
+    "mode": "delay120",
+    "status": "sync_offset_flag",
+    "full": -120,
+    "face": -120
+  },
+  {
+    "cut": 2,
+    "mode": "advance120",
+    "status": "sync_offset_flag",
+    "full": 120,
+    "face": 120
+  },
+  {
+    "cut": 2,
+    "mode": "wrong_line",
+    "status": "inconclusive",
+    "full": null,
+    "face": null
+  },
+  {
+    "cut": 3,
+    "mode": "delay120",
+    "status": "sync_offset_flag",
+    "full": -120,
+    "face": -120
+  },
+  {
+    "cut": 3,
+    "mode": "advance120",
+    "status": "sync_offset_flag",
+    "full": 120,
+    "face": 120
+  },
+  {
+    "cut": 3,
+    "mode": "wrong_line",
+    "status": "inconclusive",
+    "full": null,
+    "face": null
+  },
+  {
+    "cut": 4,
+    "mode": "delay120",
+    "status": "sync_offset_flag",
+    "full": -120,
+    "face": -120
+  },
+  {
+    "cut": 4,
+    "mode": "advance120",
+    "status": "sync_offset_flag",
+    "full": 120,
+    "face": 120
+  },
+  {
+    "cut": 4,
+    "mode": "wrong_line",
+    "status": "inconclusive",
+    "full": null,
+    "face": null
+  },
+  {
+    "cut": 5,
+    "mode": "delay120",
+    "status": "sync_offset_flag",
+    "full": -120,
+    "face": -120
+  },
+  {
+    "cut": 5,
+    "mode": "advance120",
+    "status": "sync_offset_flag",
+    "full": 120,
+    "face": 120
+  },
+  {
+    "cut": 5,
+    "mode": "wrong_line",
+    "status": "sync_offset_flag",
+    "full": null,
+    "face": 120
+  },
+  {
+    "cut": 6,
+    "mode": "delay120",
+    "status": "sync_offset_flag",
+    "full": -120,
+    "face": -120
+  },
+  {
+    "cut": 6,
+    "mode": "advance120",
+    "status": "sync_offset_flag",
+    "full": 120,
+    "face": 120
+  },
+  {
+    "cut": 6,
+    "mode": "wrong_line",
+    "status": "inconclusive",
+    "full": null,
+    "face": null
+  },
+  {
+    "cut": 7,
+    "mode": "delay120",
+    "status": "sync_offset_flag",
+    "full": -120,
+    "face": -120
+  },
+  {
+    "cut": 7,
+    "mode": "advance120",
+    "status": "sync_offset_flag",
+    "full": 120,
+    "face": 120
+  },
+  {
+    "cut": 7,
+    "mode": "wrong_line",
+    "status": "inconclusive",
+    "full": null,
+    "face": null
+  },
+  {
+    "cut": 8,
+    "mode": "delay120",
+    "status": "inconclusive",
+    "full": null,
+    "face": null
+  },
+  {
+    "cut": 8,
+    "mode": "advance120",
+    "status": "sync_offset_flag",
+    "full": 120,
+    "face": 120
+  },
+  {
+    "cut": 8,
+    "mode": "wrong_line",
+    "status": "inconclusive",
+    "full": null,
+    "face": null
+  }
+]

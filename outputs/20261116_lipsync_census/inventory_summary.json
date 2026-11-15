@@ -1,0 +1,26 @@
+{
+  "paths": 8714,
+  "unique": 5361,
+  "eligible": 4569,
+  "kinds": {
+    "assembled_or_long": 207,
+    "comparison": 254,
+    "db_single_cut": 840,
+    "archived_cut": 358,
+    "raw_attempt": 2222,
+    "face_analysis": 72,
+    "edited_candidate": 516,
+    "first_attempt": 100,
+    "reference": 25,
+    "clip_cache": 765,
+    "db_multi_cut": 2
+  },
+  "excluded": {
+    "assembled_or_long": 207,
+    "comparison": 254,
+    "no_audio": 234,
+    "face_analysis": 72,
+    "reference": 25
+  },
+  "elapsed": 20.2
+}

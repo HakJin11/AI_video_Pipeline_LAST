@@ -1,0 +1,151 @@
+{
+  "sha256": "ec1ddb02c1e5635b443771255d02a1578a31fd89b0fa6c9e5eea6115c4e1c4b3",
+  "source": "server/media/follow/1583/cut00_19360_c1f9e7e2.mp4",
+  "paths": [
+    "ouputd/runs/1583/cut00_19360_c1f9e7e2.mp4",
+    "server/media/follow/1583/cut00_19360_c1f9e7e2.mp4",
+    "server/media/follow/_clips/1192366cde02c8a3f7aa0c9812f32388.mp4"
+  ],
+  "kind": "db_single_cut",
+  "raw_href": "results/ec1ddb02c1e5635b443771255d02a1578a31fd89b0fa6c9e5eea6115c4e1c4b3.json",
+  "control_type": null,
+  "raw_status": "screen_pass",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "near",
+      "recomputed_class": "near",
+      "frames": 31,
+      "fps": 24.0,
+      "loud_frames": 16,
+      "readable_loud_frames": 16,
+      "single_face_frames": 31,
+      "closed_readable_frames": 1,
+      "longest_closed_streak": 1,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.0625,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 8.24
+        },
+        "valid": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 5.64
+        },
+        "std": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 5.16
+        }
+      },
+      "computed_offset_ms": -40,
+      "reason": null
+    },
+    "face": {
+      "available": true,
+      "reported_class": "near",
+      "recomputed_class": "near",
+      "frames": 31,
+      "fps": 24.0,
+      "loud_frames": 16,
+      "readable_loud_frames": 16,
+      "single_face_frames": 31,
+      "closed_readable_frames": 1,
+      "longest_closed_streak": 1,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.0625,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 7.73
+        },
+        "valid": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 5.35
+        },
+        "std": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 5.27
+        }
+      },
+      "computed_offset_ms": -40,
+      "reason": null
+    }
+  },
+  "original_record_canonical_sha256": "1eb40eb4e2d83a1e517fc18e3b0f1b2b41e7137f3e14ab73133c407abad0b530",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../server/media/follow/1583/cut00_19360_c1f9e7e2.mp4",
+  "web_href": "/media/follow/1583/cut00_19360_c1f9e7e2.mp4",
+  "timestamps": {
+    "sha256": "ec1ddb02c1e5635b443771255d02a1578a31fd89b0fa6c9e5eea6115c4e1c4b3",
+    "source": "server/media/follow/1583/cut00_19360_c1f9e7e2.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "1.291667",
+      "nb_frames": "31"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "1.291667",
+      "nb_frames": "62"
+    },
+    "video_packet_pts_count": 31,
+    "expected_frames": 31,
+    "first_video_pts": 0.0,
+    "last_video_pts": 1.25,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

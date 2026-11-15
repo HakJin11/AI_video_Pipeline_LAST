@@ -1,0 +1,171 @@
+{
+  "sha256": "1c2e001a83b0a95b7193a294a8b67f2bc480388f2d64eb671a260b7ecf528b23",
+  "source": "ouputd/20261114_자연연기_보드게임/원문복원/3번_원음_짧은대본_복원대본.mp4",
+  "paths": [
+    "ouputd/20261114_자연연기_보드게임/원문복원/3번_원음_짧은대본_복원대본.mp4"
+  ],
+  "kind": "archived_cut",
+  "raw_href": "results/1c2e001a83b0a95b7193a294a8b67f2bc480388f2d64eb671a260b7ecf528b23.json",
+  "control_type": null,
+  "raw_status": "screen_pass",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "near",
+      "recomputed_class": "near",
+      "frames": 104,
+      "fps": 24.0,
+      "loud_frames": 72,
+      "readable_loud_frames": 72,
+      "single_face_frames": 104,
+      "closed_readable_frames": 8,
+      "longest_closed_streak": 2,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.1111111111111111,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 0,
+          "lag_ms": 0,
+          "confidence_gap": 3.53
+        },
+        "valid": {
+          "lag_bins": 0,
+          "lag_ms": 0,
+          "confidence_gap": 3.16
+        },
+        "std": {
+          "lag_bins": 0,
+          "lag_ms": 0,
+          "confidence_gap": 3.04
+        }
+      },
+      "computed_offset_ms": 0,
+      "reason": null
+    },
+    "face": {
+      "available": true,
+      "reported_class": "near",
+      "recomputed_class": "near",
+      "frames": 104,
+      "fps": 24.0,
+      "loud_frames": 72,
+      "readable_loud_frames": 72,
+      "single_face_frames": 104,
+      "closed_readable_frames": 7,
+      "longest_closed_streak": 2,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.09722222222222222,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 0,
+          "lag_ms": 0,
+          "confidence_gap": 3.47
+        },
+        "valid": {
+          "lag_bins": 0,
+          "lag_ms": 0,
+          "confidence_gap": 3.05
+        },
+        "std": {
+          "lag_bins": 0,
+          "lag_ms": 0,
+          "confidence_gap": 2.93
+        }
+      },
+      "computed_offset_ms": 0,
+      "reason": null
+    }
+  },
+  "original_record_canonical_sha256": "c8f8d41196fec16c805adb8ca0a418d6332e0de5daa83237fa6db462b096d89d",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../ouputd/20261114_%EC%9E%90%EC%97%B0%EC%97%B0%EA%B8%B0_%EB%B3%B4%EB%93%9C%EA%B2%8C%EC%9E%84/%EC%9B%90%EB%AC%B8%EB%B3%B5%EC%9B%90/3%EB%B2%88_%EC%9B%90%EC%9D%8C_%EC%A7%A7%EC%9D%80%EB%8C%80%EB%B3%B8_%EB%B3%B5%EC%9B%90%EB%8C%80%EB%B3%B8.mp4",
+  "web_href": "clips/1c2e001a83b0a95b7193a294a8b67f2bc480388f2d64eb671a260b7ecf528b23.mp4",
+  "timestamps": {
+    "sha256": "1c2e001a83b0a95b7193a294a8b67f2bc480388f2d64eb671a260b7ecf528b23",
+    "source": "ouputd/20261114_자연연기_보드게임/원문복원/3번_원음_짧은대본_복원대본.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.041667",
+      "duration": "4.333333",
+      "nb_frames": "104"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "4.376313",
+      "nb_frames": "207"
+    },
+    "video_packet_pts_count": 104,
+    "expected_frames": 104,
+    "first_video_pts": 0.041667,
+    "last_video_pts": 4.333333,
+    "max_interval_error_sec": 6.66666667349658e-07,
+    "audio_minus_video_start_sec": -0.041667,
+    "flags": [
+      "audio/video stream start difference"
+    ],
+    "error": null
+  },
+  "timestamp_review": {
+    "source_sha256": "1c2e001a83b0a95b7193a294a8b67f2bc480388f2d64eb671a260b7ecf528b23",
+    "source": "ouputd/20261114_자연연기_보드게임/원문복원/3번_원음_짧은대본_복원대본.mp4",
+    "analysis_sha256": "281bb32a80273fe9074218143a00148a31c323d22e082bf03744dff31eaf9b2e",
+    "analysis_file": "timestamp_review/1c2e001a83b0a95b7193a294a8b67f2bc480388f2d64eb671a260b7ecf528b23.mkv",
+    "original_video_start_sec": 0.041667,
+    "original_audio_start_sec": 0.0,
+    "audio_prefix_trimmed_sec": 0.041667,
+    "method": "Evaluate overlapping content starting at the first actual video PTS. Video PTS reset; audio prefix preceding first video PTS removed; PCM audio; original unchanged.",
+    "raw_status": "screen_pass",
+    "reviewed_status": "screen_pass",
+    "raw_offsets": {
+      "full": 0,
+      "face": 0
+    },
+    "reviewed_offsets": {
+      "full": 40,
+      "face": 40
+    }
+  }
+}

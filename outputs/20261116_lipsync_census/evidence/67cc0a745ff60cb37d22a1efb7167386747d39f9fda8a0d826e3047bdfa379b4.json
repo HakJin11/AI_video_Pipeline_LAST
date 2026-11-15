@@ -1,0 +1,149 @@
+{
+  "sha256": "67cc0a745ff60cb37d22a1efb7167386747d39f9fda8a0d826e3047bdfa379b4",
+  "source": "outputs/20261116_넓은배경_보행비교/delivery/campus_A8stop_v1_h2.mp4",
+  "paths": [
+    "outputs/20261116_넓은배경_보행비교/delivery/campus_A8stop_v1_h2.mp4"
+  ],
+  "kind": "archived_cut",
+  "raw_href": "results/67cc0a745ff60cb37d22a1efb7167386747d39f9fda8a0d826e3047bdfa379b4.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 70,
+      "fps": 24.0,
+      "loud_frames": 11,
+      "readable_loud_frames": 6,
+      "single_face_frames": 70,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 0.5454545454545454,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.0,
+      "tracking_gates": {
+        "readable_at_least_7": false,
+        "readable_at_least_75pct_of_loud_frames": false,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": false,
+        "all_lags_inside_5_bin_search_boundary": false,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": false,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 1.06
+        },
+        "valid": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 0.22
+        },
+        "std": {
+          "lag_bins": 0,
+          "lag_ms": 0,
+          "confidence_gap": 0.08
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "insufficient single-face speech frames"
+    },
+    "face": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 70,
+      "fps": 24.0,
+      "loud_frames": 11,
+      "readable_loud_frames": 11,
+      "single_face_frames": 70,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.0,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": false,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 1.31
+        },
+        "valid": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 0.45
+        },
+        "std": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 0.09
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "weak, disagreeing or boundary lag estimates"
+    }
+  },
+  "original_record_canonical_sha256": "2b975a5159afad7be850742f2f1fb28924a3df172360ef6c1f84599abe96466c",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../outputs/20261116_%EB%84%93%EC%9D%80%EB%B0%B0%EA%B2%BD_%EB%B3%B4%ED%96%89%EB%B9%84%EA%B5%90/delivery/campus_A8stop_v1_h2.mp4",
+  "web_href": "clips/67cc0a745ff60cb37d22a1efb7167386747d39f9fda8a0d826e3047bdfa379b4.mp4",
+  "timestamps": {
+    "sha256": "67cc0a745ff60cb37d22a1efb7167386747d39f9fda8a0d826e3047bdfa379b4",
+    "source": "outputs/20261116_넓은배경_보행비교/delivery/campus_A8stop_v1_h2.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "2.916667",
+      "nb_frames": "70"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "2.916667",
+      "nb_frames": "70"
+    },
+    "video_packet_pts_count": 70,
+    "expected_frames": 70,
+    "first_video_pts": 0.0,
+    "last_video_pts": 2.875,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

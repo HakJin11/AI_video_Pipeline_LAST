@@ -1,0 +1,105 @@
+{
+  "sha256": "ac4145fbee587cad4b8bc56e979e758600ff3eab0a7f8bab6768f4434a05c22f",
+  "source": "ouputd/1489_전체_8컷_재시험/추가비교_C_상세프롬프트/C_상세프롬프트_결과.mp4",
+  "paths": [
+    "ouputd/1489_전체_8컷_재시험/추가비교_C_상세프롬프트/C_상세프롬프트_결과.mp4"
+  ],
+  "kind": "archived_cut",
+  "raw_href": "results/ac4145fbee587cad4b8bc56e979e758600ff3eab0a7f8bab6768f4434a05c22f.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 33,
+      "fps": 24.0,
+      "loud_frames": 21,
+      "readable_loud_frames": 21,
+      "single_face_frames": 27,
+      "closed_readable_frames": 3,
+      "longest_closed_streak": 2,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 0.8181818181818182,
+      "closed_readable_ratio": 0.14285714285714285,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": false,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 1.21
+        },
+        "valid": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 0.55
+        },
+        "std": {
+          "lag_bins": 2,
+          "lag_ms": 80,
+          "confidence_gap": 0.29
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "weak, disagreeing or boundary lag estimates"
+    },
+    "face": {
+      "available": false,
+      "reported_class": "uncertain",
+      "reason": "not exactly one detected face in every frame",
+      "recomputed_class": "uncertain"
+    }
+  },
+  "original_record_canonical_sha256": "fb6e4c179886acbf9c589ee712b9d2b814cb0a9f5533604e61bab458772abe59",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../ouputd/1489_%EC%A0%84%EC%B2%B4_8%EC%BB%B7_%EC%9E%AC%EC%8B%9C%ED%97%98/%EC%B6%94%EA%B0%80%EB%B9%84%EA%B5%90_C_%EC%83%81%EC%84%B8%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8/C_%EC%83%81%EC%84%B8%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EA%B2%B0%EA%B3%BC.mp4",
+  "web_href": "clips/ac4145fbee587cad4b8bc56e979e758600ff3eab0a7f8bab6768f4434a05c22f.mp4",
+  "timestamps": {
+    "sha256": "ac4145fbee587cad4b8bc56e979e758600ff3eab0a7f8bab6768f4434a05c22f",
+    "source": "ouputd/1489_전체_8컷_재시험/추가비교_C_상세프롬프트/C_상세프롬프트_결과.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "1.375000",
+      "nb_frames": "33"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "1.375000",
+      "nb_frames": "66"
+    },
+    "video_packet_pts_count": 33,
+    "expected_frames": 33,
+    "first_video_pts": 0.0,
+    "last_video_pts": 1.333333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

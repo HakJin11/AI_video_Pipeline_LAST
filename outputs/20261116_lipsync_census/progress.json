@@ -1,0 +1,17 @@
+{
+  "done": 4569,
+  "total": 4569,
+  "counts": {
+    "mouth_motion_flag": 237,
+    "inconclusive": 1444,
+    "screen_pass": 1161,
+    "sync_offset_flag": 1711,
+    "no_speech": 16
+  },
+  "elapsed_sec": 1642.84,
+  "last": {
+    "sha256": "ee57162ba519722121250b11d92f2452ad53eadbd16d430cd8cafc7b9c956f7d",
+    "status": "screen_pass",
+    "seconds": 5.126
+  }
+}

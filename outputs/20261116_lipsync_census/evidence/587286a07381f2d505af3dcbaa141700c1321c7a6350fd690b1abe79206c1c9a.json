@@ -1,0 +1,105 @@
+{
+  "sha256": "587286a07381f2d505af3dcbaa141700c1321c7a6350fd690b1abe79206c1c9a",
+  "source": "ouputd/20261113_수정후_1회/case_32/C6_두번째시도.mp4",
+  "paths": [
+    "ouputd/20261113_수정후_1회/case_32/C6_두번째시도.mp4"
+  ],
+  "kind": "archived_cut",
+  "raw_href": "results/587286a07381f2d505af3dcbaa141700c1321c7a6350fd690b1abe79206c1c9a.json",
+  "control_type": null,
+  "raw_status": "mouth_motion_flag",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "underarticulation",
+      "recomputed_class": "underarticulation",
+      "frames": 33,
+      "fps": 24.0,
+      "loud_frames": 21,
+      "readable_loud_frames": 21,
+      "single_face_frames": 29,
+      "closed_readable_frames": 15,
+      "longest_closed_streak": 8,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 0.8787878787878788,
+      "closed_readable_ratio": 0.7142857142857143,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": false,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": true,
+        "closed_streak_at_least_4": true
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 1.25
+        },
+        "valid": {
+          "lag_bins": -4,
+          "lag_ms": -160,
+          "confidence_gap": 0.31
+        },
+        "std": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 1.38
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": null
+    },
+    "face": {
+      "available": false,
+      "reported_class": "uncertain",
+      "reason": "not exactly one detected face in every frame",
+      "recomputed_class": "uncertain"
+    }
+  },
+  "original_record_canonical_sha256": "bff6c8e5f975e887c57ad5cadf4e4f5fe0c0a512bbfbf47729f66990b04891d0",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../ouputd/20261113_%EC%88%98%EC%A0%95%ED%9B%84_1%ED%9A%8C/case_32/C6_%EB%91%90%EB%B2%88%EC%A7%B8%EC%8B%9C%EB%8F%84.mp4",
+  "web_href": "clips/587286a07381f2d505af3dcbaa141700c1321c7a6350fd690b1abe79206c1c9a.mp4",
+  "timestamps": {
+    "sha256": "587286a07381f2d505af3dcbaa141700c1321c7a6350fd690b1abe79206c1c9a",
+    "source": "ouputd/20261113_수정후_1회/case_32/C6_두번째시도.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "1.375000",
+      "nb_frames": "33"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "1.375000",
+      "nb_frames": "66"
+    },
+    "video_packet_pts_count": 33,
+    "expected_frames": 33,
+    "first_video_pts": 0.0,
+    "last_video_pts": 1.333333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

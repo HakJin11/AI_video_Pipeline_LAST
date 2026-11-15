@@ -1,0 +1,45 @@
+{
+  "reviews": [
+    {
+      "source_sha256": "01e4e658312f7359a91d7504a4155922812db3f6522bc0bab3224928926edbae",
+      "source": "ouputd/20261114_자연연기_보드게임/선택편집/listen0.mp4",
+      "analysis_sha256": "c6031044ffcbfc2fab8ac21df5c578b3daad192727c64be87897f5d811bd34f7",
+      "analysis_file": "timestamp_review/01e4e658312f7359a91d7504a4155922812db3f6522bc0bab3224928926edbae.mkv",
+      "original_video_start_sec": 0.041667,
+      "original_audio_start_sec": 0.0,
+      "audio_prefix_trimmed_sec": 0.041667,
+      "method": "Evaluate overlapping content starting at the first actual video PTS. Video PTS reset; audio prefix preceding first video PTS removed; PCM audio; original unchanged.",
+      "raw_status": "sync_offset_flag",
+      "reviewed_status": "sync_offset_flag",
+      "raw_offsets": {
+        "full": -160,
+        "face": -160
+      },
+      "reviewed_offsets": {
+        "full": -120,
+        "face": -120
+      }
+    },
+    {
+      "source_sha256": "1c2e001a83b0a95b7193a294a8b67f2bc480388f2d64eb671a260b7ecf528b23",
+      "source": "ouputd/20261114_자연연기_보드게임/원문복원/3번_원음_짧은대본_복원대본.mp4",
+      "analysis_sha256": "281bb32a80273fe9074218143a00148a31c323d22e082bf03744dff31eaf9b2e",
+      "analysis_file": "timestamp_review/1c2e001a83b0a95b7193a294a8b67f2bc480388f2d64eb671a260b7ecf528b23.mkv",
+      "original_video_start_sec": 0.041667,
+      "original_audio_start_sec": 0.0,
+      "audio_prefix_trimmed_sec": 0.041667,
+      "method": "Evaluate overlapping content starting at the first actual video PTS. Video PTS reset; audio prefix preceding first video PTS removed; PCM audio; original unchanged.",
+      "raw_status": "screen_pass",
+      "reviewed_status": "screen_pass",
+      "raw_offsets": {
+        "full": 0,
+        "face": 0
+      },
+      "reviewed_offsets": {
+        "full": 40,
+        "face": 40
+      }
+    }
+  ],
+  "scope": "Two files with AV start offset only. Not new generation trials; raw records are immutable."
+}

@@ -1,0 +1,47 @@
+{
+  "recorded_at": 1794762521.6483734,
+  "scope": "Existing outputs, ouputd and server/media snapshot; CPU only; no regeneration or production changes.",
+  "evaluation_unit": "SHA-256 unique individual clip with an audio track; detected no-speech clips are separately labeled. Logical DB cut rows and predefined cohorts also reported separately.",
+  "success_label": "screen_pass: conservative automatic screening pass, not verified phoneme-perfect human success",
+  "criteria": {
+    "voiced_db_gt": -25,
+    "minimum_readable_voiced_frames": 7,
+    "readable_voiced_ratio": 0.75,
+    "single_face_frame_ratio": 0.7,
+    "three_lag_estimates_agreement_bins": 1,
+    "maximum_included_lag_bin": 4,
+    "minimum_confidence": 1.5,
+    "near_abs_offset_ms_max": 40,
+    "offset_flag_ms_min": 80,
+    "mouth_closed_aperture_lt": 0.06,
+    "closed_readable_ratio_min": 0.6,
+    "closed_streak_min": 4,
+    "face_crop": "One detected face in every frame, median-smoothed 448x448 crop; full and face both near required."
+  },
+  "exclusions": [
+    "comparison mosaics",
+    "photographed references",
+    "isolated face-analysis duplicates",
+    "assembled/long videos not counted as extra independent draws",
+    "files without audio",
+    "control manipulations"
+  ],
+  "limitations": [
+    "Classifier measures audiovisual timing and gross mouth activity, not every Korean phoneme.",
+    "Low-confidence or untrackable results are inconclusive and are not included in the pass numerator.",
+    "Available archived attempts, corrected outputs and cache copies are not an unbiased first-attempt benchmark.",
+    "Same file reused in multiple DB cut records is one unique clip but multiple logical records.",
+    "Older single-view results cannot be directly compared to this conservative two-view rule.",
+    "Deduplication is exact file SHA only. Differently encoded, trimmed or corrected variants of one take remain separate in the full archive total; predefined first/final cohorts are reported separately.",
+    "Audio loudness above -25dB is a loud-frame heuristic, not recognized speech or Korean phoneme alignment.",
+    "Both views use the same SyncNet model; they are not independent human raters. Confidence gap is not a probability of correctness.",
+    "All 4569 video PTS sequences passed constant-interval checks. Two AV stream-start offsets required separate time-aware remeasurement; raw labels stayed the same but measured offsets changed. See timestamp_review_summary.json."
+  ],
+  "versions": {
+    "server/scripts/booth_av_audit.py": "4de07f97c6d798021b94655d22cfa218bfc63da3885714bdd7509891865cf0b4",
+    "server/data/booth_qa/synclib_ref.py": "b643a9034a41f58a8f86cdfae911201d5f2207e3873ca491ffb29cc4ba01c6ab",
+    "server/data/booth_qa/syncnet_v2.model": "961e8696f888fce4f3f3a6c3d5b3267cf5b343100b238e79b2659bff2c605442",
+    "outputs/20261116_립싱크_전수재검증/run_audit.py": "e152d426d86a0e60614cccd8cfc1d988c95ee2b46b2d3a77b3f0094fc5c33530"
+  },
+  "manual_review_overlay": "Raw automatic results are immutable. Five exact SHA-matched case_04 sources have a separate reviewed_objects overlay excluding 136 visually verified menu/onion detections, with original image and annotation hashes validated. See reviewed_objects_summary.json."
+}

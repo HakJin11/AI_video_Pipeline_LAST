@@ -1,0 +1,123 @@
+{
+  "sha256": "eb986e48a77acf297f16735e219198e8b0bc28a5de6a74d6cf0795cfb503c2a0",
+  "source": "server/media/follow/222/cut07_2318_90264cd1.mp4",
+  "status": "inconclusive",
+  "full": {
+    "class": "near",
+    "reason": null,
+    "strong_offset_ms": -40,
+    "fps": 24.0,
+    "frames": 19,
+    "voiced": 11,
+    "readable": 11,
+    "closed": 5,
+    "longest_voiced_closed": 3,
+    "multiple_face_frames": 2,
+    "no_face_frames": 0,
+    "sync": {
+      "fixed": [
+        -1,
+        8.97
+      ],
+      "valid": [
+        -1,
+        5.89
+      ],
+      "std": [
+        -1,
+        5.36
+      ]
+    },
+    "aperture": [
+      0.0825,
+      0.2031,
+      0.2544,
+      0.1074,
+      0.0318,
+      0.0252,
+      0.0568,
+      0.1328,
+      0.1031,
+      0.027,
+      0.0191,
+      0.0768,
+      0.1452,
+      0.1356,
+      0.1528,
+      0.1463,
+      0.135,
+      0.1362,
+      0.1167
+    ],
+    "db": [
+      -80.07,
+      -53.45,
+      -44.79,
+      -35.78,
+      -24.96,
+      -21.0,
+      -21.5,
+      -14.91,
+      -16.59,
+      -18.69,
+      -18.87,
+      -17.99,
+      -18.22,
+      -18.52,
+      -20.87,
+      -31.56,
+      -59.35,
+      -96.07,
+      -140.0
+    ],
+    "faces": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2
+    ],
+    "raw_face_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2
+    ],
+    "verified_background_detections": 0,
+    "sha256": "eb986e48a77acf297f16735e219198e8b0bc28a5de6a74d6cf0795cfb503c2a0"
+  },
+  "face": {
+    "class": "uncertain",
+    "reason": "not exactly one detected face in every frame"
+  },
+  "seconds": 1.4598631858825684
+}

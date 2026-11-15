@@ -1,0 +1,149 @@
+{
+  "sha256": "2041328c08f170b997ec4991c852ed58ca1952a488c8838bf1e138a8417ef96f",
+  "source": "ouputd/20261114_고정구도_8컷_운영실험/장소보정/3_후보.mp4",
+  "paths": [
+    "ouputd/20261114_고정구도_8컷_운영실험/장소보정/3_후보.mp4"
+  ],
+  "kind": "edited_candidate",
+  "raw_href": "results/2041328c08f170b997ec4991c852ed58ca1952a488c8838bf1e138a8417ef96f.json",
+  "control_type": null,
+  "raw_status": "screen_pass",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "near",
+      "recomputed_class": "near",
+      "frames": 32,
+      "fps": 24.0,
+      "loud_frames": 17,
+      "readable_loud_frames": 17,
+      "single_face_frames": 32,
+      "closed_readable_frames": 1,
+      "longest_closed_streak": 1,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.058823529411764705,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 9.01
+        },
+        "valid": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 7.71
+        },
+        "std": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 6.9
+        }
+      },
+      "computed_offset_ms": 40,
+      "reason": null
+    },
+    "face": {
+      "available": true,
+      "reported_class": "near",
+      "recomputed_class": "near",
+      "frames": 32,
+      "fps": 24.0,
+      "loud_frames": 17,
+      "readable_loud_frames": 17,
+      "single_face_frames": 32,
+      "closed_readable_frames": 4,
+      "longest_closed_streak": 2,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.23529411764705882,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 8.29
+        },
+        "valid": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 6.8
+        },
+        "std": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 6.27
+        }
+      },
+      "computed_offset_ms": 40,
+      "reason": null
+    }
+  },
+  "original_record_canonical_sha256": "f40128faf8adb572fd216fbad3efc543ba173675b72ed6428a2de2a643900dad",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../ouputd/20261114_%EA%B3%A0%EC%A0%95%EA%B5%AC%EB%8F%84_8%EC%BB%B7_%EC%9A%B4%EC%98%81%EC%8B%A4%ED%97%98/%EC%9E%A5%EC%86%8C%EB%B3%B4%EC%A0%95/3_%ED%9B%84%EB%B3%B4.mp4",
+  "web_href": "clips/2041328c08f170b997ec4991c852ed58ca1952a488c8838bf1e138a8417ef96f.mp4",
+  "timestamps": {
+    "sha256": "2041328c08f170b997ec4991c852ed58ca1952a488c8838bf1e138a8417ef96f",
+    "source": "ouputd/20261114_고정구도_8컷_운영실험/장소보정/3_후보.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "1.333333",
+      "nb_frames": "32"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "1.333333",
+      "nb_frames": "64"
+    },
+    "video_packet_pts_count": 32,
+    "expected_frames": 32,
+    "first_video_pts": 0.0,
+    "last_video_pts": 1.291667,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

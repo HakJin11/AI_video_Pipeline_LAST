@@ -1,0 +1,10 @@
+{
+  "expected_primary": 4569,
+  "explained_primary": 4569,
+  "controls_separate": 40,
+  "explained_including_controls": 4609,
+  "all_raw_classifications_recomputed_from_stored_metrics": true,
+  "all_combined_statuses_match": true,
+  "human_phoneme_success_rate_established": false,
+  "note": "This verifies reporting/logic consistency, not independent model accuracy. Audio loudness gates are not speech recognition. Full and face views use the same model and are not independent human raters."
+}

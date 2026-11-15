@@ -1,0 +1,1 @@
+{"at": 1794763335.2791402, "action": "resume_with_12_cpu_workers", "completed": 1755, "stopped_only_audit_pid": 39564, "child_pids": [40084, 11756, 12968, 9732, 34596, 29512, 33208, 37560], "reason": "CPU measured 45.9 percent, 33.1 GB available; same screening thresholds, preserve completed results"}

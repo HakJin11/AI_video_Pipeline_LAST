@@ -1,0 +1,149 @@
+{
+  "sha256": "0029f963404e4076f1c3c2dd4834c83f5210efb0f7162ed18e5685e928438737",
+  "source": "ouputd/20261113_40회_전체검증/case_02/초기시도/02/보정시험/음성보정_후보.mp4",
+  "paths": [
+    "ouputd/20261113_40회_전체검증/case_02/초기시도/02/보정시험/음성보정_후보.mp4"
+  ],
+  "kind": "edited_candidate",
+  "raw_href": "results/0029f963404e4076f1c3c2dd4834c83f5210efb0f7162ed18e5685e928438737.json",
+  "control_type": null,
+  "raw_status": "screen_pass",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "near",
+      "recomputed_class": "near",
+      "frames": 33,
+      "fps": 24.0,
+      "loud_frames": 11,
+      "readable_loud_frames": 11,
+      "single_face_frames": 33,
+      "closed_readable_frames": 1,
+      "longest_closed_streak": 1,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.09090909090909091,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 7.34
+        },
+        "valid": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 6.52
+        },
+        "std": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 6.02
+        }
+      },
+      "computed_offset_ms": 40,
+      "reason": null
+    },
+    "face": {
+      "available": true,
+      "reported_class": "near",
+      "recomputed_class": "near",
+      "frames": 33,
+      "fps": 24.0,
+      "loud_frames": 11,
+      "readable_loud_frames": 11,
+      "single_face_frames": 33,
+      "closed_readable_frames": 1,
+      "longest_closed_streak": 1,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.09090909090909091,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 7.17
+        },
+        "valid": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 6.26
+        },
+        "std": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 5.86
+        }
+      },
+      "computed_offset_ms": 40,
+      "reason": null
+    }
+  },
+  "original_record_canonical_sha256": "c02efd9e0e0a28114db8a0fb2d6049f3f9183603e927ffadc810d1c875bc0c01",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../ouputd/20261113_40%ED%9A%8C_%EC%A0%84%EC%B2%B4%EA%B2%80%EC%A6%9D/case_02/%EC%B4%88%EA%B8%B0%EC%8B%9C%EB%8F%84/02/%EB%B3%B4%EC%A0%95%EC%8B%9C%ED%97%98/%EC%9D%8C%EC%84%B1%EB%B3%B4%EC%A0%95_%ED%9B%84%EB%B3%B4.mp4",
+  "web_href": "clips/0029f963404e4076f1c3c2dd4834c83f5210efb0f7162ed18e5685e928438737.mp4",
+  "timestamps": {
+    "sha256": "0029f963404e4076f1c3c2dd4834c83f5210efb0f7162ed18e5685e928438737",
+    "source": "ouputd/20261113_40회_전체검증/case_02/초기시도/02/보정시험/음성보정_후보.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "1.375000",
+      "nb_frames": "33"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "1.334000",
+      "nb_frames": "64"
+    },
+    "video_packet_pts_count": 33,
+    "expected_frames": 33,
+    "first_video_pts": 0.0,
+    "last_video_pts": 1.333333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "sha256": "964e6ccb294391d82a655e312a89909ddf2e8882928c6ec1f679bdd408c9424d",
+  "source": "outputs/20261116_넓은배경_보행비교/delivery/lake_B23_v2_h0.mp4",
+  "paths": [
+    "outputs/20261116_넓은배경_보행비교/delivery/lake_B23_v2_h0.mp4"
+  ],
+  "kind": "archived_cut",
+  "raw_href": "results/964e6ccb294391d82a655e312a89909ddf2e8882928c6ec1f679bdd408c9424d.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 72,
+      "fps": 24.0,
+      "loud_frames": 36,
+      "readable_loud_frames": 33,
+      "single_face_frames": 72,
+      "closed_readable_frames": 5,
+      "longest_closed_streak": 2,
+      "readable_loud_ratio": 0.9166666666666666,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.15151515151515152,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": false,
+        "all_lags_inside_5_bin_search_boundary": false,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 0.26
+        },
+        "valid": {
+          "lag_bins": -2,
+          "lag_ms": -80,
+          "confidence_gap": 0.16
+        },
+        "std": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 0.18
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "weak, disagreeing or boundary lag estimates"
+    },
+    "face": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 72,
+      "fps": 24.0,
+      "loud_frames": 36,
+      "readable_loud_frames": 36,
+      "single_face_frames": 72,
+      "closed_readable_frames": 15,
+      "longest_closed_streak": 7,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.4166666666666667,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": false,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": true
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 0.4
+        },
+        "valid": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 0.12
+        },
+        "std": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 0.23
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "weak, disagreeing or boundary lag estimates"
+    }
+  },
+  "original_record_canonical_sha256": "86a4cf3dea73af335fce824b4183b21f7dbeccb0ba69b0057bd72140310c4be1",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../outputs/20261116_%EB%84%93%EC%9D%80%EB%B0%B0%EA%B2%BD_%EB%B3%B4%ED%96%89%EB%B9%84%EA%B5%90/delivery/lake_B23_v2_h0.mp4",
+  "web_href": "clips/964e6ccb294391d82a655e312a89909ddf2e8882928c6ec1f679bdd408c9424d.mp4",
+  "timestamps": {
+    "sha256": "964e6ccb294391d82a655e312a89909ddf2e8882928c6ec1f679bdd408c9424d",
+    "source": "outputs/20261116_넓은배경_보행비교/delivery/lake_B23_v2_h0.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "3.000000",
+      "nb_frames": "72"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "3.000000",
+      "nb_frames": "72"
+    },
+    "video_packet_pts_count": 72,
+    "expected_frames": 72,
+    "first_video_pts": 0.0,
+    "last_video_pts": 2.958333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

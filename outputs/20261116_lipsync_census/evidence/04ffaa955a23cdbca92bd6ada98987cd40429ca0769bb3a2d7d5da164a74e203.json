@@ -1,0 +1,149 @@
+{
+  "sha256": "04ffaa955a23cdbca92bd6ada98987cd40429ca0769bb3a2d7d5da164a74e203",
+  "source": "outputs/20261115_보행_추적카메라_24fps/raw/tracking_short.mp4",
+  "paths": [
+    "outputs/20261115_보행_추적카메라_24fps/raw/tracking_short.mp4"
+  ],
+  "kind": "raw_attempt",
+  "raw_href": "results/04ffaa955a23cdbca92bd6ada98987cd40429ca0769bb3a2d7d5da164a74e203.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 81,
+      "fps": 24.0,
+      "loud_frames": 35,
+      "readable_loud_frames": 0,
+      "single_face_frames": 81,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 0.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": null,
+      "tracking_gates": {
+        "readable_at_least_7": false,
+        "readable_at_least_75pct_of_loud_frames": false,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": false,
+        "closed_in_at_least_60pct_of_readable_frames": true,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -4,
+          "lag_ms": -160,
+          "confidence_gap": 1.33
+        },
+        "valid": {
+          "lag_bins": -4,
+          "lag_ms": -160,
+          "confidence_gap": 1.13
+        },
+        "std": {
+          "lag_bins": -4,
+          "lag_ms": -160,
+          "confidence_gap": 1.26
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "insufficient single-face speech frames"
+    },
+    "face": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 81,
+      "fps": 24.0,
+      "loud_frames": 35,
+      "readable_loud_frames": 34,
+      "single_face_frames": 80,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 0.9714285714285714,
+      "single_face_ratio": 0.9876543209876543,
+      "closed_readable_ratio": 0.0,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 1.25
+        },
+        "valid": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 1.05
+        },
+        "std": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 1.15
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "weak, disagreeing or boundary lag estimates"
+    }
+  },
+  "original_record_canonical_sha256": "1bd7d028f24aafa36e181e10205ec6cbd540714fbda2c20ae6f734a48ae43236",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../outputs/20261115_%EB%B3%B4%ED%96%89_%EC%B6%94%EC%A0%81%EC%B9%B4%EB%A9%94%EB%9D%BC_24fps/raw/tracking_short.mp4",
+  "web_href": "clips/04ffaa955a23cdbca92bd6ada98987cd40429ca0769bb3a2d7d5da164a74e203.mp4",
+  "timestamps": {
+    "sha256": "04ffaa955a23cdbca92bd6ada98987cd40429ca0769bb3a2d7d5da164a74e203",
+    "source": "outputs/20261115_보행_추적카메라_24fps/raw/tracking_short.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "3.375000",
+      "nb_frames": "81"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "3.250000",
+      "nb_frames": "154"
+    },
+    "video_packet_pts_count": 81,
+    "expected_frames": 81,
+    "first_video_pts": 0.0,
+    "last_video_pts": 3.333333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

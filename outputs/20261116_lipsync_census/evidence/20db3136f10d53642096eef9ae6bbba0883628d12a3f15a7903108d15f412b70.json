@@ -1,0 +1,105 @@
+{
+  "sha256": "20db3136f10d53642096eef9ae6bbba0883628d12a3f15a7903108d15f412b70",
+  "source": "ouputd/20261113_40회_전체검증/case_04/컷별/07_앱탈락_마지막시도.mp4",
+  "paths": [
+    "ouputd/20261113_40회_전체검증/case_04/컷별/07_앱탈락_마지막시도.mp4"
+  ],
+  "kind": "archived_cut",
+  "raw_href": "results/20db3136f10d53642096eef9ae6bbba0883628d12a3f15a7903108d15f412b70.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 27,
+      "fps": 24.0,
+      "loud_frames": 12,
+      "readable_loud_frames": 10,
+      "single_face_frames": 25,
+      "closed_readable_frames": 1,
+      "longest_closed_streak": 1,
+      "readable_loud_ratio": 0.8333333333333334,
+      "single_face_ratio": 0.9259259259259259,
+      "closed_readable_ratio": 0.1,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": false,
+        "all_lags_inside_5_bin_search_boundary": false,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 1.03
+        },
+        "valid": {
+          "lag_bins": -2,
+          "lag_ms": -80,
+          "confidence_gap": 0.49
+        },
+        "std": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 1.3
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "weak, disagreeing or boundary lag estimates"
+    },
+    "face": {
+      "available": false,
+      "reported_class": "uncertain",
+      "reason": "not exactly one detected face in every frame",
+      "recomputed_class": "uncertain"
+    }
+  },
+  "original_record_canonical_sha256": "b84c3a17248674889ca62993976192a3b39bf2ca5d538f0047c3d21cd7d0170a",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../ouputd/20261113_40%ED%9A%8C_%EC%A0%84%EC%B2%B4%EA%B2%80%EC%A6%9D/case_04/%EC%BB%B7%EB%B3%84/07_%EC%95%B1%ED%83%88%EB%9D%BD_%EB%A7%88%EC%A7%80%EB%A7%89%EC%8B%9C%EB%8F%84.mp4",
+  "web_href": "clips/20db3136f10d53642096eef9ae6bbba0883628d12a3f15a7903108d15f412b70.mp4",
+  "timestamps": {
+    "sha256": "20db3136f10d53642096eef9ae6bbba0883628d12a3f15a7903108d15f412b70",
+    "source": "ouputd/20261113_40회_전체검증/case_04/컷별/07_앱탈락_마지막시도.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "1.125000",
+      "nb_frames": "27"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "1.125000",
+      "nb_frames": "54"
+    },
+    "video_packet_pts_count": 27,
+    "expected_frames": 27,
+    "first_video_pts": 0.0,
+    "last_video_pts": 1.083333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "paired": {
+    "cuts": 320,
+    "gained_pass": 5,
+    "lost_pass": 7,
+    "stayed_pass": 27,
+    "transitions": {
+      "sync_offset_flag -> sync_offset_flag": 158,
+      "inconclusive -> sync_offset_flag": 11,
+      "inconclusive -> inconclusive": 74,
+      "sync_offset_flag -> screen_pass": 3,
+      "screen_pass -> sync_offset_flag": 3,
+      "mouth_motion_flag -> mouth_motion_flag": 9,
+      "screen_pass -> screen_pass": 27,
+      "mouth_motion_flag -> inconclusive": 11,
+      "mouth_motion_flag -> sync_offset_flag": 10,
+      "sync_offset_flag -> inconclusive": 6,
+      "screen_pass -> inconclusive": 4,
+      "inconclusive -> screen_pass": 2,
+      "inconclusive -> mouth_motion_flag": 2
+    }
+  },
+  "old_single_view_vs_current_full_changes": [],
+  "important": "The combined full+face pass definition is stricter than the old single-view result. Other reread differences are retained rather than hidden."
+}

@@ -1,0 +1,120 @@
+{
+  "sha256": "9ca24314058f04ac9cccf25f683529ce7903d438a1d9df3912fcc6972fb072e4",
+  "source": "outputs/20261116_립싱크_전수재검증/controls/07_advance120.mp4",
+  "paths": [
+    "outputs/20261116_립싱크_전수재검증/controls/07_advance120.mp4"
+  ],
+  "kind": "control",
+  "raw_href": "controls/results/9ca24314058f04ac9cccf25f683529ce7903d438a1d9df3912fcc6972fb072e4.json",
+  "control_type": "advance120",
+  "raw_status": "sync_offset_flag",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "offset",
+      "recomputed_class": "offset",
+      "frames": 28,
+      "fps": 24.0,
+      "loud_frames": 12,
+      "readable_loud_frames": 12,
+      "single_face_frames": 28,
+      "closed_readable_frames": 5,
+      "longest_closed_streak": 5,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.4166666666666667,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": true
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 2,
+          "lag_ms": 80,
+          "confidence_gap": 3.98
+        },
+        "valid": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 2.67
+        },
+        "std": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 2.49
+        }
+      },
+      "computed_offset_ms": 120,
+      "reason": null
+    },
+    "face": {
+      "available": true,
+      "reported_class": "offset",
+      "recomputed_class": "offset",
+      "frames": 28,
+      "fps": 24.0,
+      "loud_frames": 12,
+      "readable_loud_frames": 12,
+      "single_face_frames": 28,
+      "closed_readable_frames": 5,
+      "longest_closed_streak": 5,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.4166666666666667,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": true
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 2,
+          "lag_ms": 80,
+          "confidence_gap": 4.39
+        },
+        "valid": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 2.72
+        },
+        "std": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 2.47
+        }
+      },
+      "computed_offset_ms": 120,
+      "reason": null
+    }
+  },
+  "original_record_canonical_sha256": "146d7fd9d7d81c61cdf3caf6f8be3e9e5fa3997ecf39f1766add68ce248b7c61",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../outputs/20261116_%EB%A6%BD%EC%8B%B1%ED%81%AC_%EC%A0%84%EC%88%98%EC%9E%AC%EA%B2%80%EC%A6%9D/controls/07_advance120.mp4",
+  "web_href": "controls/07_advance120.mp4",
+  "control_source_sha256": "cdd23882206676925d11b5a03693d2383e0b1598f5e08e712d5035fe2c95c881"
+}

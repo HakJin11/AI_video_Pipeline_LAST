@@ -1,0 +1,120 @@
+{
+  "sha256": "2c7de8c5b6326a16e26e095e89c81a7938d6ffb1c2213797292ca84d9aba04e2",
+  "source": "outputs/20261116_립싱크_전수재검증/controls_stress/04_reverse_picture.mp4",
+  "paths": [
+    "outputs/20261116_립싱크_전수재검증/controls_stress/04_reverse_picture.mp4"
+  ],
+  "kind": "control",
+  "raw_href": "controls_stress/results/2c7de8c5b6326a16e26e095e89c81a7938d6ffb1c2213797292ca84d9aba04e2.json",
+  "control_type": "reverse_picture",
+  "raw_status": "sync_offset_flag",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "offset",
+      "recomputed_class": "offset",
+      "frames": 31,
+      "fps": 24.0,
+      "loud_frames": 14,
+      "readable_loud_frames": 14,
+      "single_face_frames": 31,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.0,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 3.82
+        },
+        "valid": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 2.47
+        },
+        "std": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 2.15
+        }
+      },
+      "computed_offset_ms": 120,
+      "reason": null
+    },
+    "face": {
+      "available": true,
+      "reported_class": "offset",
+      "recomputed_class": "offset",
+      "frames": 31,
+      "fps": 24.0,
+      "loud_frames": 14,
+      "readable_loud_frames": 14,
+      "single_face_frames": 31,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.0,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 2.79
+        },
+        "valid": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 2.16
+        },
+        "std": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 1.54
+        }
+      },
+      "computed_offset_ms": 120,
+      "reason": null
+    }
+  },
+  "original_record_canonical_sha256": "54e4d677a3fdd5f4692588d073bcbcdbd8e3f613485606dd04ea03a9d25b651f",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../outputs/20261116_%EB%A6%BD%EC%8B%B1%ED%81%AC_%EC%A0%84%EC%88%98%EC%9E%AC%EA%B2%80%EC%A6%9D/controls_stress/04_reverse_picture.mp4",
+  "web_href": "controls_stress/04_reverse_picture.mp4",
+  "control_source_sha256": "2c2c1bacacf58481b54e7b346ca32d529e15480d4b84971fcaa744b520f8a710"
+}

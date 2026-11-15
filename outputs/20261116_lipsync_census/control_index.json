@@ -1,0 +1,586 @@
+[
+  {
+    "sha256": "0e66bf8ebf8a85bb4ce97a05257c143c0d782dc96aa1a8942d2d26b15ef4b20c",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/01_delay120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 1,
+    "mode": "delay120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/01_delay120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "delay120",
+    "control_web_href": "controls/01_delay120.mp4"
+  },
+  {
+    "sha256": "a74d6da1be68adcedf702c8098faf06cfe23cb0153d278111cf00b06a7bb1a47",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/01_advance120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 1,
+    "mode": "advance120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/01_advance120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "advance120",
+    "control_web_href": "controls/01_advance120.mp4"
+  },
+  {
+    "sha256": "f1aa8d186deccdc0bbcd76660d7420323702fbd3cfaa639229f73e6e248c4721",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/01_wrong_line.mp4",
+    "result_subdir": "controls/results",
+    "cut": 1,
+    "mode": "wrong_line",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/01_wrong_line.mp4"
+    ],
+    "kind": "control",
+    "control_type": "wrong_line",
+    "control_web_href": "controls/01_wrong_line.mp4"
+  },
+  {
+    "sha256": "6eac096a6a0abc35db2576f29bf7b386d3fe46ff8be203b798cf603ce4740d54",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/02_delay120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 2,
+    "mode": "delay120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/02_delay120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "delay120",
+    "control_web_href": "controls/02_delay120.mp4"
+  },
+  {
+    "sha256": "e1211f5d3eeb1de635d2ce0efdf2d2b14d6446f7a7b16413227e1e67c91dcf39",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/02_advance120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 2,
+    "mode": "advance120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/02_advance120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "advance120",
+    "control_web_href": "controls/02_advance120.mp4"
+  },
+  {
+    "sha256": "ceec24cba0ddf602c02544d08d5107ecb96bd8896344f9b80b250c5c15f3107f",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/02_wrong_line.mp4",
+    "result_subdir": "controls/results",
+    "cut": 2,
+    "mode": "wrong_line",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/02_wrong_line.mp4"
+    ],
+    "kind": "control",
+    "control_type": "wrong_line",
+    "control_web_href": "controls/02_wrong_line.mp4"
+  },
+  {
+    "sha256": "ef9bd9c8433aa560c256903d6786f7a9e93fe18b3fa4352a9e465efaf97ad45a",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/03_delay120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 3,
+    "mode": "delay120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/03_delay120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "delay120",
+    "control_web_href": "controls/03_delay120.mp4"
+  },
+  {
+    "sha256": "737384fdd1600861ad79651efa57e9fddde73c58a07625fb968fdec423defa63",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/03_advance120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 3,
+    "mode": "advance120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/03_advance120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "advance120",
+    "control_web_href": "controls/03_advance120.mp4"
+  },
+  {
+    "sha256": "4b0c8205a7d228bb772a1b954f0ef11252d3d07e97203f3c54fdb031bccc5358",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/03_wrong_line.mp4",
+    "result_subdir": "controls/results",
+    "cut": 3,
+    "mode": "wrong_line",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/03_wrong_line.mp4"
+    ],
+    "kind": "control",
+    "control_type": "wrong_line",
+    "control_web_href": "controls/03_wrong_line.mp4"
+  },
+  {
+    "sha256": "ad7a695ab45822769efe999e1bbb0628184c4090d2d9514475b7cd2be25c19e7",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/04_delay120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 4,
+    "mode": "delay120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/04_delay120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "delay120",
+    "control_web_href": "controls/04_delay120.mp4"
+  },
+  {
+    "sha256": "d13fbf82fa80e4767990f1cc9e77104b65bf742d65c6fa63e89b18d4921730c6",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/04_advance120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 4,
+    "mode": "advance120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/04_advance120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "advance120",
+    "control_web_href": "controls/04_advance120.mp4"
+  },
+  {
+    "sha256": "a00fb489c52c004f1314db577e0b793f66788cc0bf1cd05ee2b005efe1219c13",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/04_wrong_line.mp4",
+    "result_subdir": "controls/results",
+    "cut": 4,
+    "mode": "wrong_line",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/04_wrong_line.mp4"
+    ],
+    "kind": "control",
+    "control_type": "wrong_line",
+    "control_web_href": "controls/04_wrong_line.mp4"
+  },
+  {
+    "sha256": "a298abd5dc9c403337218cb29fc1e7c9cdcbbb94c7733a12e9f4ff2e8b7a7c70",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/05_delay120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 5,
+    "mode": "delay120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/05_delay120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "delay120",
+    "control_web_href": "controls/05_delay120.mp4"
+  },
+  {
+    "sha256": "74420dd8232f78e618e76c691744a3cd3698a20521772e97c27a0e3af6b01700",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/05_advance120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 5,
+    "mode": "advance120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/05_advance120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "advance120",
+    "control_web_href": "controls/05_advance120.mp4"
+  },
+  {
+    "sha256": "b54d7420eacda350ec3981d99440812d5b86895b9a5b9dd9c2a1c5dbb9a41481",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/05_wrong_line.mp4",
+    "result_subdir": "controls/results",
+    "cut": 5,
+    "mode": "wrong_line",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/05_wrong_line.mp4"
+    ],
+    "kind": "control",
+    "control_type": "wrong_line",
+    "control_web_href": "controls/05_wrong_line.mp4"
+  },
+  {
+    "sha256": "5725b804694d39177f4c581f6715d5e9701d15888530677542090b03a5fd7987",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/06_delay120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 6,
+    "mode": "delay120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/06_delay120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "delay120",
+    "control_web_href": "controls/06_delay120.mp4"
+  },
+  {
+    "sha256": "8c9be165b9abb7fe1ad4e5c932a57d2f020dd991aa673e1db6608e98eb0dddf6",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/06_advance120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 6,
+    "mode": "advance120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/06_advance120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "advance120",
+    "control_web_href": "controls/06_advance120.mp4"
+  },
+  {
+    "sha256": "0a23f8540197db1e87b92bcc1ef259c9be40507a8e64ef380c4d58c37ea7919d",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/06_wrong_line.mp4",
+    "result_subdir": "controls/results",
+    "cut": 6,
+    "mode": "wrong_line",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/06_wrong_line.mp4"
+    ],
+    "kind": "control",
+    "control_type": "wrong_line",
+    "control_web_href": "controls/06_wrong_line.mp4"
+  },
+  {
+    "sha256": "ff2e0e7e07fbaaed688eef6a02c25f499b6c6d966156b9fbe25c7d4dfae540ca",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/07_delay120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 7,
+    "mode": "delay120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/07_delay120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "delay120",
+    "control_web_href": "controls/07_delay120.mp4"
+  },
+  {
+    "sha256": "9ca24314058f04ac9cccf25f683529ce7903d438a1d9df3912fcc6972fb072e4",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/07_advance120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 7,
+    "mode": "advance120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/07_advance120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "advance120",
+    "control_web_href": "controls/07_advance120.mp4"
+  },
+  {
+    "sha256": "6ce1e0cc8eedaf595829badd83de96a7c724f94c7259daa9187f3c1ba123a23d",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/07_wrong_line.mp4",
+    "result_subdir": "controls/results",
+    "cut": 7,
+    "mode": "wrong_line",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/07_wrong_line.mp4"
+    ],
+    "kind": "control",
+    "control_type": "wrong_line",
+    "control_web_href": "controls/07_wrong_line.mp4"
+  },
+  {
+    "sha256": "9e86b6c3d3ef596a3c58d2bef4b4a53bb75f78a97e9499cf0b20bd365a2350f3",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/08_delay120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 8,
+    "mode": "delay120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/08_delay120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "delay120",
+    "control_web_href": "controls/08_delay120.mp4"
+  },
+  {
+    "sha256": "08af0777bc5bdb63b326df5cd4b4378d9e099f2977fb7cf31773279a62b5e4f3",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/08_advance120.mp4",
+    "result_subdir": "controls/results",
+    "cut": 8,
+    "mode": "advance120",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/08_advance120.mp4"
+    ],
+    "kind": "control",
+    "control_type": "advance120",
+    "control_web_href": "controls/08_advance120.mp4"
+  },
+  {
+    "sha256": "ac608a82e3644bab41af0fbc639add55e14a052ced7ab0024c251b794bbf15e0",
+    "source": "outputs/20261116_립싱크_전수재검증/controls/08_wrong_line.mp4",
+    "result_subdir": "controls/results",
+    "cut": 8,
+    "mode": "wrong_line",
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls/08_wrong_line.mp4"
+    ],
+    "kind": "control",
+    "control_type": "wrong_line",
+    "control_web_href": "controls/08_wrong_line.mp4"
+  },
+  {
+    "sha256": "354b56f9b7c9c3e84a5b238f906e11acb32a56ce160a6346176821bdc546f681",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/01_freeze_open.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 1,
+    "mode": "freeze_open",
+    "source_sha256": "ae99660105dba53cf66393d02dcccf6d2339a8539d03959071bf1f08809cbeb0",
+    "audio_pcm_sha256": "77916b09547ea2fca41346c9406de1ce2aec500b2f34bedac8ef08f7100dd714",
+    "frozen_frame": 5,
+    "frames": 31,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/01_freeze_open.mp4"
+    ],
+    "kind": "control",
+    "control_type": "freeze_open",
+    "control_web_href": "controls_stress/01_freeze_open.mp4"
+  },
+  {
+    "sha256": "65cb981093b823979e64d5d686334a8b18218578b5a769214f051065f901be6f",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/01_reverse_picture.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 1,
+    "mode": "reverse_picture",
+    "source_sha256": "ae99660105dba53cf66393d02dcccf6d2339a8539d03959071bf1f08809cbeb0",
+    "audio_pcm_sha256": "77916b09547ea2fca41346c9406de1ce2aec500b2f34bedac8ef08f7100dd714",
+    "frozen_frame": null,
+    "frames": 31,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/01_reverse_picture.mp4"
+    ],
+    "kind": "control",
+    "control_type": "reverse_picture",
+    "control_web_href": "controls_stress/01_reverse_picture.mp4"
+  },
+  {
+    "sha256": "9b26156a68aeda40b4daf0d1aad67e20593287a167339fc82cee4bef747e2583",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/02_freeze_open.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 2,
+    "mode": "freeze_open",
+    "source_sha256": "80a1b70d2a901adc8464923883a481d8921bcc8816b2de157d08a7ac4cf8b322",
+    "audio_pcm_sha256": "24d69db08aeebeca974163351e7ef7f1489059bb1569d3ce57504fac32399d37",
+    "frozen_frame": 5,
+    "frames": 33,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/02_freeze_open.mp4"
+    ],
+    "kind": "control",
+    "control_type": "freeze_open",
+    "control_web_href": "controls_stress/02_freeze_open.mp4"
+  },
+  {
+    "sha256": "a1669a8fbd2d89ae596b1bfd2729bb4bf05793421d2eba4edce55539da9a8723",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/02_reverse_picture.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 2,
+    "mode": "reverse_picture",
+    "source_sha256": "80a1b70d2a901adc8464923883a481d8921bcc8816b2de157d08a7ac4cf8b322",
+    "audio_pcm_sha256": "24d69db08aeebeca974163351e7ef7f1489059bb1569d3ce57504fac32399d37",
+    "frozen_frame": null,
+    "frames": 33,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/02_reverse_picture.mp4"
+    ],
+    "kind": "control",
+    "control_type": "reverse_picture",
+    "control_web_href": "controls_stress/02_reverse_picture.mp4"
+  },
+  {
+    "sha256": "c8546309175f16538f240bba4197bc4f7819ca0faa9d34ee9cf5071052ef2b4e",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/03_freeze_open.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 3,
+    "mode": "freeze_open",
+    "source_sha256": "41c711e2dd38df9dc2c4c29d77f080237f9ad4d76fdf7a683fb2c553ef0af44c",
+    "audio_pcm_sha256": "5eaa042f4c6fa34b4c5c6f05544a3c7d40f241f4dadbbc098dc32f0cc3dcab88",
+    "frozen_frame": 31,
+    "frames": 39,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/03_freeze_open.mp4"
+    ],
+    "kind": "control",
+    "control_type": "freeze_open",
+    "control_web_href": "controls_stress/03_freeze_open.mp4"
+  },
+  {
+    "sha256": "0be3a29354dfc9761ed4385f2a18a26a2cd69bc9fd39625c489df95b65094ef6",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/03_reverse_picture.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 3,
+    "mode": "reverse_picture",
+    "source_sha256": "41c711e2dd38df9dc2c4c29d77f080237f9ad4d76fdf7a683fb2c553ef0af44c",
+    "audio_pcm_sha256": "5eaa042f4c6fa34b4c5c6f05544a3c7d40f241f4dadbbc098dc32f0cc3dcab88",
+    "frozen_frame": null,
+    "frames": 39,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/03_reverse_picture.mp4"
+    ],
+    "kind": "control",
+    "control_type": "reverse_picture",
+    "control_web_href": "controls_stress/03_reverse_picture.mp4"
+  },
+  {
+    "sha256": "37d88a2f8c5f2be54c2ce4c6d187ee7c1083e6bac258ff22505981c30361a8c5",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/04_freeze_open.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 4,
+    "mode": "freeze_open",
+    "source_sha256": "2c2c1bacacf58481b54e7b346ca32d529e15480d4b84971fcaa744b520f8a710",
+    "audio_pcm_sha256": "c5a49c6db276b85f03594c6b01f9bf8f0d3f5a62ebbc0ca2460cb591c4953336",
+    "frozen_frame": 20,
+    "frames": 31,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/04_freeze_open.mp4"
+    ],
+    "kind": "control",
+    "control_type": "freeze_open",
+    "control_web_href": "controls_stress/04_freeze_open.mp4"
+  },
+  {
+    "sha256": "2c7de8c5b6326a16e26e095e89c81a7938d6ffb1c2213797292ca84d9aba04e2",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/04_reverse_picture.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 4,
+    "mode": "reverse_picture",
+    "source_sha256": "2c2c1bacacf58481b54e7b346ca32d529e15480d4b84971fcaa744b520f8a710",
+    "audio_pcm_sha256": "c5a49c6db276b85f03594c6b01f9bf8f0d3f5a62ebbc0ca2460cb591c4953336",
+    "frozen_frame": null,
+    "frames": 31,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/04_reverse_picture.mp4"
+    ],
+    "kind": "control",
+    "control_type": "reverse_picture",
+    "control_web_href": "controls_stress/04_reverse_picture.mp4"
+  },
+  {
+    "sha256": "c5385b087bfb6b5ed0df68cdd3bdf0a0cdca4fadbaecddccf0fb3f044ae88959",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/05_freeze_open.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 5,
+    "mode": "freeze_open",
+    "source_sha256": "417410546754a65a26763844fe910957d053fe2f8ec1bb975bbebac92ecf5c7f",
+    "audio_pcm_sha256": "5640e40a06a163f391e659ecdaf1e6f73d93b9ec624b932833ff4939601af85b",
+    "frozen_frame": 23,
+    "frames": 34,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/05_freeze_open.mp4"
+    ],
+    "kind": "control",
+    "control_type": "freeze_open",
+    "control_web_href": "controls_stress/05_freeze_open.mp4"
+  },
+  {
+    "sha256": "4e13e2d18a436d60714beb5f100155c3587ab14a0768dc583f24512fa0cf9de5",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/05_reverse_picture.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 5,
+    "mode": "reverse_picture",
+    "source_sha256": "417410546754a65a26763844fe910957d053fe2f8ec1bb975bbebac92ecf5c7f",
+    "audio_pcm_sha256": "5640e40a06a163f391e659ecdaf1e6f73d93b9ec624b932833ff4939601af85b",
+    "frozen_frame": null,
+    "frames": 34,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/05_reverse_picture.mp4"
+    ],
+    "kind": "control",
+    "control_type": "reverse_picture",
+    "control_web_href": "controls_stress/05_reverse_picture.mp4"
+  },
+  {
+    "sha256": "3e4ea0a7ceb8a71afc17444fb847e33d947f1eee5203b4b40fa319176740071f",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/06_freeze_open.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 6,
+    "mode": "freeze_open",
+    "source_sha256": "b403d418d203ab98387110ab1b41ec6832dffccbc9f9e81ba9bcc95c21d1354d",
+    "audio_pcm_sha256": "29193f68230190a755cf9f1fb44a5f3b16e9bc70e80f0473e6eb756d9dc93634",
+    "frozen_frame": 4,
+    "frames": 33,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/06_freeze_open.mp4"
+    ],
+    "kind": "control",
+    "control_type": "freeze_open",
+    "control_web_href": "controls_stress/06_freeze_open.mp4"
+  },
+  {
+    "sha256": "bcaef95a3dd438704ea4eb9b992e4e3a2eb69319b525adb1a13385912fd02f8a",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/06_reverse_picture.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 6,
+    "mode": "reverse_picture",
+    "source_sha256": "b403d418d203ab98387110ab1b41ec6832dffccbc9f9e81ba9bcc95c21d1354d",
+    "audio_pcm_sha256": "29193f68230190a755cf9f1fb44a5f3b16e9bc70e80f0473e6eb756d9dc93634",
+    "frozen_frame": null,
+    "frames": 33,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/06_reverse_picture.mp4"
+    ],
+    "kind": "control",
+    "control_type": "reverse_picture",
+    "control_web_href": "controls_stress/06_reverse_picture.mp4"
+  },
+  {
+    "sha256": "aafd90c2c97c93b059e499de7ea1168a9b6a1856f6b7386ec16de4d2ac255689",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/07_freeze_open.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 7,
+    "mode": "freeze_open",
+    "source_sha256": "cdd23882206676925d11b5a03693d2383e0b1598f5e08e712d5035fe2c95c881",
+    "audio_pcm_sha256": "d6ff6d7c0f681b86d53267ad3939e6541963d7d1308133ea144bd5eb62e747db",
+    "frozen_frame": 17,
+    "frames": 28,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/07_freeze_open.mp4"
+    ],
+    "kind": "control",
+    "control_type": "freeze_open",
+    "control_web_href": "controls_stress/07_freeze_open.mp4"
+  },
+  {
+    "sha256": "e10a73f8b48bc9dd36c97616ab16aded62fc8819f3de7bd9cd121d95fb9bd343",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/07_reverse_picture.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 7,
+    "mode": "reverse_picture",
+    "source_sha256": "cdd23882206676925d11b5a03693d2383e0b1598f5e08e712d5035fe2c95c881",
+    "audio_pcm_sha256": "d6ff6d7c0f681b86d53267ad3939e6541963d7d1308133ea144bd5eb62e747db",
+    "frozen_frame": null,
+    "frames": 28,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/07_reverse_picture.mp4"
+    ],
+    "kind": "control",
+    "control_type": "reverse_picture",
+    "control_web_href": "controls_stress/07_reverse_picture.mp4"
+  },
+  {
+    "sha256": "d14557eff9a8e4f2deac9f60b2071ba347ace54d794a76f645db02cd5095a9b1",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/08_freeze_open.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 8,
+    "mode": "freeze_open",
+    "source_sha256": "9e8799895550fc0317d8df4ca50c5046ccd9a1282deee5ca651bc4a58d785cbb",
+    "audio_pcm_sha256": "8bd42500d2f4692bc0f9875a529dd67368ce6df8256ea5a712778ec5069fbe7e",
+    "frozen_frame": 3,
+    "frames": 70,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/08_freeze_open.mp4"
+    ],
+    "kind": "control",
+    "control_type": "freeze_open",
+    "control_web_href": "controls_stress/08_freeze_open.mp4"
+  },
+  {
+    "sha256": "6ecdbe9ffa9aa7b8a72a301f670daa81dabadf67748a5c458dbdd74e11be208f",
+    "source": "outputs/20261116_립싱크_전수재검증/controls_stress/08_reverse_picture.mp4",
+    "result_subdir": "controls_stress/results",
+    "cut": 8,
+    "mode": "reverse_picture",
+    "source_sha256": "9e8799895550fc0317d8df4ca50c5046ccd9a1282deee5ca651bc4a58d785cbb",
+    "audio_pcm_sha256": "8bd42500d2f4692bc0f9875a529dd67368ce6df8256ea5a712778ec5069fbe7e",
+    "frozen_frame": null,
+    "frames": 70,
+    "paths": [
+      "outputs/20261116_립싱크_전수재검증/controls_stress/08_reverse_picture.mp4"
+    ],
+    "kind": "control",
+    "control_type": "reverse_picture",
+    "control_web_href": "controls_stress/08_reverse_picture.mp4"
+  }
+]

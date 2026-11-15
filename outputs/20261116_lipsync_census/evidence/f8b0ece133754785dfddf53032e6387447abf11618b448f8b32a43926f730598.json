@@ -1,0 +1,105 @@
+{
+  "sha256": "f8b0ece133754785dfddf53032e6387447abf11618b448f8b32a43926f730598",
+  "source": "outputs/20261115_보행_추적카메라_24fps/delivery/walk_stop_24fps.mp4",
+  "paths": [
+    "outputs/20261115_보행_추적카메라_24fps/delivery/walk_stop_24fps.mp4"
+  ],
+  "kind": "archived_cut",
+  "raw_href": "results/f8b0ece133754785dfddf53032e6387447abf11618b448f8b32a43926f730598.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 81,
+      "fps": 24.0,
+      "loud_frames": 37,
+      "readable_loud_frames": 3,
+      "single_face_frames": 76,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 0.08108108108108109,
+      "single_face_ratio": 0.9382716049382716,
+      "closed_readable_ratio": 0.0,
+      "tracking_gates": {
+        "readable_at_least_7": false,
+        "readable_at_least_75pct_of_loud_frames": false,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": false,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": false,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -4,
+          "lag_ms": -160,
+          "confidence_gap": 2.07
+        },
+        "valid": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 1.62
+        },
+        "std": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 2.06
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "insufficient single-face speech frames"
+    },
+    "face": {
+      "available": false,
+      "reported_class": "uncertain",
+      "reason": "not exactly one detected face in every frame",
+      "recomputed_class": "uncertain"
+    }
+  },
+  "original_record_canonical_sha256": "20ed117c5200bf9eb9e9a37732f502c00d6561b268edacbc794404267a7ecd6a",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../outputs/20261115_%EB%B3%B4%ED%96%89_%EC%B6%94%EC%A0%81%EC%B9%B4%EB%A9%94%EB%9D%BC_24fps/delivery/walk_stop_24fps.mp4",
+  "web_href": "clips/f8b0ece133754785dfddf53032e6387447abf11618b448f8b32a43926f730598.mp4",
+  "timestamps": {
+    "sha256": "f8b0ece133754785dfddf53032e6387447abf11618b448f8b32a43926f730598",
+    "source": "outputs/20261115_보행_추적카메라_24fps/delivery/walk_stop_24fps.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "3.375000",
+      "nb_frames": "81"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "3.375000",
+      "nb_frames": "160"
+    },
+    "video_packet_pts_count": 81,
+    "expected_frames": 81,
+    "first_video_pts": 0.0,
+    "last_video_pts": 3.333333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

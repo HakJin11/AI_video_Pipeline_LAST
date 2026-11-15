@@ -1,0 +1,105 @@
+{
+  "sha256": "a45b6176ed12ecc81d391b519bdcdbb1cd4533c695f9fe9e76caf46eefd5b3e0",
+  "source": "outputs/20261116_넓은배경_보행비교/raw/lake_A8stop_v2.mp4",
+  "paths": [
+    "outputs/20261116_넓은배경_보행비교/raw/lake_A8stop_v2.mp4"
+  ],
+  "kind": "raw_attempt",
+  "raw_href": "results/a45b6176ed12ecc81d391b519bdcdbb1cd4533c695f9fe9e76caf46eefd5b3e0.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 89,
+      "fps": 24.0,
+      "loud_frames": 11,
+      "readable_loud_frames": 0,
+      "single_face_frames": 88,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 0.0,
+      "single_face_ratio": 0.9887640449438202,
+      "closed_readable_ratio": null,
+      "tracking_gates": {
+        "readable_at_least_7": false,
+        "readable_at_least_75pct_of_loud_frames": false,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": false,
+        "closed_in_at_least_60pct_of_readable_frames": true,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 1.65
+        },
+        "valid": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 1.28
+        },
+        "std": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 1.33
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "insufficient single-face speech frames"
+    },
+    "face": {
+      "available": false,
+      "reported_class": "uncertain",
+      "reason": "not exactly one detected face in every frame",
+      "recomputed_class": "uncertain"
+    }
+  },
+  "original_record_canonical_sha256": "82346eb976b8a55747a830418ee3253124aa46b71ff695362bb3a88412170f9a",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../outputs/20261116_%EB%84%93%EC%9D%80%EB%B0%B0%EA%B2%BD_%EB%B3%B4%ED%96%89%EB%B9%84%EA%B5%90/raw/lake_A8stop_v2.mp4",
+  "web_href": "clips/a45b6176ed12ecc81d391b519bdcdbb1cd4533c695f9fe9e76caf46eefd5b3e0.mp4",
+  "timestamps": {
+    "sha256": "a45b6176ed12ecc81d391b519bdcdbb1cd4533c695f9fe9e76caf46eefd5b3e0",
+    "source": "outputs/20261116_넓은배경_보행비교/raw/lake_A8stop_v2.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "3.708333",
+      "nb_frames": "89"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "3.610000",
+      "nb_frames": "171"
+    },
+    "video_packet_pts_count": 89,
+    "expected_frames": 89,
+    "first_video_pts": 0.0,
+    "last_video_pts": 3.666667,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

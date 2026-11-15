@@ -1,0 +1,109 @@
+{
+  "sha256": "559e044ceade78b711aa06c9e316df69dda6ce3346e58c60d89a5a442e56506e",
+  "source": "ouputd/render-tests/booth_lan_final_1109_uf_0qowj/dual/cut04_10066_3b8353de.mp4",
+  "paths": [
+    "ouputd/render-tests/booth_lan_final_1109_uf_0qowj/dual/cut04_10066_3b8353de.mp4",
+    "server/media/follow/booth_lan_final_1109_uf_0qowj/dual/cut04_10066_3b8353de.mp4",
+    "server/media/follow/booth_lan_final_1109_uf_0qowj/dual/cache/ae000d7cba8e3522296ea5619713ad88.mp4",
+    "server/media/follow/booth_tuned_1109_5z7u2edf/dual/cut04_10066_e663e76a.mp4",
+    "server/media/follow/booth_tuned_1109_5z7u2edf/dual/cache/ae000d7cba8e3522296ea5619713ad88.mp4"
+  ],
+  "kind": "archived_cut",
+  "raw_href": "results/559e044ceade78b711aa06c9e316df69dda6ce3346e58c60d89a5a442e56506e.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "near",
+      "recomputed_class": "near",
+      "frames": 42,
+      "fps": 24.0,
+      "loud_frames": 21,
+      "readable_loud_frames": 20,
+      "single_face_frames": 41,
+      "closed_readable_frames": 1,
+      "longest_closed_streak": 1,
+      "readable_loud_ratio": 0.9523809523809523,
+      "single_face_ratio": 0.9761904761904762,
+      "closed_readable_ratio": 0.05,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 3.13
+        },
+        "valid": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 2.64
+        },
+        "std": {
+          "lag_bins": -1,
+          "lag_ms": -40,
+          "confidence_gap": 2.7
+        }
+      },
+      "computed_offset_ms": -40,
+      "reason": null
+    },
+    "face": {
+      "available": false,
+      "reported_class": "uncertain",
+      "reason": "not exactly one detected face in every frame",
+      "recomputed_class": "uncertain"
+    }
+  },
+  "original_record_canonical_sha256": "b4458a6fa7c1243b076b95886dd7d0c69e233c554e6f71e5750ec6801cf48a47",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../ouputd/render-tests/booth_lan_final_1109_uf_0qowj/dual/cut04_10066_3b8353de.mp4",
+  "web_href": "/media/follow/booth_lan_final_1109_uf_0qowj/dual/cut04_10066_3b8353de.mp4",
+  "timestamps": {
+    "sha256": "559e044ceade78b711aa06c9e316df69dda6ce3346e58c60d89a5a442e56506e",
+    "source": "ouputd/render-tests/booth_lan_final_1109_uf_0qowj/dual/cut04_10066_3b8353de.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "1.750000",
+      "nb_frames": "42"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "1.714000",
+      "nb_frames": "82"
+    },
+    "video_packet_pts_count": 42,
+    "expected_frames": 42,
+    "first_video_pts": 0.0,
+    "last_video_pts": 1.708333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

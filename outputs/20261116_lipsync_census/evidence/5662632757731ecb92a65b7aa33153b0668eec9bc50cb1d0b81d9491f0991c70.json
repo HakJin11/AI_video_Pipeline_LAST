@@ -1,0 +1,105 @@
+{
+  "sha256": "5662632757731ecb92a65b7aa33153b0668eec9bc50cb1d0b81d9491f0991c70",
+  "source": "outputs/20261115_립싱크_보행거리_개선/raw/B23_v1.mp4",
+  "paths": [
+    "outputs/20261115_립싱크_보행거리_개선/raw/B23_v1.mp4"
+  ],
+  "kind": "raw_attempt",
+  "raw_href": "results/5662632757731ecb92a65b7aa33153b0668eec9bc50cb1d0b81d9491f0991c70.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 89,
+      "fps": 24.0,
+      "loud_frames": 39,
+      "readable_loud_frames": 9,
+      "single_face_frames": 33,
+      "closed_readable_frames": 2,
+      "longest_closed_streak": 1,
+      "readable_loud_ratio": 0.23076923076923078,
+      "single_face_ratio": 0.3707865168539326,
+      "closed_readable_ratio": 0.2222222222222222,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": false,
+        "single_face_in_at_least_70pct_of_all_frames": false
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": false,
+        "all_lags_inside_5_bin_search_boundary": false,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": false,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -2,
+          "lag_ms": -80,
+          "confidence_gap": 0.16
+        },
+        "valid": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 0.09
+        },
+        "std": {
+          "lag_bins": -5,
+          "lag_ms": -200,
+          "confidence_gap": 0.43
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "insufficient single-face speech frames"
+    },
+    "face": {
+      "available": false,
+      "reported_class": "uncertain",
+      "reason": "not exactly one detected face in every frame",
+      "recomputed_class": "uncertain"
+    }
+  },
+  "original_record_canonical_sha256": "8be1410644c632871b0d64d7285d03cc8ad16f7d9dd109c212113c27f76aadfc",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../outputs/20261115_%EB%A6%BD%EC%8B%B1%ED%81%AC_%EB%B3%B4%ED%96%89%EA%B1%B0%EB%A6%AC_%EA%B0%9C%EC%84%A0/raw/B23_v1.mp4",
+  "web_href": "clips/5662632757731ecb92a65b7aa33153b0668eec9bc50cb1d0b81d9491f0991c70.mp4",
+  "timestamps": {
+    "sha256": "5662632757731ecb92a65b7aa33153b0668eec9bc50cb1d0b81d9491f0991c70",
+    "source": "outputs/20261115_립싱크_보행거리_개선/raw/B23_v1.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "3.708333",
+      "nb_frames": "89"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "3.610000",
+      "nb_frames": "171"
+    },
+    "video_packet_pts_count": 89,
+    "expected_frames": 89,
+    "first_video_pts": 0.0,
+    "last_video_pts": 3.666667,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

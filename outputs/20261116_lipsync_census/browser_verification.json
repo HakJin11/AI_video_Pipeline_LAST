@@ -1,0 +1,31 @@
+{
+  "report_url": "http://127.0.0.1:8010/media/follow/1677/lipsync_census_20261116/report.html",
+  "completed_counter": "4,569/4,569",
+  "all_rows_counter": "4569개 · 1 / 92페이지",
+  "existing_media_sample": {
+    "project": 1691,
+    "duration": 1.208333,
+    "ended": true,
+    "error": null
+  },
+  "copied_archive_sample": {
+    "sha256": "ae99660105dba53cf66393d02dcccf6d2339a8539d03959071bf1f08809cbeb0",
+    "duration": 1.291667,
+    "ended": true,
+    "error": null
+  },
+  "evidence_graph": {
+    "svg_present": true,
+    "seek_button_time": 0.5,
+    "media_error": null,
+    "page_error": "",
+    "cloud_share_buttons": 0
+  },
+  "timestamp_exception_visible": true,
+  "frozen_control_visible_as_inconclusive": true,
+  "object_review_toggle": {
+    "before": "판독 보류 — 자동 원판정",
+    "after": "자동 기준 통과 — 배경 사물 재판독"
+  },
+  "note": "Browser verifies page functionality and media playback only; not a human auditory/phoneme quality score."
+}

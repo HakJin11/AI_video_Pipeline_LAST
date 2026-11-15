@@ -1,0 +1,123 @@
+{
+  "sha256": "50fe4861cf5bfcd60b5c45dd987302732aef8e3825246566f0e30e654d2706c3",
+  "source": "ouputd/clip-cache/ef393aaa0b153f16ed2b3e23d6f09a03.mp4",
+  "status": "inconclusive",
+  "full": {
+    "class": "uncertain",
+    "reason": "insufficient single-face speech frames",
+    "strong_offset_ms": null,
+    "fps": 24.0,
+    "frames": 19,
+    "voiced": 11,
+    "readable": 0,
+    "closed": 0,
+    "longest_voiced_closed": 0,
+    "multiple_face_frames": 19,
+    "no_face_frames": 0,
+    "sync": {
+      "fixed": [
+        -1,
+        9.25
+      ],
+      "valid": [
+        -1,
+        5.98
+      ],
+      "std": [
+        -1,
+        5.35
+      ]
+    },
+    "aperture": [
+      0.1794,
+      0.2412,
+      0.2219,
+      0.0547,
+      0.0085,
+      0.0296,
+      0.0504,
+      0.1735,
+      0.033,
+      0.0352,
+      0.0276,
+      0.0524,
+      0.1119,
+      0.0495,
+      0.0311,
+      0.0206,
+      0.0119,
+      0.0002,
+      0.0054
+    ],
+    "db": [
+      -80.07,
+      -53.45,
+      -44.79,
+      -35.78,
+      -24.96,
+      -21.0,
+      -21.5,
+      -14.91,
+      -16.59,
+      -18.69,
+      -18.87,
+      -17.99,
+      -18.22,
+      -18.52,
+      -20.87,
+      -31.56,
+      -59.35,
+      -96.07,
+      -140.0
+    ],
+    "faces": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "raw_face_counts": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "verified_background_detections": 0,
+    "sha256": "50fe4861cf5bfcd60b5c45dd987302732aef8e3825246566f0e30e654d2706c3"
+  },
+  "face": {
+    "class": "uncertain",
+    "reason": "not exactly one detected face in every frame"
+  },
+  "seconds": 1.600832462310791
+}

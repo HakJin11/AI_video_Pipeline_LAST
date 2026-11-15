@@ -1,0 +1,130 @@
+[
+  {
+    "cut": 1,
+    "mode": "freeze_open",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "354b56f9b7c9c3e84a5b238f906e11acb32a56ce160a6346176821bdc546f681"
+  },
+  {
+    "cut": 1,
+    "mode": "reverse_picture",
+    "status": "sync_offset_flag",
+    "full": "offset",
+    "face": "offset",
+    "sha256": "65cb981093b823979e64d5d686334a8b18218578b5a769214f051065f901be6f"
+  },
+  {
+    "cut": 2,
+    "mode": "freeze_open",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "9b26156a68aeda40b4daf0d1aad67e20593287a167339fc82cee4bef747e2583"
+  },
+  {
+    "cut": 2,
+    "mode": "reverse_picture",
+    "status": "sync_offset_flag",
+    "full": "offset",
+    "face": "uncertain",
+    "sha256": "a1669a8fbd2d89ae596b1bfd2729bb4bf05793421d2eba4edce55539da9a8723"
+  },
+  {
+    "cut": 3,
+    "mode": "freeze_open",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "c8546309175f16538f240bba4197bc4f7819ca0faa9d34ee9cf5071052ef2b4e"
+  },
+  {
+    "cut": 3,
+    "mode": "reverse_picture",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "near",
+    "sha256": "0be3a29354dfc9761ed4385f2a18a26a2cd69bc9fd39625c489df95b65094ef6"
+  },
+  {
+    "cut": 4,
+    "mode": "freeze_open",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "37d88a2f8c5f2be54c2ce4c6d187ee7c1083e6bac258ff22505981c30361a8c5"
+  },
+  {
+    "cut": 4,
+    "mode": "reverse_picture",
+    "status": "sync_offset_flag",
+    "full": "offset",
+    "face": "offset",
+    "sha256": "2c7de8c5b6326a16e26e095e89c81a7938d6ffb1c2213797292ca84d9aba04e2"
+  },
+  {
+    "cut": 5,
+    "mode": "freeze_open",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "c5385b087bfb6b5ed0df68cdd3bdf0a0cdca4fadbaecddccf0fb3f044ae88959"
+  },
+  {
+    "cut": 5,
+    "mode": "reverse_picture",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "4e13e2d18a436d60714beb5f100155c3587ab14a0768dc583f24512fa0cf9de5"
+  },
+  {
+    "cut": 6,
+    "mode": "freeze_open",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "3e4ea0a7ceb8a71afc17444fb847e33d947f1eee5203b4b40fa319176740071f"
+  },
+  {
+    "cut": 6,
+    "mode": "reverse_picture",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "bcaef95a3dd438704ea4eb9b992e4e3a2eb69319b525adb1a13385912fd02f8a"
+  },
+  {
+    "cut": 7,
+    "mode": "freeze_open",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "aafd90c2c97c93b059e499de7ea1168a9b6a1856f6b7386ec16de4d2ac255689"
+  },
+  {
+    "cut": 7,
+    "mode": "reverse_picture",
+    "status": "sync_offset_flag",
+    "full": "offset",
+    "face": "offset",
+    "sha256": "e10a73f8b48bc9dd36c97616ab16aded62fc8819f3de7bd9cd121d95fb9bd343"
+  },
+  {
+    "cut": 8,
+    "mode": "freeze_open",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "d14557eff9a8e4f2deac9f60b2071ba347ace54d794a76f645db02cd5095a9b1"
+  },
+  {
+    "cut": 8,
+    "mode": "reverse_picture",
+    "status": "inconclusive",
+    "full": "uncertain",
+    "face": "uncertain",
+    "sha256": "6ecdbe9ffa9aa7b8a72a301f670daa81dabadf67748a5c458dbdd74e11be208f"
+  }
+]

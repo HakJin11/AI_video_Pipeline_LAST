@@ -1,0 +1,173 @@
+{
+  "sha256": "cd4aee68b9787089373e42fcbe40d4d25227d56300ebcd10b5190c5a9b4c0859",
+  "source": "ouputd/render-tests/booth_4070_third_1794180203538/candidate1/cut06_13519_2d972bb7.mp4",
+  "paths": [
+    "ouputd/render-tests/booth_4070_third_1794180203538/candidate1/cut06_13519_2d972bb7.mp4",
+    "server/media/follow/booth_4070_third_1794180203538/candidate1/cut06_13519_2d972bb7.mp4",
+    "server/media/follow/booth_4070_third_1794180203538/candidate1/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_4070_third_1794180203538/control1/cut06_13519_336036ee.mp4",
+    "server/media/follow/booth_4070_third_1794180203538/control1/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_4070_third_1794180203538/restore1/cut06_13519_eca44263.mp4",
+    "server/media/follow/booth_4070_third_1794180203538/restore1/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_acting_eta_rn611big/stream/cut06_13519_1e7065c4.mp4",
+    "server/media/follow/booth_acting_eta_rn611big/stream/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_acting_eta__1aoaxfa/stream/cut06_13519_69194548.mp4",
+    "server/media/follow/booth_acting_eta__1aoaxfa/stream/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_dispatch_ab_9759de30c43b4743bad97d9d60b5c06e/baseline/cut06_13519_c88b337b.mp4",
+    "server/media/follow/booth_dispatch_ab_9759de30c43b4743bad97d9d60b5c06e/baseline/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_dispatch_ab_9759de30c43b4743bad97d9d60b5c06e/candidate1/cut06_13519_fe6f0de3.mp4",
+    "server/media/follow/booth_dispatch_ab_9759de30c43b4743bad97d9d60b5c06e/candidate1/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_dispatch_ab_9759de30c43b4743bad97d9d60b5c06e/candidate11/cut06_13519_0d72f6ee.mp4",
+    "server/media/follow/booth_dispatch_ab_9759de30c43b4743bad97d9d60b5c06e/candidate11/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_dispatch_ab_9759de30c43b4743bad97d9d60b5c06e/candidate9/cut06_13519_d32d41fb.mp4",
+    "server/media/follow/booth_dispatch_ab_9759de30c43b4743bad97d9d60b5c06e/candidate9/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_dispatch_ab_9759de30c43b4743bad97d9d60b5c06e/control1/cut06_13519_3ff82df0.mp4",
+    "server/media/follow/booth_dispatch_ab_9759de30c43b4743bad97d9d60b5c06e/control1/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_final_eta_hkc5ujkd/stream/cut06_13519_ef4ed01f.mp4",
+    "server/media/follow/booth_final_eta_hkc5ujkd/stream/cache/69f929ba3cb6c208248581b84d2392de.mp4",
+    "server/media/follow/booth_verified_eta_sbagbvri/stream/cut06_13519_c015e62c.mp4",
+    "server/media/follow/booth_verified_eta_sbagbvri/stream/cache/69f929ba3cb6c208248581b84d2392de.mp4"
+  ],
+  "kind": "archived_cut",
+  "raw_href": "results/cd4aee68b9787089373e42fcbe40d4d25227d56300ebcd10b5190c5a9b4c0859.json",
+  "control_type": null,
+  "raw_status": "sync_offset_flag",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "offset",
+      "recomputed_class": "offset",
+      "frames": 54,
+      "fps": 24.0,
+      "loud_frames": 17,
+      "readable_loud_frames": 16,
+      "single_face_frames": 54,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 0.9411764705882353,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.0,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 3.38
+        },
+        "valid": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 2.58
+        },
+        "std": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 2.35
+        }
+      },
+      "computed_offset_ms": -120,
+      "reason": null
+    },
+    "face": {
+      "available": true,
+      "reported_class": "offset",
+      "recomputed_class": "offset",
+      "frames": 54,
+      "fps": 24.0,
+      "loud_frames": 17,
+      "readable_loud_frames": 17,
+      "single_face_frames": 54,
+      "closed_readable_frames": 3,
+      "longest_closed_streak": 2,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.17647058823529413,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 3.42
+        },
+        "valid": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 2.93
+        },
+        "std": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 2.79
+        }
+      },
+      "computed_offset_ms": -120,
+      "reason": null
+    }
+  },
+  "original_record_canonical_sha256": "1a64924e6f2d27129afa9b0d4249150e29ef815d22a98c7ea639a88c56ed5e62",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../ouputd/render-tests/booth_4070_third_1794180203538/candidate1/cut06_13519_2d972bb7.mp4",
+  "web_href": "/media/follow/booth_4070_third_1794180203538/candidate1/cut06_13519_2d972bb7.mp4",
+  "timestamps": {
+    "sha256": "cd4aee68b9787089373e42fcbe40d4d25227d56300ebcd10b5190c5a9b4c0859",
+    "source": "ouputd/render-tests/booth_4070_third_1794180203538/candidate1/cut06_13519_2d972bb7.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "2.250000",
+      "nb_frames": "54"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "2.211000",
+      "nb_frames": "105"
+    },
+    "video_packet_pts_count": 54,
+    "expected_frames": 54,
+    "first_video_pts": 0.0,
+    "last_video_pts": 2.208333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

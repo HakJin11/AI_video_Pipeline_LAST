@@ -1,0 +1,6 @@
+{
+  "package": "plotly-7.1.0-py3-none-any.whl",
+  "source": "PyPI plotly wheel downloaded with pip download --no-deps; no system installation",
+  "wheel_sha256": "dbb7fa18afce40d0a8e80d1bf162eceb3faa0ce5a77fe741ad09a74cf78f53f3",
+  "plotly_js_sha256": "3b6e15d45dbb7fca5bd2094291e961ddc5472cd887009e6009a56dab668d721f"
+}

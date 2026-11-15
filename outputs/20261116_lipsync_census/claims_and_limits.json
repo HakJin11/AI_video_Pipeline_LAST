@@ -1,0 +1,38 @@
+[
+  {
+    "claim": "실제 음소별 립싱크 성공률",
+    "status": "미확정",
+    "reason": "전수 인간 정답표 없음. 자동 통과와 구분해야 함.",
+    "evidence": "protocol.json"
+  },
+  {
+    "claim": "원본과 재생 파일이 같은가",
+    "status": "확인",
+    "reason": "4,569개 SHA-256 모두 일치.",
+    "evidence": "published_media_integrity.json"
+  },
+  {
+    "claim": "단독화자 설정 저장본의 자동 통과율",
+    "status": "자동 수치",
+    "reason": "원판정160/840=19.048%; 확인된 사물 오검출 재판독 반영161/840=19.167%. 실제 음소 성공률 아님.",
+    "evidence": "summary.json"
+  },
+  {
+    "claim": "한강 선택본100%는 첫 생성 성공률인가",
+    "status": "아님",
+    "reason": "선택된8개가 두 화면 기준 통과한 것. 이전21 GPU 시도 포함 선택 과정이 있음.",
+    "evidence": "cohorts.json"
+  },
+  {
+    "claim": "화면·음성 시작점을 모두0으로 보아도 되는가",
+    "status": "예외2개",
+    "reason": "41.667ms AV 시작 차이. 원시차−160→−120ms 및0→+40ms 재측정. 분류는 유지.",
+    "evidence": "timestamp_review_summary.json"
+  },
+  {
+    "claim": "원판정과 판정 설명의 계산이 일치하는가",
+    "status": "확인",
+    "reason": "본시험4569+대조40 일치. 모델의 실제 정확도 검증과는 별개.",
+    "evidence": "evidence_integrity.json"
+  }
+]

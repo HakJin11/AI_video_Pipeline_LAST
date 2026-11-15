@@ -1,10 +1,11 @@
 {
   "archived_unique_videos": 2494,
-  "current_video_files": 2711,
-  "current_unique_videos": 2706,
-  "current_video_bytes": 1682216571,
+  "current_video_files": 2751,
+  "current_unique_videos": 2746,
+  "current_video_bytes": 1702903411,
   "primary_project": 1677,
   "primary_fps": 24,
   "latest_folder": "20261115_1677",
-  "latest_comparison_folder": "20261116_wide_places"
+  "latest_comparison_folder": "20261116_wide_places",
+  "latest_audit_folder": "20261116_lipsync_census"
 }

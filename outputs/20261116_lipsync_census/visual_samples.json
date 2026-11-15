@@ -1,0 +1,130 @@
+[
+  {
+    "status": "screen_pass",
+    "sha256": "5f7033ee245cd6cde97331429f47f50bff62005c1971017c02a5479f0bb8fd14",
+    "source": "server/media/follow/1529/cut04_18242_a9e29388.mp4",
+    "project": 1529,
+    "cut": 5,
+    "line": "게임 진짜 많아"
+  },
+  {
+    "status": "screen_pass",
+    "sha256": "5fbfdcb5c8e7f1f9f2523221df204c2d688b6f727d11d409d6adf77735bde1c9",
+    "source": "server/media/follow/1586/cut02_19401_f6ea1653.mp4",
+    "project": 1586,
+    "cut": 3,
+    "line": "보드게임 재밌나?"
+  },
+  {
+    "status": "screen_pass",
+    "sha256": "ad9122c0aa684a3d2f5740f1d07f21f40146722a5c502751c2f3f7437ab01da3",
+    "source": "server/media/follow/1115/cut01_9632_68b87656.mp4",
+    "project": 1115,
+    "cut": 2,
+    "line": "아 진짜..."
+  },
+  {
+    "status": "screen_pass",
+    "sha256": "8e3d7119481c844a5c76fb924e5eb45a3c3ace549f5b31930281d0671e5e81ff",
+    "source": "server/media/follow/1090/cut07_9303_d3fc8e0e.mp4",
+    "project": 1090,
+    "cut": 8,
+    "line": "한 번만..."
+  },
+  {
+    "status": "sync_offset_flag",
+    "sha256": "aeb8b835521fc49272063c4a782eea44f49b6bbe3a0ea6e1bd89f835aa82deed",
+    "source": "server/media/follow/343/cut01_3321_1ca43bf6.mp4",
+    "project": 343,
+    "cut": 2,
+    "line": "아 진짜..."
+  },
+  {
+    "status": "sync_offset_flag",
+    "sha256": "d71a73a27980c33dc332e6c831454185e296530886c8184690f8d04e7ac1ca10",
+    "source": "server/media/follow/1137/cut01_10063_8b3e2d78.mp4",
+    "project": 1137,
+    "cut": 2,
+    "line": "아 진짜..."
+  },
+  {
+    "status": "sync_offset_flag",
+    "sha256": "727e47936f084b13a9c02e5d57d046d7f25c52639b71de8d1b2b7e19f108fea4",
+    "source": "server/media/follow/233/cut02_2401_018e0294.mp4",
+    "project": 233,
+    "cut": 3,
+    "line": "보드게임 재밌나?"
+  },
+  {
+    "status": "sync_offset_flag",
+    "sha256": "c169f3f0f323d257812213eae43da1b3dfc3b40ff08a2ad837a96893c4ad52fe",
+    "source": "server/media/follow/1067/cut00_9112_ec34d54d.mp4",
+    "project": 1067,
+    "cut": 1,
+    "line": "빨리빨리"
+  },
+  {
+    "status": "mouth_motion_flag",
+    "sha256": "03431dc25aedec697d90fc15841684dccf3450c48414e7227b2b3f27d6d9e8f9",
+    "source": "server/media/follow/1551/cut05_18704_792e0f94.mp4",
+    "project": 1551,
+    "cut": 6,
+    "line": "여자랑 와야 되는데"
+  },
+  {
+    "status": "mouth_motion_flag",
+    "sha256": "8fc690194b4057995bb1b82de1dab5180134f1fc2e65b3b03094e801a87b7167",
+    "source": "server/media/follow/1115/cut02_9633_172fd5d9.mp4",
+    "project": 1115,
+    "cut": 3,
+    "line": "보드게임 재밌나?"
+  },
+  {
+    "status": "mouth_motion_flag",
+    "sha256": "2a18454f4a913764e79fc9ec726159dec26af36d3aae9c3f4ac5f16016d98455",
+    "source": "server/media/follow/1676/cut07_21371_b6581032.mp4",
+    "project": 1676,
+    "cut": 8,
+    "line": "한 번만..."
+  },
+  {
+    "status": "mouth_motion_flag",
+    "sha256": "c4f593449546ff8d90523d1cbd2b3fe5958a2c2c68c5f402b92cd88dd7ec1070",
+    "source": "server/media/follow/1486/cut05_17869_b735f0e3.mp4",
+    "project": 1486,
+    "cut": 6,
+    "line": "여자랑 와야 되는데"
+  },
+  {
+    "status": "inconclusive",
+    "sha256": "01f65b8c407f5bfe76d05df50570167d5ddeda743371dd7d6edaa42f60c50da4",
+    "source": "server/media/follow/1525/cut06_18212_8c2d240c.mp4",
+    "project": 1525,
+    "cut": 7,
+    "line": "그냥 코노나 가자"
+  },
+  {
+    "status": "inconclusive",
+    "sha256": "d6cd76782b7f50168465b1738cd022bc273630759b27feb29c5731790851b3d7",
+    "source": "server/media/follow/1501/cut03_18002_2eb88aa3.mp4",
+    "project": 1501,
+    "cut": 4,
+    "line": "레드버튼에"
+  },
+  {
+    "status": "inconclusive",
+    "sha256": "98c33d5ecc546c70ba6fe72b4f3818d410698fd464878c3829b79f1d69167cc3",
+    "source": "server/media/follow/1520/cut06_18172_569f9531.mp4",
+    "project": 1520,
+    "cut": 7,
+    "line": "그냥 코노나 가자"
+  },
+  {
+    "status": "inconclusive",
+    "sha256": "94533201ada54123bfac3fd9297d660a1633c261d5acbc3d28f6895d3ee3ed7f",
+    "source": "server/media/follow/227/cut03_2354_e3811ce1.mp4",
+    "project": 227,
+    "cut": 4,
+    "line": "레드버튼에"
+  }
+]

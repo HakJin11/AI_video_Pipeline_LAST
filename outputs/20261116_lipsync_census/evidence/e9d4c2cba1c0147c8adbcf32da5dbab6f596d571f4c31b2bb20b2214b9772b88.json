@@ -1,0 +1,149 @@
+{
+  "sha256": "e9d4c2cba1c0147c8adbcf32da5dbab6f596d571f4c31b2bb20b2214b9772b88",
+  "source": "outputs/20261115_같은동선_대화/raw/A8stop_v2.mp4",
+  "paths": [
+    "outputs/20261115_같은동선_대화/raw/A8stop_v2.mp4"
+  ],
+  "kind": "raw_attempt",
+  "raw_href": "results/e9d4c2cba1c0147c8adbcf32da5dbab6f596d571f4c31b2bb20b2214b9772b88.json",
+  "control_type": null,
+  "raw_status": "inconclusive",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 81,
+      "fps": 24.0,
+      "loud_frames": 12,
+      "readable_loud_frames": 0,
+      "single_face_frames": 81,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 0.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": null,
+      "tracking_gates": {
+        "readable_at_least_7": false,
+        "readable_at_least_75pct_of_loud_frames": false,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": false,
+        "all_lags_inside_5_bin_search_boundary": false,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": false,
+        "closed_in_at_least_60pct_of_readable_frames": true,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 5,
+          "lag_ms": 200,
+          "confidence_gap": 0.27
+        },
+        "valid": {
+          "lag_bins": 0,
+          "lag_ms": 0,
+          "confidence_gap": 0.24
+        },
+        "std": {
+          "lag_bins": 1,
+          "lag_ms": 40,
+          "confidence_gap": 0.19
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "insufficient single-face speech frames"
+    },
+    "face": {
+      "available": true,
+      "reported_class": "uncertain",
+      "recomputed_class": "uncertain",
+      "frames": 81,
+      "fps": 24.0,
+      "loud_frames": 12,
+      "readable_loud_frames": 7,
+      "single_face_frames": 81,
+      "closed_readable_frames": 4,
+      "longest_closed_streak": 3,
+      "readable_loud_ratio": 0.5833333333333334,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.5714285714285714,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": false,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": false,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": false
+      },
+      "mouth_flag_gates": {
+        "track_usable": false,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 4,
+          "lag_ms": 160,
+          "confidence_gap": 0.15
+        },
+        "valid": {
+          "lag_bins": 0,
+          "lag_ms": 0,
+          "confidence_gap": 0.2
+        },
+        "std": {
+          "lag_bins": 0,
+          "lag_ms": 0,
+          "confidence_gap": 0.13
+        }
+      },
+      "computed_offset_ms": null,
+      "reason": "insufficient single-face speech frames"
+    }
+  },
+  "original_record_canonical_sha256": "c0f96d8b8bd2dadd259e2f966b065f3e12dd49996c768cdd5cef66b8a2e9b691",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../outputs/20261115_%EA%B0%99%EC%9D%80%EB%8F%99%EC%84%A0_%EB%8C%80%ED%99%94/raw/A8stop_v2.mp4",
+  "web_href": "clips/e9d4c2cba1c0147c8adbcf32da5dbab6f596d571f4c31b2bb20b2214b9772b88.mp4",
+  "timestamps": {
+    "sha256": "e9d4c2cba1c0147c8adbcf32da5dbab6f596d571f4c31b2bb20b2214b9772b88",
+    "source": "outputs/20261115_같은동선_대화/raw/A8stop_v2.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "3.375000",
+      "nb_frames": "81"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "3.250000",
+      "nb_frames": "154"
+    },
+    "video_packet_pts_count": 81,
+    "expected_frames": 81,
+    "first_video_pts": 0.0,
+    "last_video_pts": 3.333333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

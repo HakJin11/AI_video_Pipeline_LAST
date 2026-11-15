@@ -1,0 +1,120 @@
+{
+  "sha256": "8c9be165b9abb7fe1ad4e5c932a57d2f020dd991aa673e1db6608e98eb0dddf6",
+  "source": "outputs/20261116_립싱크_전수재검증/controls/06_advance120.mp4",
+  "paths": [
+    "outputs/20261116_립싱크_전수재검증/controls/06_advance120.mp4"
+  ],
+  "kind": "control",
+  "raw_href": "controls/results/8c9be165b9abb7fe1ad4e5c932a57d2f020dd991aa673e1db6608e98eb0dddf6.json",
+  "control_type": "advance120",
+  "raw_status": "sync_offset_flag",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "offset",
+      "recomputed_class": "offset",
+      "frames": 33,
+      "fps": 24.0,
+      "loud_frames": 20,
+      "readable_loud_frames": 20,
+      "single_face_frames": 33,
+      "closed_readable_frames": 1,
+      "longest_closed_streak": 1,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.05,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 4.9
+        },
+        "valid": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 5.14
+        },
+        "std": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 4.46
+        }
+      },
+      "computed_offset_ms": 120,
+      "reason": null
+    },
+    "face": {
+      "available": true,
+      "reported_class": "offset",
+      "recomputed_class": "offset",
+      "frames": 33,
+      "fps": 24.0,
+      "loud_frames": 20,
+      "readable_loud_frames": 20,
+      "single_face_frames": 33,
+      "closed_readable_frames": 2,
+      "longest_closed_streak": 2,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.1,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 6.04
+        },
+        "valid": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 5.12
+        },
+        "std": {
+          "lag_bins": 3,
+          "lag_ms": 120,
+          "confidence_gap": 4.63
+        }
+      },
+      "computed_offset_ms": 120,
+      "reason": null
+    }
+  },
+  "original_record_canonical_sha256": "21a3d0b03cd5c9ca9334b4d6e0d41adbb8502b348e883f91c03432c6d9756389",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../outputs/20261116_%EB%A6%BD%EC%8B%B1%ED%81%AC_%EC%A0%84%EC%88%98%EC%9E%AC%EA%B2%80%EC%A6%9D/controls/06_advance120.mp4",
+  "web_href": "controls/06_advance120.mp4",
+  "control_source_sha256": "b403d418d203ab98387110ab1b41ec6832dffccbc9f9e81ba9bcc95c21d1354d"
+}

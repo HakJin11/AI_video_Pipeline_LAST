@@ -1,0 +1,149 @@
+{
+  "sha256": "0c823cc0da895900cff85a4293e235e8850ffd7eaa0b7097b3aee4e06930ebe7",
+  "source": "ouputd/20261115_자연연기_60fps_작업/원시/45.mp4",
+  "paths": [
+    "ouputd/20261115_자연연기_60fps_작업/원시/45.mp4"
+  ],
+  "kind": "archived_cut",
+  "raw_href": "results/0c823cc0da895900cff85a4293e235e8850ffd7eaa0b7097b3aee4e06930ebe7.json",
+  "control_type": null,
+  "raw_status": "sync_offset_flag",
+  "human_phoneme_verified": false,
+  "human_review_scope": "No full-video human phoneme score. Selected still-frame observations and object-box review are documented separately.",
+  "why": {
+    "full": {
+      "available": true,
+      "reported_class": "offset",
+      "recomputed_class": "offset",
+      "frames": 81,
+      "fps": 24.0,
+      "loud_frames": 35,
+      "readable_loud_frames": 35,
+      "single_face_frames": 81,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.0,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -2,
+          "lag_ms": -80,
+          "confidence_gap": 3.78
+        },
+        "valid": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 3.6
+        },
+        "std": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 3.48
+        }
+      },
+      "computed_offset_ms": -120,
+      "reason": null
+    },
+    "face": {
+      "available": true,
+      "reported_class": "offset",
+      "recomputed_class": "offset",
+      "frames": 81,
+      "fps": 24.0,
+      "loud_frames": 35,
+      "readable_loud_frames": 35,
+      "single_face_frames": 81,
+      "closed_readable_frames": 0,
+      "longest_closed_streak": 0,
+      "readable_loud_ratio": 1.0,
+      "single_face_ratio": 1.0,
+      "closed_readable_ratio": 0.0,
+      "tracking_gates": {
+        "readable_at_least_7": true,
+        "readable_at_least_75pct_of_loud_frames": true,
+        "single_face_in_at_least_70pct_of_all_frames": true
+      },
+      "sync_gates": {
+        "three_lag_estimates_available": true,
+        "lag_spread_no_more_than_1_bin": true,
+        "all_lags_inside_5_bin_search_boundary": true,
+        "all_confidence_gaps_at_least_1_5": true
+      },
+      "mouth_flag_gates": {
+        "track_usable": true,
+        "closed_in_at_least_60pct_of_readable_frames": false,
+        "closed_streak_at_least_4": false
+      },
+      "lag_estimates": {
+        "fixed": {
+          "lag_bins": -2,
+          "lag_ms": -80,
+          "confidence_gap": 3.83
+        },
+        "valid": {
+          "lag_bins": -3,
+          "lag_ms": -120,
+          "confidence_gap": 3.67
+        },
+        "std": {
+          "lag_bins": -2,
+          "lag_ms": -80,
+          "confidence_gap": 3.52
+        }
+      },
+      "computed_offset_ms": -80,
+      "reason": null
+    }
+  },
+  "original_record_canonical_sha256": "5d907ad1c6312f5f64e28b542df5554defe2d2d170cedc60ce01dc03c44129fd",
+  "canonicalization": "UTF-8 JSON, ensure_ascii=False, recursively sorted keys, compact separators",
+  "local_href": "../../ouputd/20261115_%EC%9E%90%EC%97%B0%EC%97%B0%EA%B8%B0_60fps_%EC%9E%91%EC%97%85/%EC%9B%90%EC%8B%9C/45.mp4",
+  "web_href": "clips/0c823cc0da895900cff85a4293e235e8850ffd7eaa0b7097b3aee4e06930ebe7.mp4",
+  "timestamps": {
+    "sha256": "0c823cc0da895900cff85a4293e235e8850ffd7eaa0b7097b3aee4e06930ebe7",
+    "source": "ouputd/20261115_자연연기_60fps_작업/원시/45.mp4",
+    "video_stream": {
+      "index": 0,
+      "codec_type": "video",
+      "r_frame_rate": "24/1",
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "3.375000",
+      "nb_frames": "81"
+    },
+    "audio_stream": {
+      "index": 1,
+      "codec_type": "audio",
+      "r_frame_rate": "0/0",
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "3.250000",
+      "nb_frames": "154"
+    },
+    "video_packet_pts_count": 81,
+    "expected_frames": 81,
+    "first_video_pts": 0.0,
+    "last_video_pts": 3.333333,
+    "max_interval_error_sec": 6.666666666835241e-07,
+    "audio_minus_video_start_sec": 0.0,
+    "flags": [],
+    "error": null
+  }
+}

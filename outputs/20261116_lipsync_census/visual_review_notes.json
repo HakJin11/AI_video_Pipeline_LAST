@@ -1,0 +1,42 @@
+{
+  "method": "Deterministic seed 20261116; four DB clips per automatic category; full frame and six voiced-interval face samples inspected.",
+  "scope": "16 sampled clips only; not an all-video manual or phoneme-level correctness judgment.",
+  "observations": [
+    {
+      "project": 1551,
+      "cut": 6,
+      "note": "Sampled speech frames keep the lips nearly closed; later frames show blur and a head turn."
+    },
+    {
+      "project": 1115,
+      "cut": 3,
+      "note": "Lips remain nearly closed across the sampled voiced interval."
+    },
+    {
+      "project": 1486,
+      "cut": 6,
+      "note": "Lips remain nearly closed despite head motion."
+    },
+    {
+      "project": 1676,
+      "cut": 8,
+      "note": "Mouth opens at beginning and end with a closed middle. This short phrase includes bilabial sounds; the closed-mouth flag alone does not prove incorrect phonemes."
+    },
+    {
+      "project": 1525,
+      "cut": 7,
+      "note": "Nearly unchanged open-mouth shape across sampled speech frames; classified inconclusive, not passed."
+    },
+    {
+      "project": 227,
+      "cut": 4,
+      "note": "Two people are visibly present although DB setting is people=1. Main face changes; single-speaker frame selection is ambiguous."
+    },
+    {
+      "project": 1115,
+      "cut": 2,
+      "note": "Automatic pass has sustained open-mouth shape with subtle changes. Still frames cannot establish phoneme-perfect correctness; retain automatic-only label."
+    }
+  ],
+  "changed_automatic_labels": false
+}
