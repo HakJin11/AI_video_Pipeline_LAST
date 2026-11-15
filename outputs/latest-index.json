@@ -64,8 +64,8 @@
     },
     {
       "file": "20261115_1677/README.md",
-      "bytes": 3763,
-      "sha256": "26e14766ea5a4e3df22c95f618cc48e3e4b8ba26ff2bd4cb367c46700156090d"
+      "bytes": 3725,
+      "sha256": "9b387f5f2e9ce0a84b152d534a0fcd6b5d0d78c3c16fa3a5d7303294e329be4c"
     },
     {
       "file": "20261115_1677/reference_compare_24fps.mp4",
@@ -104,8 +104,8 @@
     },
     {
       "file": "20261115_1677/selected_prompts.json",
-      "bytes": 6634,
-      "sha256": "ea8774d202a596ab05e9b394613e1d8547d29cd2970e1a2bb4e1914d52d8ca7c"
+      "bytes": 6605,
+      "sha256": "be0623a55b8212bf54c3dbdd86c86fc1001d746ff4b0b9783e524b1e8837500e"
     },
     {
       "file": "20261115_1677/source_problems.jpg",
@@ -114,23 +114,23 @@
     },
     {
       "file": "20261115_1677/source_review.json",
-      "bytes": 2187,
-      "sha256": "c556dde4713c597cac5c870324cca30e4cf55f16b318696adb6745a36767de30"
+      "bytes": 2145,
+      "sha256": "56de2bcf08fbb70581e123c0bc8eae2d9b37530375cbb83619af18519d5a73b2"
     },
     {
       "file": "20261115_1677/timeline_verification.json",
-      "bytes": 2285,
-      "sha256": "6a871bf1695b602d89473a412ed84ae39bddcd5dff62d1f78720aef040be8746"
+      "bytes": 2173,
+      "sha256": "5ad9300d46f61866a43415d08f6ccfab994d524b467f14cba37170574b806aa8"
     },
     {
       "file": "20261115_1677/timing.json",
-      "bytes": 1142,
-      "sha256": "5818eed92b96c7afbb527de3794a3ea55d4fc6ea8824b5ebc2e8a02eed48d70d"
+      "bytes": 1096,
+      "sha256": "c8defbc67cb47527f38978cba9334aa130dc2f3472e9b7748869a0f480e23cff"
     },
     {
       "file": "20261115_1677/verification.json",
-      "bytes": 6111,
-      "sha256": "cf3c97ea8559ae16500627d4478b7105b9dd2089b4326043b44b575416ebefc6"
+      "bytes": 5874,
+      "sha256": "737d39fbe02b7be7d397e6c74dd80b9f5be9d20cd5dbf75a5097e5776e5379c0"
     }
   ]
 }
