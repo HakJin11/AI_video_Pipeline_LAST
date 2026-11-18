@@ -20,7 +20,10 @@ async def run_job(job_id: str, fn: Callable[..., Any], *args: Any) -> None:
     _jobs[job_id]["status"] = "running"
     started = time.monotonic()
     try:
-        result = await asyncio.to_thread(fn, *args)
+        if asyncio.iscoroutinefunction(fn):
+            result = await fn(*args)
+        else:
+            result = await asyncio.to_thread(fn, *args)
         _jobs[job_id]["status"] = "done"
         _jobs[job_id]["result"] = result
     except Exception as exc:  # noqa: BLE001 - surface any failure to the polling client

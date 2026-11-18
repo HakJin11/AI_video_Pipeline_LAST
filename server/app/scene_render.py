@@ -324,7 +324,23 @@ def _pin_end_frame(graph: dict, sfx: str = "", strength: float | None = None) ->
         graph[n("340:316")]["inputs"]["samples"] = [n("340:292"), 2]
 
 
-def run_ltx_batch(items: list[dict], fast: bool = False) -> list[Path]:
+def _tune_ltx_worker(graph: dict, items: list[dict]) -> None:
+    """Load only the text projection for conditioning; keep the checkpoint's sampling precision."""
+    encoder = graph["340:318"]["inputs"]["text_encoder"]
+    graph["340:318"] = {"class_type": "DualCLIPLoader", "inputs": {
+        "clip_name1": encoder, "clip_name2": "ltx-2.3_text_projection_bf16.safetensors",
+        "type": "ltxv", "device": "default"}}
+    del graph["340:349"]
+    for i, item in enumerate(items):
+        graph[f"340:306#{i}"]["inputs"]["text"] = [f"340:319#{i}", 0]
+        for unused in ("340:345", "340:346", "340:347", "340:348"):
+            del graph[f"{unused}#{i}"]
+        if item.get("voice"):
+            # The speech still conditions both samplers. _encode_cut muxes the original clean voice.
+            graph[f"340:312#{i}"]["inputs"].pop("audio", None)
+
+
+def run_ltx_batch(items: list[dict], fast: bool = False, worker=None) -> list[Path]:
     """Render several 1-2s clips in ONE ComfyUI job.
 
     Measured per clip: ~13s of sampling but ~20s of loading the checkpoint and the gemma text
@@ -356,8 +372,12 @@ def run_ltx_batch(items: list[dict], fast: bool = False) -> list[Path]:
             new["inputs"] = {k: remap(v, idx) for k, v in new["inputs"].items()}
             graph[f"{node_id}#{idx}"] = new
         g = lambda n: graph[f"{n}#{idx}"]["inputs"]  # noqa: E731
-        g("269")["image"] = comfy_client.copy_to_comfy_input(item["source_image"])
-        g("276")["audio"] = comfy_client.copy_to_comfy_input(item["track"])
+        upload = worker.upload if worker is not None else comfy_client.copy_to_comfy_input
+        g("269")["image"] = upload(item["source_image"])
+        # A pinned wide shot can start with a silent guide. A lip-sync retry must
+        # condition the sampler on the same voice that will be muxed into the cut.
+        track = item["voice"] if item.get("mouth_retry") and item.get("voice") else item["track"]
+        g("276")["audio"] = upload(track)
         graph[f"340:332#{idx}"]["inputs"]["audio"] = [f"276#{idx}", 0]
         g("340:319")["value"] = item["prompt"]
         g("340:331")["value"] = item["duration_sec"]
@@ -405,14 +425,24 @@ def run_ltx_batch(items: list[dict], fast: bool = False) -> list[Path]:
     graph["340:349"]["inputs"]["value"] = False
 
     budget = 600 + sum(i["duration_sec"] for i in items) * (60 if fast else 240)
-    outputs = comfy_client.run_prompt_and_wait(graph, timeout=min(3600, budget), poll_interval=2)
+    # 18~20분(1140초) 타임아웃 제한: ComfyUI 먹통 방지 및 초과 시 오류 판정 복구
+    if worker is not None:
+        if (worker.ltx_profile and not fast and
+                graph["340:317"]["inputs"]["ckpt_name"] == "ltx-2.3-22b-dev-fp8.safetensors"):
+            _tune_ltx_worker(graph, items)
+        outputs = worker.run(graph, timeout=min(1140, budget))
+    else:
+        outputs = comfy_client.run_prompt_and_wait(graph, timeout=min(1140, budget), poll_interval=2)
     dests = []
     for node_id, item in zip(save_nodes, items):
         node_out = outputs.get(node_id)
         if not node_out:
             raise comfy_client.ComfyError(f"batch render produced no output for {node_id}")
-        comfy_client.save_output_to({node_id: node_out}, item["dest"],
-                                    media_keys=["video", "videos", "gifs", "images"])
+        if worker is not None:
+            worker.save(node_out, item["dest"])
+        else:
+            comfy_client.save_output_to({node_id: node_out}, item["dest"],
+                                        media_keys=["video", "videos", "gifs", "images"])
         dests.append(item["dest"])
     return dests
 

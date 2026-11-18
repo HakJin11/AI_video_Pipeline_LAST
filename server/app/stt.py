@@ -10,10 +10,9 @@ import subprocess
 import threading
 from pathlib import Path
 
-from app.config import BASE_DIR, FFMPEG_PATH
+from app.config import COMFYUI_PYTHON, FFMPEG_PATH
 
 # ComfyUI's Python (it has torch + openai-whisper). Another install: set COMFYUI_PYTHON.
-_PY = Path(os.environ.get("COMFYUI_PYTHON", str(BASE_DIR / "ComfyUI (1)" / "ComfyUI" / ".venv" / "Scripts" / "python.exe")))
 _WORKER = Path(__file__).with_name("stt_worker.py")
 _lock = threading.Lock()
 _proc: subprocess.Popen | None = None
@@ -24,12 +23,12 @@ def _start() -> subprocess.Popen | None:
     global _proc, _broken
     if _proc and _proc.poll() is None:
         return _proc
-    if _broken or not _PY.exists():
+    if _broken or not COMFYUI_PYTHON.exists():
         return None
     env = dict(os.environ, PATH=str(Path(FFMPEG_PATH).parent) + os.pathsep + os.environ.get("PATH", ""),
                PYTHONIOENCODING="utf-8")
     try:
-        _proc = subprocess.Popen([str(_PY), str(_WORKER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        _proc = subprocess.Popen([str(COMFYUI_PYTHON), str(_WORKER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                  stderr=subprocess.DEVNULL, text=True, encoding="utf-8", env=env,
                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         ready = json.loads(_proc.stdout.readline() or "{}")
@@ -61,6 +60,24 @@ def _core(text: str) -> str:
     return re.sub(r"[^가-힣a-zA-Z0-9]", "", text or "")
 
 
+# Whisper writes a word the way it hears it: tense / aspirated first consonants swap ("빨리" -> "팔리") and contracted
+# words come back in full ("재밌나" -> "재미있나"). Every such take was re-made, and the re-make dropped the tone
+# (final test 2026-10-25: 21 of 34 flagged takes were only this). Both texts are compared without those differences.
+_PLAIN_INITIAL = {1: 0, 15: 0, 4: 3, 16: 3, 8: 7, 17: 7, 10: 9, 13: 12, 14: 12}  # ㄲㅋ>ㄱ ㄸㅌ>ㄷ ㅃㅍ>ㅂ ㅆ>ㅅ ㅉㅊ>ㅈ
+
+
+def _norm(core: str) -> str:
+    core = core.replace("재미있", "재밌")
+    out = []
+    for ch in core:
+        code = ord(ch) - 0xAC00
+        if 0 <= code < 11172:
+            ini = code // 588
+            ch = chr(0xAC00 + _PLAIN_INITIAL.get(ini, ini) * 588 + code % 588)
+        out.append(ch)
+    return "".join(out)
+
+
 _NUM_WORDS = re.compile(r"(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|스물|하나|둘|셋|넷|일|이|삼|사|오|육|칠|팔|구|십|백)"
                         r"(?=\s*(시간|번|명|개|살|시|분|판|잔|층|월|일|원|대|등|위|장|권|마리|병)|$)")
 
@@ -74,7 +91,7 @@ def mismatch(wanted: str, heard: str | None) -> float:
     wanted = re.sub(r"^\[v\d+\]\s*", "", wanted or "")
     if re.search(r"\d", heard + wanted):  # digits on either side: compare without counted numbers
         wanted, heard = (re.sub(r"\d", "", _NUM_WORDS.sub("", t)) for t in (wanted, heard))
-    a, b = _core(wanted), _core(heard)
+    a, b = _norm(_core(wanted)), _norm(_core(heard))
     if not a:
         return 0.0
     row = list(range(len(b) + 1))

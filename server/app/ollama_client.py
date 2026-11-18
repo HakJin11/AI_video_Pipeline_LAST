@@ -5,6 +5,7 @@ import httpx
 
 from app.config import COMFYUI_URL, OLLAMA_MODEL, OLLAMA_URL
 from app.prompt_builder import paired_refs
+from app import follow_limits
 
 _client = httpx.Client(base_url=OLLAMA_URL, timeout=180.0)
 
@@ -49,7 +50,10 @@ def gemma_post(url: str, **kw):
     if isinstance(js, dict) and isinstance(js.get("options"), dict):
         js["options"] = _gpu_options(js["options"])
     with gemma_turn():
-        return httpx.post(url, **kw)
+        kw['timeout'] = follow_limits.remaining(float(kw.get('timeout') or 180))
+        reply = httpx.post(url, **kw)
+        follow_limits.check()
+        return reply
 
 
 def _gemma_client_post(path: str, **kw):
@@ -57,7 +61,10 @@ def _gemma_client_post(path: str, **kw):
     if isinstance(js, dict) and isinstance(js.get("options"), dict):
         js["options"] = _gpu_options(js["options"])
     with gemma_turn():
-        return _client.post(path, **kw)
+        kw['timeout'] = follow_limits.remaining(float(kw.get('timeout') or 180))
+        reply = _client.post(path, **kw)
+        follow_limits.check()
+        return reply
 
 
 def _comfy_url() -> str:
@@ -687,7 +694,7 @@ def _refine_call(prompt: str, num_predict: int) -> tuple[dict, float, bool]:
         for _ in range(2):
             resp = _client.post("/api/generate", json={
                 "model": OLLAMA_MODEL, "prompt": prompt, "format": "json", "stream": False, "think": False,
-                "keep_alive": "2m", "options": {"temperature": 0.3, "num_predict": num_predict}}, timeout=300)
+                "keep_alive": "2m", "options": {"temperature": 0.3, "num_predict": num_predict}}, timeout=30)
             if resp.status_code != 200:
                 raise RefineError(f"Ollama /api/generate failed ({resp.status_code}): {resp.text[:200]}")
             try:

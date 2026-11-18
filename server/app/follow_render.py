@@ -1,16 +1,15 @@
 """유튜브 따라하기: re-create a short reference clip cut by cut.
 
 The reference video (the user's own local file) is trimmed to a short window (10s to start),
-split at its real camera cuts (ffmpeg scene detection), and long shots are split again so every
-cut is 1-2 seconds. Each cut is then re-made as ONE person on screen, talking to someone off-screen:
+split at its real camera cuts (ffmpeg scene detection), and long shots are split again. A wide
+dialogue shot can hold both assigned actors. Singles look out of frame toward their partner:
 
   cast member (character photo + costume) -> one still per cast member (Qwen edit, cached)
   cut line -> that cast member's voice (TTS) -> fitted to the cut's length
   prompt (built from labelled parts the UI explains) -> LTX clip -> trimmed to the cut's length
 
-One speaker per clip is also the lip-sync fix: the two-shot story clips had one mono track and
-only text telling LTX who speaks when, so the second speaker's mouth drifted. Here the only face
-in frame is the one speaking.
+Each speaking cut uses one actor's voice track. Local direction and visual checks keep the
+eyelines, speaker and reaction tied to that turn in the original exchange.
 """
 import copy
 import hashlib
@@ -22,15 +21,22 @@ import shutil
 import subprocess
 import threading
 import time
+import wave
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
+from collections import deque
+from statistics import median
 from pathlib import Path
 from uuid import uuid4
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageFilter
 
-from app import comfy_client, db, ollama_client
-from app.config import FFMPEG_PATH, FFPROBE_PATH, MEDIA_DIR, WORKFLOWS_DIR
-from app.routes.voice_lines import generate_voice_line
+from app import comfy_client, db, follow_direction, ollama_client, follow_limits, render_workers
+from app.config import COMFYUI_PYTHON, FFMPEG_PATH, FFPROBE_PATH, MEDIA_DIR, WORKFLOWS_DIR
+from app.routes.voice_lines import cached_voice_line, generate_voice_line
 from app.scene_render import _speed_tuning as _scene_speed, run_ltx_batch
+from app import dialogue_finish
+from app import caption_check
 
 FOLLOW_DIR = MEDIA_DIR / "follow"
 _COMPOSE_TEMPLATE = json.loads((WORKFLOWS_DIR / "compose.json").read_text(encoding="utf-8"))
@@ -40,9 +46,9 @@ MAX_CUT_SEC = 2.0
 _SCENE_THRESHOLD = 0.30
 # sketch dialogue is fast, but 1.45x sped-up speech sounded machine-made (user, 2026-09-22). Lines are
 # no longer shortened to fit either (user 2026-09-23: "대사를 다 쳐내는" -- "야 보드게임 뭐 이런 거
-# 재밌나?" became "보드게임 재밌나?"): the whole line is said, sped up 1.2x at most, and a line that
+# 재밌나?" became "보드게임 재밌나?"): the whole line is said, sped up 1.08x at most, and a line that
 # still does not fit makes its cut (and the video) longer.
-_MAX_SPEEDUP = 1.2
+_MAX_SPEEDUP = 1.08
 _HARD_SPEEDUP = _MAX_SPEEDUP
 _DEFAULT_CPS = 7.3
 
@@ -63,8 +69,13 @@ def rel(p: Path) -> str:
     return str(p.relative_to(MEDIA_DIR)).replace("\\", "/")
 
 
-def _ff(args: list[str]) -> None:
-    subprocess.run([FFMPEG_PATH, "-y", "-hide_banner", *args], check=True, capture_output=True)
+def _ff(args: list[str], *, timeout: float | None = None) -> subprocess.CompletedProcess:
+    if follow_limits.current():
+        timeout = follow_limits.remaining(timeout or 180)
+    result = subprocess.run([FFMPEG_PATH, "-y", "-hide_banner", *args], check=True, capture_output=True, timeout=timeout,
+                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    follow_limits.check()
+    return result
 
 
 def probe_duration(path: Path) -> float:
@@ -204,7 +215,43 @@ def extract_ref_cut(ref: Path, start: float, end: float, clip_dest: Path, thumb_
 
 # ---------------------------------------------------------------- prompts (shown + explained in the UI)
 
-def _who(character: dict | None) -> str:
+_HAIR_WORDS = re.compile(r"\b(hair|haircut|hairstyle|bangs|bob|ponytail|braids?|two-block|buzz|perm|curls?|"
+                         r"middle part|side part|shaved)\b", re.I)
+
+
+def _preset_character(cast: dict) -> int | None:
+    """The person the preset's admin tuned this role's outfit for (None: the run is a preset itself). Found by the
+    outfit first: a person new to a run gets a role of their own in the outfit of the role they took over, under the
+    next free letter, and in a 10 s run that letter is a preset role the run left out -- run 1067's "D" wore role A's
+    bob outfit, read as 규범's own role D, and 규범 came out with the bob (2026-11-04)."""
+    p = db.get_follow_project(cast["project_id"]) if cast.get("project_id") else None
+    if not p or p.get("is_template") or not p.get("template_id"):
+        return None
+    roles = db.list_follow_cast(p["template_id"])
+    worn = [m for m in roles if (m.get("costume") or "").strip() == (cast.get("costume") or "").strip()]
+    t = (next((m for m in worn if m.get("label") == cast.get("label")), None) or (worn[0] if worn else None)
+         or next((m for m in roles if m.get("label") == cast.get("label")), None))
+    return t.get("character_id") if t else None
+
+
+def costume_for(cast: dict | None) -> tuple[str, bool]:
+    """The outfit the stills and prompts use, and whether the person keeps their OWN hair.
+
+    A preset's role costume was written for its own actor (role A: "a chin-length dark brown bob ..."). With
+    somebody else cast in the role, that hair went onto them: a short-haired man came out with a long bob in every
+    cut (runs 274/276, 2026-10-19), or Qwen drew the bob as a second woman beside him and that two-person picture was
+    cached and reused (run 276 cuts 4/8). With another person in the role only the clothes are kept."""
+    costume = ((cast or {}).get("costume") or "").strip()
+    if not cast or not costume or _preset_character(cast) in (None, cast.get("character_id")):
+        return costume, False
+    parts = [s.strip() for s in costume.split(";") if s.strip()]
+    if len(parts) == 1:
+        parts = [s.strip() for s in costume.split(",") if s.strip()]
+        return ", ".join(s for s in parts if not _HAIR_WORDS.search(s)), True
+    return "; ".join(s for s in parts if not _HAIR_WORDS.search(s)), True
+
+
+def _who(character: dict | None, keep_hair: bool = False) -> str:
     if not character:
         return "a young Korean person"
     g = character.get("gender")
@@ -213,10 +260,21 @@ def _who(character: dict | None) -> str:
     # clothes here, so keep only the face/hair part or the two would contradict each other
     desc = re.split(r",?\s+(?:wearing|dressed in|who wears)\b", (character.get("description") or "").strip())[0]
     # hair is part of the costume now ("a chin-length bob"), so drop the photo's own hair words,
-    # otherwise the prompt asks for long black hair AND a bob in the same breath
-    keep = [seg for seg in desc.split(",") if not re.search(r"hair|bangs|ponytail|braid", seg, re.I)]
+    # otherwise the prompt asks for long black hair AND a bob in the same breath -- unless the person keeps their own
+    # hair (costume_for: someone other than the preset's actor in the role)
+    keep = [seg for seg in desc.split(",") if keep_hair or not re.search(r"hair|bangs|ponytail|braid", seg, re.I)]
     desc = ", ".join(seg.strip() for seg in keep).strip(" ,.")
     return desc if desc.lower().startswith(("a ", "an ")) else f"{base}, {desc}" if desc else base
+
+
+def _who_no_hair(who: str) -> str:
+    """"with a short black buzz cut and round wire-rimmed glasses" slipped past _who's hair words, and the video
+    prompt's character line asked for a buzz cut AND the role's curtain bangs (run 1028, 2026-11-03). Only the video
+    line: the still prompts keep _who as it was, so the pictures made ahead of time stay valid."""
+    def items(m: re.Match) -> str:
+        rest = [x for x in re.split(r"\s+and\s+", m.group(1)) if not _HAIR_WORDS.search(x)]
+        return f" with {' and '.join(rest)}" if rest else ""
+    return re.sub(r"\s+with\s+([^,;]+)", items, who).strip(" ,.") if _HAIR_WORDS.search(who) else who
 
 
 def who_sentence(character: dict | None) -> str:
@@ -272,17 +330,21 @@ _HEADWEAR = re.compile(r"\b(cap|hat|beanie|hood|helmet|headband|visor)\b", re.I)
 
 
 def still_prompt(character: dict | None, costume: str, setting: str, framing: str = "medium",
-                 bg_image: str | None = None, face_in_image3: bool = True) -> str:
+                 bg_image: str | None = None, face_in_image3: bool = True, own_hair: bool = False) -> str:
     shot = FRAMINGS.get(framing, FRAMINGS["medium"])[2]
     # The outfit comes right after the framing. It used to come last, after "take ONLY the face ... not its
     # hat", and Qwen dropped headwear: role E's backwards cap never appeared (2026-09-30, 30s test cut 21);
     # with this order the cap, hair colour and tee all show (checked on E, close-up and medium).
+    look = (f"The person keeps exactly their own hairstyle, hair length and hair colour from image1. The outfit is "
+            f"exactly this, clearly visible: {costume or 'casual everyday clothes'}. " if own_hair else
+            f"The person's {'hair, headwear' if _HEADWEAR.search(costume or '') else 'hair'} and outfit are exactly "
+            f"this, clearly visible: {costume or 'casual everyday clothes'}. ")
+    if _wears_glasses(character):
+        look += "The same prescription glasses as image1 sit on the nose, clear lenses and thin rims around both eyes. "
     return (
         f"Photograph the person from image1 as a candid still from a drama scene, set in {setting or DEFAULT_SETTING}. "
         f"{shot.capitalize()}, 16:9 frame, the person slightly left of center. " + _bg_sentence(bg_image, True) +
-        f"The person's {'hair, headwear' if _HEADWEAR.search(costume or '') else 'hair'} and outfit are exactly "
-        f"this, clearly visible: "
-        f"{costume or 'casual everyday clothes'}. "
+        look +
         # The look of run 86 (2026-09-22, the user's reference on 2026-09-30): head a little to the side, eyes on
         # the friend, NOT on the camera. The "face toward the camera, ~15 degrees" wording that replaced it made
         # every cut a frontal ID-photo. 25 degrees is said so the whole mouth still shows (at ~45 the lips hid).
@@ -294,30 +356,35 @@ def still_prompt(character: dict | None, costume: str, setting: str, framing: st
         # straight-on (은서 close-up, 성준) and LTX then talked into the lens (run 146). "whole head turned well
         # ... clear three-quarter view, never straight-on" + "listening to someone out of the picture": 은서
         # three-quarter 3 of 4 (was 1 of 4), nobody drawn at the edge; _draw_checked redraws the rest.
-        f"The whole head is turned well toward the RIGHT side of the frame (about 35 degrees), so the face is seen "
-        f"in a clear three-quarter view, never straight-on: the far side of the face is partly hidden, yet both "
-        f"eyes, the nose and the whole mouth stay visible, not a side profile. The eyes look even further right, "
-        f"past the right edge of the picture: the pupils sit in the right corners of the eyes, clearly away from "
-        f"the camera. "
+        f"The chest angles toward screen-right and one shoulder is nearer the camera. The head is turned just "
+        f"enough to see both eyes and the whole mouth. Both pupils focus on a point at eye height beyond the "
+        f"right edge. Leave space in front of the face in that direction. The shoulders rest at slightly different heights. "
         # in a knees-up wide still "listening to someone" put that someone in the picture -- a second copy of the
         # speaker facing her (run 148 cut 1); there is room for nobody else only in the closer shots
         + ("A candid moment, about to speak, the lips slightly parted. " if framing == "wide" else
            "A candid moment in a conversation, listening to someone out of the picture and about to answer, the "
            "lips slightly parted. ")
-        + f"The person is alone in the picture except for a few small, blurred people far away in the background; "
-        f"the right side of the picture shows only the room.\n\n"
-        + ("Preserve the exact facial identity and skin tone from image1 and image3 (the same person). It must be "
-           "the SAME real person, instantly recognizable, with the same face width, cheeks, jaw and skin texture -- "
-           "not slimmer, not younger, not smoother: keep" if bg_image and face_in_image3 else
-           "Preserve the exact facial identity and skin tone from image1. It must be the SAME real person as "
-           "image1, instantly recognizable: keep")
+        + "Only this person appears in the picture. The space beside them shows the setting.\n\n"
+        + ("Preserve the exact facial identity, facial structure, and skin tone from image1 and image3 (the exact same person). "
+           "It must be the IDENTICAL real person from image1, instantly recognizable, with the exact same face shape, "
+           "cheeks, jawline, eye shape, nose bridge, lips, and skin texture -- not a different person, not slimmer, "
+           "not younger, not smoother: keep" if bg_image and face_in_image3 else
+           "Preserve the exact facial identity, facial structure, and skin tone from image1. It must be the IDENTICAL "
+           "real person as image1, instantly recognizable: keep")
         + f" the exact face shape, jawline, eye shape and eyelids, eyebrows, "
-        f"nose, lips, skin texture and age. Do not beautify, slim, smooth or change the face in any way. "
-        f"From image1 take only the face itself; its pose, hands, hair, clothes and anything held are not used "
-        f"-- hair, headwear and clothes are the ones described above. Shallow depth of field, the background "
-        f"softly blurred, warm indoor lighting falling on the face the same way as on the background, natural "
-        f"relaxed expression, mouth empty, hands down and out of frame, realistic proportions, no subtitles or "
-        f"text anywhere."
+        f"nose, lips, skin texture and age. Do not beautify, slim, smooth, alter or change the face in any way. "
+        + ("From image1 take the face and the hair; its pose, hands, clothes and anything held are not used -- the "
+           "clothes are the ones described above. " if own_hair else
+           "From image1 take only the face itself; its pose, hands, hair, clothes and anything held are not used "
+           "-- hair, headwear and clothes are the ones described above. ")
+        # 2026-11-04 (user: "인위적이 조금 사라지는게 더 중요 ... 실사화"): "shallow depth of field ... warm indoor
+        # lighting" drew a studio portrait in front of a showroom. This wording, with the snapshot places
+        # (openai_images.background_prompt) and the unretouched library portraits, gave ordinary photos in the test
+        # (PC bang and convenience store, 지수 and 학진, also after the cut-out was pasted into another place).
+        + "An unretouched photo, not a studio portrait: real skin with pores and small blemishes, the mixed light of "
+        "the place falling naturally on the face and clothes, a little sensor noise. The background is a little out "
+        "of focus, natural relaxed expression, mouth empty, hands down and out of frame, realistic proportions, no "
+        "subtitles or text anywhere."
     )
 
 
@@ -365,9 +432,9 @@ FRAMINGS = {
     # silent and dubbed); lip-sync comes first (user, 2026-09-22). See FULL_BODY_WIDE.
     # Worded as what the still shows. "Wide shot ... plenty of the room" made LTX cut to a wider angle at
     # the end of a knees-up clip (run 78, cut 2).
-    "wide": ("A medium-wide two-shot: the people are seen from the knees up.",
-             "넓게 (무릎 위)",
-             "medium-wide shot, the people seen from the knees up"),
+    "wide": ("A medium-wide shot showing the surroundings.",
+             "넓게 (주변 공간)",
+             "medium-wide shot with room around the subject"),
 }
 
 # True = wide cuts are full-body establishing shots (zoomed-out still, silent LTX pass + dubbed voice,
@@ -379,8 +446,15 @@ def _pin_end_wide(framing: str) -> bool:
     return FULL_BODY_WIDE and framing == "wide"
 
 
-def _shot_key(framing: str) -> str:
+def _wide_room_shot(framing: str, project: dict | None) -> bool:
+    return bool(framing == "wide" and project and project.get("background_id")
+                and _derive_shots(project) and _still_mode() == "composite")
+
+
+def _shot_key(framing: str, project: dict | None = None) -> str:
     """File-name part for a cached still; the knees-up wide still must not reuse a full-body one."""
+    if _wide_room_shot(framing, project):
+        return "roomwide1"
     return "wideknee" if framing == "wide" and not FULL_BODY_WIDE else framing
 
 
@@ -396,17 +470,15 @@ CAMERAS = {
 # what the camera/body does; the user picks one per cut
 MOTIONS = {
     "": ("", "고정"),
-    "lean": ("The person leans in slightly toward the friend while speaking, the face staying three-quarters "
-             "toward the camera.", "몸 기울이기"),
+    "lean": ("The upper body inclines a few degrees toward the conversation, with the head carried at the same "
+             "height and the face remaining about the same size in frame.", "몸 기울이기"),
     # 2026-09-30: the stills already look at the friend (run 86 look), so "turns toward the friend" turned the
     # head to full profile or away (131 cut 5) and hid the mouth; "step" walked off in 7 of 9
     # 2026-10-02: with the stills now turned ~35 degrees to the friend, any head TURN (toward the friend, or
     # "back toward the camera and then toward the friend") ended on the back of the head (runs 148, 150 cut 4,
     # same seed); a tilt kept the face three-quarters to the end (run 152), as did no motion (153)
-    "turn": ("The person tilts the head slightly to one side and back, the face staying three-quarters toward "
-             "the camera, on the same spot.", "고개 갸웃하기"),
-    "step": ("The person gently rocks the shoulders from side to side, feet planted, the face staying "
-             "three-quarters toward the camera.", "몸 흔들기"),
+    "turn": ("The person tilts the head slightly and settles back, holding the same off-camera eyeline.", "고개 갸웃하기"),
+    "step": ("The person gently rocks the shoulders, feet planted, with the face angled as in the first frame.", "몸 흔들기"),
     "zoom": ("The handheld camera drifts slowly closer, a gentle push-in.", "카메라 천천히 다가가기"),
     "shake": ("The handheld camera sways and wobbles a little more than usual.", "카메라 흔들림"),
 }
@@ -440,40 +512,124 @@ _LOOK_AT_FRIEND = re.compile(r"\b(and\s+|then\s+|while\s+|as\s+(she|he|they)\s+)
                              r"(the|her|his|their)\s+friend(\s+just\s+off-screen(\s+to\s+the\s+(left|right))?)?", re.I)
 
 
-def _tidy_action(action: str) -> str:
+_NOT_VERBS = {"eyes", "eyebrows", "brows", "shoulders", "hands", "arms", "lips", "cheeks", "palms", "fingers", "thumbs",
+              "elbows", "wrists", "fists", "this", "his", "its", "as", "is", "was", "always", "towards"}
+
+
+def _starts_with_verb(text: str) -> bool:
+    """"leans a little forward", "frantically waves ..." -- not "with a frown", "an eager smile", "eyebrows raised"."""
+    words = re.findall(r"[a-z'-]+", text.lower())[:2]
+    if not words:
+        return False
+    w = words[1] if words[0].endswith("ly") and len(words) > 1 else words[0]
+    return w.endswith("s") and w not in _NOT_VERBS
+
+
+def _tidy_action(action: str, verb: str = "talks") -> str:
     action = _TOUCH_FRIEND.sub("gestures playfully toward the friend", action)
     action = _FRIEND_SIDE.sub("the friend", action)
     action = _LOOK_AWAY.sub("glances aside for a moment", action)
     # the still already faces the friend: "looks toward the friend" only turned the head further away
+    lead = _LOOK_AT_FRIEND.match(action)
     out = _LOOK_AT_FRIEND.sub("", action)
-    out = re.sub(r"\s{2,}", " ", re.sub(r"\s+,", ",", out)).strip(" ,")
+    out = re.sub(r"^(and|then|while)\s+", "", re.sub(r"\s{2,}", " ", re.sub(r"\s+,", ",", out)).strip(" ,"))
+    # When that was the action's verb the rest had none: "she with pleading eyes and a small cute pout" and "he with a
+    # slight annoyed frown" went to LTX (run 1028 cuts 6, 8, 2026-11-03). It gets one back; "looks up" stays (she looks
+    # up at the taller friend in the original).
+    if lead and out and not _starts_with_verb(out):
+        up = re.search(r"\bup\b", lead.group(0))
+        out = f"{'looks up' if up else verb} {out}"
     return out or action
 
 
 _HANDS = re.compile(r"\b(hands?|arms?|palms?|fingers?|fists?|thumbs?|wrists?|elbows?|claps?|clapping|waves?|waving|"
-                    r"points?|pointing|gestures?|gesturing|beckons?|salutes?|covers?)\b", re.I)
+                    r"points?|pointing|gestures?|gesturing|beckons?|salutes?|covers?|reach\w*|scratch\w*)\b", re.I)
+
+# The library's hand gestures (MOTION_LIBRARY) said with the face, head and shoulders, for a close-up. Cutting the hand
+# parts out of the sentence gave "she jabbing it forward twice with a teasing grin" and "scratches the back of the head
+# and with a shy and embarrassed smile" (run 1028 cuts 1-2, 2026-11-03).
+_CLOSEUP_SAY = {
+    "wave": "smiles brightly at the friend and gives two quick little nods, the shoulders lifting a little",
+    "clap": "breaks into a delighted grin, the shoulders bouncing up and down and the head bobbing along",
+    "shrug": "raises both shoulders up toward the ears with the eyebrows lifted, then lets the shoulders drop again",
+    "fold_arms": "lets the shoulders sink with a slow sigh and tilts the head a little, unimpressed",
+    "point": "juts the chin forward toward the friend twice with a teasing grin",
+    "wave_off": "shakes the head quickly side to side as if saying no, eyebrows raised",
+    "hands_up": "pulls the head back a little in disbelief, eyes wide and eyebrows raised, then relaxes",
+    "fist": "nods sharply twice with an excited, determined grin",
+    "thumbs": "gives one firm nod toward the friend with a big, proud smile",
+    "one_finger": "tilts the head with the eyebrows raised and a coaxing smile, as if asking for just one more",
+    "scratch": "ducks the head a little with a shy, embarrassed smile, the face staying up in a three-quarter view the "
+               "whole time",
+}
+
+# clause breaks: commas, "then", "while", and "and" before a verb ("... at chest level and leans forward")
+_CLAUSE = re.compile(r"(,\s*(?:and\s+|then\s+)?|\s+(?:then|while)\s+|\s+and\s+(?=(?:then\s+)?[a-z]+s\b))", re.I)
 
 
 def closeup_action(action: str, pron: str = "they") -> str:
     """A face close-up has no room for hands: "waves her hands broadly" put a hand right over the mouth for the whole
     line (run 200 cut 8, 2026-10-07) although the paragraph said the hands stay below the frame -- LTX follows the
-    action line. Keep the parts about the face, head and body; drop the hand / arm ones (but keep their expression)."""
-    if not action:
+    action line. Keep the parts about the face, head and body; drop the hand / arm ones (but keep their expression),
+    and keep the sentence whole: a verb first, the descriptions after it."""
+    if not action or not _HANDS.search(action):
         return action
-    parts = [re.sub(r"^(and|then|while)\s+", "", x.strip()) for x in
-             re.split(r",\s*|\s+and\s+|\s+while\s+|\s+then\s+", action) if x.strip()]
-    parts = [x for x in parts if x]
-    keep = [x for x in parts if not _HANDS.search(x)]
-    if len(keep) == len(parts):
-        return action
+    lib = next((m[0] for m in MOTION_LIBRARY if m[2] == action.strip()), None)
+    if lib in _CLOSEUP_SAY:
+        return _CLOSEUP_SAY[lib]
+    bits = _CLAUSE.split(action)
+    pieces: list[list[str]] = []  # [separator before it, text]
+    for k in range(0, len(bits), 2):
+        sep, text = (bits[k - 1] if k else ""), bits[k].strip()
+        if not text:
+            continue
+        # ", bright smile" goes on with "an eager"; "while speaking" with the move it goes with
+        if pieces and (sep.strip() == "while" or (sep.startswith(",") and len(text.split()) <= 3
+                       and not _starts_with_verb(text) and not re.match(r"(a|an|the|with|his|her|their)\b", text, re.I))):
+            pieces[-1][1] += sep + text
+        else:
+            pieces.append([sep, text])
     poss = {"she": "her", "he": "his"}.get(pron, "their")
-    # "presses palms together with a cute facial expression" -> the expression stays
-    face = next((m.group(0) for x in parts if _HANDS.search(x)
-                 for m in [re.search(r"with (a|an) [\w\s-]*?(expression|look|smile|grin|face)", x)] if m), "")
-    if not keep:
-        keep = [f"lifts {poss} chin and nods expressively"]
-    out = " and ".join(keep)
-    return f"{out} {face}".strip() if face and face not in out else out
+    out, face, kept, dropped = "", "", False, False
+    for sep, text in pieces:
+        # "jabbing it forward twice" lost what "it" was when the piece before it went
+        if _HANDS.search(text) or (dropped and re.search(r"\b(it|them)\b", text, re.I)):
+            # "presses palms together with a cute facial expression" -> the expression stays
+            m = re.search(r"\b(?:a|an)\s+(?:[\w-]+,?\s+){0,3}?(?:expression|look|smile|grin|face|frown|pout)\b", text)
+            face = face or (f"with {m.group(0)}" if m else "")
+            kept, dropped = False, True
+            continue
+        dropped = False
+        if not out:
+            out = text if _starts_with_verb(text) else f"lifts {poss} chin and nods expressively, {text}"
+        else:
+            out += sep if kept else (" and " if _starts_with_verb(text) else ", ")
+            out += text
+        kept = True
+    if not out:
+        out = f"lifts {poss} chin and nods expressively"
+    if face and not re.search(r"smile|grin|frown|pout|expression", out, re.I):
+        head, _, rest = out.partition(", ")
+        out = f"{head} {face}" + (f", {rest}" if rest else "")
+    return out
+
+
+# A laugh takes the mouth: "bursts out laughing" (웃음 터짐) on a cut with a line gave a laughing mouth that never
+# formed the words (run 1023 cuts 5 and 8, 2026-11-03: "립싱크 안맞는 경우 다시 생김"). On speaking cuts the laugh is
+# said as a grin the words come through; the head and shoulders still move.
+_LAUGH = ((re.compile(r"\bbursts? out laughing\b", re.I), "speaks with an amused half-smile"),
+          (re.compile(r"\bthe eyes squeeze almost shut\b", re.I), "the eyes crinkle"),
+          (re.compile(r"\blaughing\b", re.I), "grinning"),
+          (re.compile(r"\blaughs\b", re.I), "grins"),
+          (re.compile(r"\blaugh\b", re.I), "grin"))
+
+
+def _talking_laugh(action: str) -> str:
+    if re.search(r"\bbursts? out laughing\b", action, re.I):
+        return "speaks with a small amused smile carried by the eyes and cheeks, the jaw free to form the words"
+    for pat, repl in _LAUGH:
+        action = pat.sub(repl, action)
+    return action
 
 
 def _drop_mouth_hold(action: str) -> str:
@@ -490,31 +646,43 @@ def prompt_parts(cut: dict, cast: dict | None, character: dict | None, setting: 
     side = _LOOK.get(cut.get("look"), "right")
     pron = _pron(character)
     subject = pron.capitalize()
-    costume = (cast or {}).get("costume") or "casual everyday clothes"
+    costume, own_hair = costume_for(cast)
+    costume = costume or "casual everyday clothes"
     line = (cut.get("line") or "").strip()
     action = (cut.get("action") or "").strip()
+    picked = any(m[2] == action for m in MOTION_LIBRARY) if action else False
     # the gesture was described from the ORIGINAL performer ("widens his eyes" on a woman's cut)
     if pron == "she":
         action = re.sub(r"\bhimself\b", "herself", re.sub(r"\b(his|him)\b", "her", action))
     elif pron == "he":
         action = re.sub(r"\bherself\b", "himself", action)
-    action = _tidy_action(action)
-    if line:
-        action = _drop_mouth_hold(action)
+    action = _tidy_action(action, "talks" if line else "reacts")
     dur = round(cut["end_sec"] - cut["start_sec"], 1)
     framing = cut.get("framing") or "medium"
     if framing == "closeup" and not photo_frame:
         action = closeup_action(action, pron)
+    if line:
+        action = _talking_laugh(_drop_mouth_hold(action))
     shot_phrase = FRAMINGS.get(framing, FRAMINGS["medium"])[2]
-    two = (cut.get("people") or 1) >= 2
+    two = (cut.get("people") or 1) >= 2 and bool(cut.get("cast_id2"))
+    if two and framing == "wide":
+        shot_phrase = "wide master shot with floor and room on either side of the actors, maintaining their scale in frame"
     tone_key = cut.get("tone") or ""
-    tone_phrase = tone_style(tone_key).get("face") or ""
+    # A gesture the viewer picked from the library brings its own face; the preset's tone was written for the
+    # original gesture, and "a teasing grin ... tired, reluctant way" / "a big, amused grin ... flat, deadpan way"
+    # asked for two faces at once (run 1028 cuts 2-3, 2026-11-03)
+    tone_phrase = "" if picked else tone_style(tone_key).get("face") or ""
     motion_key = cut.get("motion") or ""
     motion_phrase = MOTIONS.get(motion_key, MOTIONS[""])[0]
     # a place cleaned up by ✨ is one sentence ending in a period ("A rooftop terrace ..., night atmosphere."): it
     # went into the prompt as "is alone in A rooftop ... atmosphere., speaking" (run 194)
     place = (setting or DEFAULT_SETTING).strip().rstrip(".")
     cam = CAMERAS.get(cut.get("camera") or "locked", CAMERAS["locked"])
+    if motion_key in ("zoom", "shake"):
+        # These legacy choices describe the camera, not a second movement of the actor.
+        base_camera = "" if (cut.get("camera") or "locked") == "locked" else cam[0] + " "
+        cam = (base_camera + motion_phrase, cam[1])
+        motion_phrase = ""
     if photo_frame:
         # "원본 사진으로 바로": the first frame is the bare photo (plain backdrop). Describing the cafe
         # and a wide shot made LTX hard-cut from the photo to a cafe scene halfway through the clip.
@@ -522,9 +690,11 @@ def prompt_parts(cut: dict, cast: dict | None, character: dict | None, setting: 
         shot_phrase = "shot that keeps exactly the framing of the first frame"
         framing, two = "medium", False
 
+    # 2026-11-04 (user: "립싱크 조금더 신경 써주는 프롬포트로"): the language, and the lips AND jaw shaping each
+    # syllable, said here, on the action line and on the audio line (was: "lips moving in exact time with the voice")
     speaks = (
-        f"{subject} speaks one short line out loud, lips moving in exact time with the voice in the audio and "
-        f"closing the moment it stops"
+        f"{subject} starts speaking with the recorded voice. The lips and jaw form each syllable at its natural "
+        f"pace. The mouth relaxes during pauses and comes to rest at the end of the line"
         if line else
         f"{subject} says nothing and reacts with the face only, mouth closed"
     )
@@ -540,14 +710,18 @@ def prompt_parts(cut: dict, cast: dict | None, character: dict | None, setting: 
         cast2 = db.get_follow_cast(cut["cast_id2"]) if cut.get("cast_id2") else None
         ch2 = db.get_character(cast2["character_id"]) if cast2 and cast2.get("character_id") else None
         kind = lambda ch: {"male": "man", "female": "woman"}.get((ch or {}).get("gender"), "person")  # noqa: E731
-        listener = f"the {kind(ch2)}" if kind(ch2) != kind(character) else "the friend"
+        speaker_side = "left" if side == "right" else "right"
+        pair_identity = (f"The {kind(character)} on screen-{speaker_side} wears {costume}. "
+                         f"The {kind(ch2)} on screen-{side} wears {costume_for(cast2)[0] or 'casual clothes'}. "
+                         "Each retains the face, hair, skin texture and proportions of the first frame.")
         paragraph = (
             f"A {dur}-second {shot_phrase} from a candid drama scene filmed on a cinema camera, showing two "
             f"people standing face to face in {place.split(':')[0]}: {_who(character)} and {_who(ch2)}. Both of "
             f"them stay in the frame from the first frame to the last, standing on the same spot and moving "
-            f"only their heads, faces and hands. {speaks}, looking at {listener} with the face turned enough "
-            f"that the mouth stays clearly visible. {listener.capitalize()} listens quietly with the mouth "
-            f"closed. The camera keeps both of them in the frame."
+            f"only their heads, faces and hands. The speaker stands on screen-{speaker_side} "
+            f"and meets the listener's eyes toward screen-{side}. {speaks}. "
+            f"The actor opposite holds that gaze and listens with relaxed, closed lips. Their faces are seen "
+            f"obliquely across the space between them. The camera holds both actors."
         )
     else:
         obj = {"he": "him", "she": "her"}.get(pron, "them")
@@ -561,15 +735,23 @@ def prompt_parts(cut: dict, cast: dict | None, character: dict | None, setting: 
             # LTX walk that friend through the frame (runs 132/133 cut 5, 2026-09-30) -- nobody is mentioned
             spot = re.sub(r"^(A|An|The)\b", lambda m: m.group(1).lower(), place.split(':')[0].split(",")[0].strip())
             spot = spot if spot.lower().startswith(("inside ", "in ", "at ", "on ")) else f"in {spot}"
-            where = f"{subject} is alone {spot}, speaking toward the {side} side"
-            eyes = f"the eyes look off-camera to the {side}"
+            # Describe the eyeline without casting another person. In 1093 a listener entered from
+            # the edge when the prompt explicitly described the off-screen conversation partner.
+            where = f"{subject} is the only person in view {spot} throughout this shot"
+            eyes = f"the eyes settle just past the {side} edge of the picture at eye level"
             if action and _GAZE.search(action):
-                eyes = "the eyes go wherever the action below says"
+                eyes = f"after the brief glance the eyes settle just past the {side} edge of the picture"
         else:
-            where = f"{subject} is in {place.split(':')[0]}, talking with a friend standing just off-screen to the {side}"
-            eyes = "the eyes glance at the friend standing just beside the camera"
+            where = (f"{subject} is the sole person in {place.split(':')[0]}, speaking toward someone off-camera on the "
+                     f"{side} side of the frame" if line else
+                     f"{subject} is the sole person in {place.split(':')[0]}, facing toward the {side} side of the frame")
+            # 2026-10-31 (user: "카메라를 계속 응시하는게 너무 어색함"): "toward the conversation partner beside the lens"
+            # read as the lens -- 14 of 32 single cuts of four runs looked straight into the camera
+            eyes = (f"the eyes look off-camera toward the {side} edge of the frame, at the person they talk to, and "
+                    f"never into the camera lens")
             if action and _GAZE.search(action):
-                eyes = "where the eyes go follows the action below, and between lines they come back to the friend"
+                eyes = (f"where the eyes go follows the action below, and between lines they come back to the {side} "
+                        f"edge of the frame, never into the camera lens")
         # the gesture said in the paragraph too, not only on the action line (test flag, 2026-10-06: gestures were
         # small in the gym run 189 with guide 0.5)
         # A silent cut said "While talking" too (run 194 cut 23). In a close-up, arm gestures filled the frame and
@@ -578,13 +760,18 @@ def prompt_parts(cut: dict, cast: dict | None, character: dict | None, setting: 
         lead = "While talking" if line else f"As {pron} reacts"
         how = ("shown with the head, face and shoulders while the hands stay low, below the bottom of the frame, so "
                "the face is never covered or blurred" if framing == "closeup" else "a clear, visible movement")
-        gesture = (f" {lead}, {pron} {action.rstrip('.')}, {how}."
+        # "While talking, she talks through a big grin" -- an action that already says talks/reacts stands alone
+        if re.match(r"(talks|reacts)\b", action):
+            lead_in = f" {subject} "
+        else:
+            lead_in = f" {lead}, {pron} "
+        gesture = (f"{lead_in}{action.rstrip('.')}, {how}."
                    if action and _tuning().get("action_in_paragraph") else "")
         paragraph = (
             f"A {dur}-second {shot_phrase} from a candid drama scene filmed on a cinema camera. {where}. {speaks}."
             f"{gesture} "
-            f"{subject} keeps the face turned mostly toward the camera, only slightly to the {side}, so the mouth "
-            f"stays clearly visible; {eyes}."
+            f"{subject} keeps the head turned toward the {side} side of the frame in a natural three-quarter view, so "
+            f"the whole mouth stays clearly visible; {eyes}. A small breath shifts the fabric at the shoulders."
             # Plain single cuts keep run 86 / video 24's wording exactly. Where a cut is held in place (wide single,
             # "몸 흔들기", a place the viewer chose, photo mode -- see _end_guide) one more sentence says so:
             # without it the friend walked into 6 of 9 wide shots (2026-09-30). Said as what happens; LTX
@@ -602,7 +789,8 @@ def prompt_parts(cut: dict, cast: dict | None, character: dict | None, setting: 
                  f"face and hands; ")
                 + (f"{pron} is alone in front of the same plain, empty studio backdrop as in the first frame, "
                    f"filling the frame exactly as in the first frame."
-                   if photo_frame else
+                   if photo_frame else "the rest of the frame holds the same location seen at the beginning."
+                   if alone else
                    f"{pron} is the only person near the camera, and everyone else stays small and far away in the "
                    f"background, never beside {obj}."))) if (hold or photo_frame) else "")
         )
@@ -611,16 +799,19 @@ def prompt_parts(cut: dict, cast: dict | None, character: dict | None, setting: 
         ("paragraph", "장면 설명", "LTX는 먼저 짧은 문단으로 전체 그림을 받습니다. 누가·어디서·무엇을 하는지 한 번에 적습니다.",
          paragraph),
         ("scene", "scene (장소)", "장소를 한 줄로. 모든 컷에 같은 문장을 써야 배경이 이어집니다.",
-         f"scene: {place}, shallow depth of field" + (", no cut to another place" if photo_frame else "")),
+         f"scene: {place}. The layout, light direction and exposure hold across the cut. As a cheek turns, "
+         "the same ambient light rolls over its natural skin texture and catches individual strands of hair."),
         ("character", "character (인물)", "얼굴은 넣어 주는 사진이 정하고, 여기에는 머리·옷차림을 적습니다.",
          # "원본 사진으로 바로": the photo decides the look. Describing the role's outfit here made LTX hard-cut
          # to a different person who matched it (4 of 8 cuts, 2026-09-30).
-         "character: the same person as in the first frame, with exactly the same face, hair and clothes"
-         if photo_frame else
-         f"character: {_who(character)}, {costume}" + (", and the friend standing with them in the frame" if two else "")),
+         "character: the exact same person as in the first frame, with exactly the same face, hair and clothes"
+         if photo_frame else "character: " + pair_identity if two else
+         f"character: the same face, proportions, skin tone and hair as in the first frame, "
+         f"{_who(character, keep_hair=True) if own_hair else _who_no_hair(_who(character))}; wearing {costume}"),
         ("action", "action (행동)", "몸짓·표정·말투를 한 줄로. 한 컷에는 움직임 하나만 넣어야 자연스럽습니다.",
          "action: " + ", ".join(x for x in [
-             "mouth opening and closing clearly with every syllable" if line and not _pin_end_wide(framing) else "",
+             ("lips and jaw clearly shaping every syllable in time with the voice, the mouth opening on the vowels "
+              "and the lips pressing together on the closed sounds") if line and not _pin_end_wide(framing) else ("mouth gently closed, subtle natural facial reaction only" if not line else ""),
              (action.rstrip(".") + (" while staying on the same spot" if two else "")) if action
              else "one small natural movement only",
              tone_phrase.replace("with a ", "").replace("in a ", "").replace("in an ", "").strip() if tone_phrase else "",
@@ -631,8 +822,10 @@ def prompt_parts(cut: dict, cast: dict | None, character: dict | None, setting: 
              "the movement is smooth and continuous from start to end, no sudden jumps" if two else "",
          ] if x)),
         ("audio", "audio (소리·립싱크)", "입 모양은 함께 넣는 음성 파일이 맞춥니다. 대사 글자를 프롬프트에 적으면 AI가 자막으로 그려 버립니다.",
-         "audio: one voice speaking; the lips follow that voice exactly and stay closed when it stops"
-         + (", the other person stays silent" if two else "")),
+         ("audio: the speaker follows the timing of the supplied voice, including its pauses"
+          + (f". Only the mouth on screen-{speaker_side} shapes the syllables. The actor on screen-{side} listens"
+             if two else ""))
+         if line else "audio: a quiet reaction shot, lips at rest throughout"),
         ("camera", "camera (카메라)", "원본 컷의 카메라 움직임을 재서 같은 값을 적습니다.",
          "camera: " + cam[0].replace("Camera: ", "").rstrip(".") + f", {shot_phrase}"
          + (", both people in the frame for the whole shot" if two else "")),
@@ -648,6 +841,8 @@ def join_prompt(parts: list[dict]) -> str:
     """
     by_key = {p["key"]: p["text"] for p in parts}
     head = by_key.pop("paragraph", "")
+    if "performance" in by_key:
+        head += " " + by_key.pop("performance")
     body = "\n".join(by_key[k] for k in ("scene", "character", "action", "audio", "camera") if k in by_key)
     extra = "\n".join(v for k, v in by_key.items() if k not in ("scene", "character", "action", "audio", "camera"))
     out = head + "\n\n" + body + ("\n" + extra if extra else "")
@@ -718,6 +913,27 @@ def face_tile(character: dict) -> Path:
     The headshot itself is made in a plain grey t-shirt, and on 2026-09-22 that grey shirt came back in
     the stills instead of the costume's black one (and a long-haired headshot beat a "bob haircut"
     costume). What the still should copy is the face only, so that is all it is shown."""
+    photo = MEDIA_DIR / character["image_path"]
+    measured = photo.with_suffix(".facebox.json")
+    if measured.is_file():
+        # The catalog portraits have a measured face. Take those actual pixels into the
+        # costume shot; a second passport-style generation can smooth the skin and reshape the jaw.
+        dest = FOLLOW_DIR / "faces" / f"char{character['id']}_{photo.stem}_native.png"
+        if dest.exists():
+            return dest
+        x, y, w, h = json.loads(measured.read_text(encoding="utf-8"))
+        with Image.open(photo) as source:
+            box = (max(0, round(x - .12*w)), max(0, round(y - .28*h)),
+                   min(source.width, round(x + 1.12*w)), min(source.height, round(y + 1.07*h)))
+            image = source.convert("RGB").crop(box)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_name(f"{dest.stem}_{uuid4().hex}.png")
+        try:
+            image.save(tmp)
+            tmp.replace(dest)
+        finally:
+            tmp.unlink(missing_ok=True)
+        return dest
     head = face_reference(character)
     dest = head.with_name(f"{head.stem}_tile.png")
     if not dest.exists():
@@ -747,6 +963,31 @@ _STEP_BACK_PROMPT = (
     "the foreground, no copies. Same lighting, same gaze direction, not looking at the camera, no text.")
 
 
+def _still_graph(graph: dict) -> dict:
+    """data/render_tuning.json "still_ref_mp" (e.g. 0.5): the three reference pictures of a picture job go in at that
+    size instead of 1 MP each (read on every job, no restart). Test 2026-10-16 (run 246, same person, place, prompt
+    and seed): ~29 s per picture job at 1 MP, 18.6 s at 0.5 MP, 12.3 s at 0.3 MP; to the eye the face at 0.5 was the
+    same, at 0.3 a little less like the photo (media/_speedtest). Off (1 MP) unless set."""
+    mp = float(_tuning().get("still_ref_mp") or 1.0)
+    enc = graph.get("170:151", {}).get("inputs", {})
+    if mp >= 1.0 or "vae" not in enc:
+        return graph
+    g = copy.deepcopy(graph)
+    for e in ("170:151", "170:149"):
+        g[e]["inputs"].pop("vae", None)  # the encoder then only shows the pictures to the text model (384 px)
+    for i, key in enumerate(("image1", "image2", "image3")):
+        g[f"ref{i}s"] = {"class_type": "ImageScaleToTotalPixels", "inputs": {
+            "image": enc[key], "upscale_method": "area", "megapixels": mp, "resolution_steps": 8}}
+        g[f"ref{i}e"] = {"class_type": "VAEEncode", "inputs": {"pixels": [f"ref{i}s", 0], "vae": ["170:146", 0]}}
+    for e, method, tag in (("170:151", "170:148", "p"), ("170:149", "170:147", "n")):
+        prev = [e, 0]
+        for i in range(3):  # same order as the encoder's own reference latents: Picture 1, 2, 3
+            g[f"ref{i}{tag}"] = {"class_type": "ReferenceLatent", "inputs": {"conditioning": prev, "latent": [f"ref{i}e", 0]}}
+            prev = [f"ref{i}{tag}", 0]
+        g[method]["inputs"]["conditioning"] = prev
+    return g
+
+
 def _qwen_edit(src: Path, prompt: str, dest: Path, seed: int | None = None) -> Path:
     """One Qwen edit of a finished 16:9 still (the still is image1, 2 and 3)."""
     name = comfy_client.copy_to_comfy_input(src)
@@ -761,12 +1002,25 @@ def _qwen_edit(src: Path, prompt: str, dest: Path, seed: int | None = None) -> P
     graph["900"] = {"class_type": "LoadImage", "inputs": {"image": comfy_client.copy_to_comfy_input(_wide_canvas())}}
     graph["901"] = {"class_type": "FluxKontextImageScale", "inputs": {"image": ["900", 0]}}
     graph["170:156"]["inputs"]["pixels"] = ["901", 0]
-    outputs = comfy_client.run_prompt_and_wait(graph, timeout=600, poll_interval=2)
+    outputs = comfy_client.run_prompt_and_wait(_still_graph(graph), timeout=600, poll_interval=2)
     comfy_client.save_output_to(outputs, dest, media_keys=["images", "image"])
     return dest
 
 
 def _foreground_people(img: Path, free: bool = True) -> dict | None:
+    """_foreground_people_once, asked a second time on an empty card when gemma gave no answer. Ollama answers 500
+    ("error loading model") when it cannot load next to a model still on the card -- 31 of 65 calls on 2026-10-19 --
+    and an unanswered check counts as a pass: that let two-person pictures through."""
+    seen = _foreground_people_once(img, free)
+    if seen is None:
+        with comfy_client.gpu_turn():
+            comfy_client.free_vram(force=True)
+            seen = _foreground_people_once(img, False)
+        comfy_client.trace("check", 0.0, "gemma asked again: " + ("answered" if seen else "NO ANSWER"))
+    return seen
+
+
+def _foreground_people_once(img: Path, free: bool = True) -> dict | None:
     """What gemma sees in a still: {"people": close to the camera, "twice": same person twice, "eyes": both
     eyes of the main person visible (False = side profile / turned away)}; None when it gave no answer.
     People count read correctly on 6 of 6 test stills, the profile on 1 of 1 (2026-09-30)."""
@@ -801,17 +1055,136 @@ def _foreground_people(img: Path, free: bool = True) -> dict | None:
                       "digital noise or a face broken into pieces; false for a normal clean photo, even if the "
                       "background is blurred), \"head_turn\": \"frontal\"|\"three-quarter\"|\"profile\" (main "
                       "person; frontal = the face points straight at the camera, both cheeks equally visible; "
-                      "three-quarter = clearly turned to one side, one cheek more visible; profile = side view)}",
+                      "three-quarter = clearly turned to one side, one cheek more visible; profile = side view), "
+                      # asked here too, so a close-up cut from this still needs no gemma of its own (_face_center
+                      # loaded gemma again between two video jobs, 2026-10-16)
+                      "\"face_center_x\": <horizontal position of the CENTER of the main person's face, as a percent "
+                      "of the image width from the LEFT edge, 0-100>, \"face_center_y\": <vertical position, percent "
+                      "of the image height from the TOP, 0-100>}",
             "images": [base64.b64encode(img.read_bytes()).decode()]})
         data = json.loads(r.json().get("response", "{}"))
+        try:
+            face = (min(0.9, max(0.1, float(data["face_center_x"]) / 100)),
+                    min(0.8, max(0.1, float(data["face_center_y"]) / 100)))
+        except (KeyError, TypeError, ValueError):
+            face = None
         return {"people": int(data.get("foreground_people")), "twice": bool(data.get("same_person_twice")),
                 "eyes": bool(data.get("both_eyes_visible", True)),
                 "camera": bool(data.get("looking_into_camera", False)),
                 "near": bool(data.get("other_person_near", False)),
                 "broken": bool(data.get("image_broken", False)),
-                "turn": str(data.get("head_turn", "three-quarter"))}
+                "turn": str(data.get("head_turn", "three-quarter")), "face": face}
     except Exception:  # noqa: BLE001 - no answer: keep the picture rather than fail the cut
         return None
+
+
+def _face_file(img: Path) -> Path:
+    return img.with_name(f"{img.stem}.face.json")
+
+
+def _keep_face(img: Path, seen: dict | None) -> None:
+    """Remember where the face is in a finished still (read by _face_center)."""
+    if seen and seen.get("face"):
+        try:
+            _face_file(img).write_text(json.dumps({"x": seen["face"][0], "y": seen["face"][1]}), encoding="utf-8")
+        except OSError:
+            pass
+
+
+def _measure_face(img: Path):
+    try:
+        result = subprocess.run([str(COMFYUI_PYTHON), "-I", str(Path(__file__).with_name("gaze_worker.py")),
+                                 "--center", str(img)], capture_output=True, text=True, check=True, timeout=30,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        center = json.loads(result.stdout)
+        if center and all(0 < value < 1 for value in center):
+            target = _face_file(img)
+            tmp = target.with_name(f"{target.name}.{uuid4().hex}.tmp")
+            try:
+                tmp.write_text(json.dumps({"x": center[0], "y": center[1], "measured": True}), encoding="utf-8")
+                tmp.replace(target)
+            finally:
+                tmp.unlink(missing_ok=True)
+            return tuple(center)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def _copy_still(src: Path, dest: Path) -> None:
+    """Copy a still with its face position, check result and facing side, if known."""
+    files = [(side(src), side(dest)) for side in (_face_file, _verdict_file, _side_file)]
+    # A regenerated picture may reuse an old filename. Its unknown gaze/face count
+    # must not inherit the previous image's approval. Preserve metadata for exact copies.
+    if any(not source.exists() and target.exists() for source, target in files):
+        if not dest.is_file() or src.read_bytes() != dest.read_bytes():
+            for source, target in files:
+                if not source.exists():
+                    target.unlink(missing_ok=True)
+    for source, target in files + [(src, dest)]:
+        if source != src and not source.is_file():
+            continue
+        temp = target.with_name(f"{target.name}.{uuid4().hex}.tmp")
+        try:
+            shutil.copyfile(source, temp)
+            temp.replace(target)
+        finally:
+            temp.unlink(missing_ok=True)
+
+
+# What gemma saw in a single-person still, kept next to it (2026-10-22, test S17): a still showing role B twice reached
+# LTX through a path that never looked at it (a wide shot derived from an unchecked medium picture, then shared), and
+# every later run with that person and place reused it. Every single-person still is now checked once before LTX.
+def _verdict_file(img: Path) -> Path:
+    return img.with_name(f"{img.stem}.seen.json")
+
+
+def _keep_verdict(img: Path, seen: dict | None) -> None:
+    if seen:
+        try:
+            _verdict_file(img).write_text(json.dumps({"alone": seen["people"] == 1 and not seen["twice"],
+                                                      "people": seen["people"], "twice": seen["twice"]}), encoding="utf-8")
+        except OSError:
+            pass
+
+
+def _still_alone(img: Path) -> bool | None:
+    """Exactly one person, once? From the kept check result; gemma once for a still never checked. None = unknown."""
+    try:
+        return bool(json.loads(_verdict_file(img).read_text(encoding="utf-8"))["alone"])
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    # Project copies and shared PNGs often have identical pixels but only the
+    # first file retained the verdict. Only consult byte-matched positive checks.
+    evidence = None
+    try:
+        digest = hashlib.sha256(img.read_bytes()).hexdigest()
+        evidence = _SHARED_STILLS / "_single_checks_v1" / (digest + ".json")
+        result = json.loads(evidence.read_text(encoding="utf-8"))
+        if result == {"sha256": digest, "single": True}:
+            _keep_verdict(img, {"people": 1, "twice": False})
+            return True
+    except (OSError, ValueError, TypeError):
+        pass
+    try:
+        seen = _foreground_people(img)
+    except Exception:  # noqa: BLE001
+        seen = None
+    _keep_verdict(img, seen)
+    if (evidence is not None and seen and seen["people"] == 1 and not seen["twice"]
+            and not seen.get("near") and not seen.get("broken")):
+        try:
+            if hashlib.sha256(img.read_bytes()).hexdigest() == digest:
+                evidence.parent.mkdir(parents=True, exist_ok=True)
+                tmp = evidence.with_name(f"{evidence.name}.{uuid4().hex}.tmp")
+                try:
+                    tmp.write_text(json.dumps({"sha256": digest, "single": True}), encoding="utf-8")
+                    tmp.replace(evidence)
+                finally:
+                    tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+    return (seen["people"] == 1 and not seen["twice"]) if seen else None
 
 
 _STILL_TRIES = 4
@@ -874,9 +1247,8 @@ def _draw_checked(graph: dict, dest: Path, people: int) -> dict | None:
     still is looked at. Stills are cached per person + place, so this is paid once."""
     seed = graph["170:169"]["inputs"]["seed"]
     best = None  # (score, path, seen)
-    # straight after an LTX job the first Qwen still died with cudaErrorMemoryAllocation and ComfyUI hung until it
-    # was killed (2026-10-01 23:19); hand ComfyUI an empty card before switching to Qwen
-    comfy_client.free_vram()
+    # the card is emptied at the video -> picture switch by comfy_client._run_locked (cudaErrorMemoryAllocation,
+    # 2026-10-01): freeing here, before this thread had its turn, took the video model from a running render
 
     def consider(path: Path, seen: dict | None) -> int:
         nonlocal best
@@ -890,12 +1262,14 @@ def _draw_checked(graph: dict, dest: Path, people: int) -> dict | None:
         return score
 
     def check_all(paths: list[Path]) -> bool:
-        """gemma looks at a batch; True as soon as one is perfect (the rest are dropped unchecked)."""
-        for i, p in enumerate(paths):
-            if consider(p, _foreground_people(p)) >= _STILL_FULL_SCORE:
-                for rest in paths[i + 1:]:
-                    rest.unlink(missing_ok=True)
-                return True
+        """gemma looks at a batch; True as soon as one is perfect (the rest are dropped unchecked). The whole batch
+        in one turn on the card, gemma loaded once (gemma_turn frees ComfyUI the first time)."""
+        with comfy_client.gpu_turn():
+            for i, p in enumerate(paths):
+                if consider(p, _foreground_people(p, free=False)) >= _STILL_FULL_SCORE:
+                    for rest in paths[i + 1:]:
+                        rest.unlink(missing_ok=True)
+                    return True
         return False
 
     # Drawn two at a time, then both checked: every gemma check pushes the 20 GB Qwen model off the card and the
@@ -925,7 +1299,7 @@ def _draw_checked(graph: dict, dest: Path, people: int) -> dict | None:
         batch = []
         for _ in range(size):
             graph["170:169"]["inputs"]["seed"] = (seed + attempt * 7919) % 2 ** 48
-            outputs = comfy_client.run_prompt_and_wait(graph, timeout=600, poll_interval=2)
+            outputs = comfy_client.run_prompt_and_wait(_still_graph(graph), timeout=600, poll_interval=2)
             tmp = dest.with_name(f"{dest.stem}_try{attempt}_{tag}.png")
             comfy_client.save_output_to(outputs, tmp, media_keys=["images", "image"])
             batch.append(tmp)
@@ -949,6 +1323,7 @@ def _draw_checked(graph: dict, dest: Path, people: int) -> dict | None:
             best[1].unlink(missing_ok=True)
             return None
         best[1].replace(dest)
+        _keep_face(dest, best[2])
     return best[2]
 
 
@@ -987,14 +1362,15 @@ def _draw_many(items: list[dict], progress=None, note=None, cancelled=None) -> N
     def check(made: list) -> None:
         if not made:
             return
-        comfy_client.free_vram()  # the picture model out once, gemma in once
-        for it, path in made:
-            consider(it, path, _foreground_people(path, free=False))
+        # the picture model out once, gemma in once -- and all checks of the round in ONE turn on the card: one turn
+        # each let a render's video jobs in between, and the video model and gemma swapped for every check (run 242)
+        with comfy_client.gpu_turn():
+            for it, path in made:
+                consider(it, path, _foreground_people(path, free=False))
 
     for it in items:
         it.update(best=None, done=False, tries=0, fixes=0, alone=0, tag=uuid4().hex[:6],
                   seed0=it["graph"]["170:169"]["inputs"]["seed"])
-    comfy_client.free_vram()
     # Each round: every picture job of the round with the picture model loaded once (new drawings for wrong
     # pictures AND head-and-eyes fixes together), then all checks with gemma loaded once. Drawings and fixes used to
     # be separate rounds -> 6 picture jobs + 4 model swaps for 3 people in a new place (8 min, 2026-10-06). At most
@@ -1014,7 +1390,10 @@ def _draw_many(items: list[dict], progress=None, note=None, cancelled=None) -> N
         waited[0] += time.time() - t0
 
     stop = False  # the run moved on (another place / person picked): leave the rest undrawn
-    for _round in range(3):
+    # 4 rounds (was 3) and 2 "remove the other person" edits (was 1): a single still with a second person in it was kept
+    # as "the best there was" and LTX then showed two people for the whole cut (run 276 cuts 4/8, 2026-10-19). Only a
+    # still that is still wrong pays for the extra round.
+    for _round in range(4):
         if cancelled and cancelled():
             stop = True
             break
@@ -1025,7 +1404,7 @@ def _draw_many(items: list[dict], progress=None, note=None, cancelled=None) -> N
             if it["best"] is not None and gaze_only(it):
                 if it["fixes"] < 2:
                     work.append(("fix", it))
-            elif it["best"] is not None and extra_person(it) and it["alone"] < 1:
+            elif it["best"] is not None and extra_person(it) and it["alone"] < 2:
                 work.append(("alone", it))
             elif it["tries"] < _STILL_TRIES:
                 work.append(("draw", it))
@@ -1044,7 +1423,7 @@ def _draw_many(items: list[dict], progress=None, note=None, cancelled=None) -> N
             if kind == "draw":
                 g = it["graph"]
                 g["170:169"]["inputs"]["seed"] = (it["seed0"] + it["tries"] * 7919) % 2 ** 48
-                outputs = comfy_client.run_prompt_and_wait(g, timeout=600, poll_interval=2)
+                outputs = comfy_client.run_prompt_and_wait(_still_graph(g), timeout=600, poll_interval=2)
                 tmp = it["dest"].with_name(f"{it['dest'].stem}_try{it['tries']}_{it['tag']}.png")
                 comfy_client.save_output_to(outputs, tmp, media_keys=["images", "image"])
                 it["tries"] += 1
@@ -1078,6 +1457,8 @@ def _draw_many(items: list[dict], progress=None, note=None, cancelled=None) -> N
                 b[1].unlink(missing_ok=True)
             else:
                 b[1].replace(it["dest"])
+                _keep_face(it["dest"], b[2])
+                _keep_verdict(it["dest"], b[2])
         it["finish"](b[2])
 
 
@@ -1131,19 +1512,27 @@ def _who_key(cast: dict) -> str:
     """Which person in which outfit a cached still shows. The close-up / wide / two-person stills were
     cached by role id only, so after a role was recast (or someone uploaded their own photo) those
     cuts kept showing the previous person (found 2026-09-22)."""
-    costume = hashlib.md5((cast.get("costume") or "").encode("utf-8")).hexdigest()[:6]
+    look, own_hair = costume_for(cast)  # the outfit actually drawn (own hair: a new key, old pictures are not reused)
+    # the person's photo too: the library portraits were redrawn as unretouched photos (2026-11-04) and a still made
+    # from the old photo must not stand in for the new one
+    ch = db.get_character(cast["character_id"]) if cast.get("character_id") else None
+    photo = Path((ch or {}).get("image_path") or "").stem
+    costume = hashlib.md5((look + ("|own-hair" if own_hair else "") + (f"|{photo}" if photo else ""))
+                          .encode("utf-8")).hexdigest()[:6]
     return f"c{cast.get('character_id') or 0}{costume}"
 
 
 _SHARED_STILLS = FOLLOW_DIR / "_stills"
 # bump when a still prompt changes, so old shared stills are not reused. 2026-09-22b: face almost frontal --
 # a head turned 45 degrees (run 86, role C) kept its mouth in profile and the lips barely moved in the video
-_STILL_VERSION = "2026-10-01-gaze4"
-_BG_STILL_VERSION = "2026-10-05-face3"
+# 2026-11-04-real1: unretouched-photo wording (still_prompt), with the redrawn places and portraits
+_STILL_VERSION = "2026-11-04-dialogue3"
+_BG_STILL_VERSION = "2026-11-05-location5"
+_PLATE_EDGE_VERSION = "ambient-edge1"
 
 
 def shared_still_key(cast: dict, project: dict, framing: str = "medium") -> str:
-    return _shared_still(f"s{_who_key(cast)}_{_shot_key(framing)}", project).stem
+    return _shared_still(f"s{_who_key(cast)}_{_shot_key(framing, project)}", project).stem
 
 
 def _remember_still(shared: Path) -> None:
@@ -1166,12 +1555,17 @@ def _place_key(project: dict) -> str:
     place = f"{project.get('setting') or ''}|{project.get('background_id') or 0}|{_STILL_VERSION}"
     if project.get("background_id"):
         place += f"|{_BG_STILL_VERSION}"  # only places from a photo changed: the cafe's stills stay valid
+        if _still_mode() == "composite":
+            place += f"|{_PLATE_EDGE_VERSION}"
+        if project.get("mirror_actor"):
+            place += "|mirror-actor"
     return hashlib.md5(place.encode('utf-8')).hexdigest()[:8]
 
 
 def _derive_shots(project: dict) -> bool:
-    """A place from a background photo (the viewer's own or a picked one): draw one picture per person only."""
-    return bool(project.get("background_id")) and bool(project.get("use_still", 1)) and not project.get("match_reference")
+    """Always derive closeup and wide from the single medium still per person so the character's face,
+    outfit, and lighting remain 100% consistent across every cut and framing, without redrawing stills."""
+    return bool(project.get("use_still", 1)) and not project.get("match_reference")
 
 
 def ensure_still(project: dict, cast: dict, framing: str = "medium", plan: list | None = None) -> Path:
@@ -1181,25 +1575,346 @@ def ensure_still(project: dict, cast: dict, framing: str = "medium", plan: list 
     # Every shot size is cached by person + outfit + shot + place/still-version. The medium one used to be
     # trusted from cast.still_path alone: a run copied the preset's path and kept the preset's OLD picture
     # after the still wording changed (run 131 medium cuts, 2026-09-30).
-    dest = project_dir(project["id"]) / (f"still_cast{cast['id']}_{_who_key(cast)}_{_shot_key(framing)}"
-                                         f"_{_place_key(project)}.png")
+    dest = _still_dest(project, cast, framing)
     if dest.exists():
         if framing == "medium" and cast.get("still_path") != rel(dest):
             db.update_follow_cast(cast["id"], still_path=rel(dest))
         return dest
-    if plan is None:
-        with _still_lock(f"s{_who_key(cast)}_{_shot_key(framing)}_{_place_key(project)}"):
+    shared = _shared_still(f"s{_who_key(cast)}_{_shot_key(framing, project)}", project)
+    if plan is None and not shared.exists():
+        # A background worker must not own a still lock while yielding the GPU to a render
+        # which needs the same still. Acquire the reentrant GPU turn first, then recheck the files.
+        with comfy_client.gpu_turn("still"):
             return _ensure_still(project, cast, framing, None, dest)
     return _ensure_still(project, cast, framing, plan, dest)
 
 
 _LOCKS_GUARD = threading.Lock()
-_LOCKS: dict[str, threading.Lock] = {}
 
 
-def _still_lock(key: str) -> threading.Lock:
-    with _LOCKS_GUARD:
-        return _LOCKS.setdefault(key, threading.Lock())
+# ---------------------------------------------------------------- 합성 모드 (still_mode "composite", 2026-10-16)
+# The user: "draw the people once and put them into each place". Measured on run 242's people and places: a normal
+# drawing ~30 s + a head/eye fix ~30 s + checks per person per place; the person cut out once (an edit that puts them
+# on a green screen, keyed out) and then pasted into the place with ONE light-matching edit of one reference picture:
+# 14 s per place. Drawing two pictures in one job was no help (25.6 s for one, 71.2 s for two). The first place of a
+# person is still drawn and checked as before; every later place reuses that person (same face, outfit and pose).
+_CUTOUT_VERSION = "dialogue3"  # cut the current costumed actor, not a pose from an older set
+_SCREEN_PROMPT = (
+    "Keep this exact photo of the same person: exactly the same face, identity, hair, clothes, pose, framing and "
+    "size. Replace the whole background behind the person with a flat, even, pure {color} studio backdrop "
+    "({hex}), no shadows on it, nothing else in the picture: remove every other person or part of one (an arm, a "
+    "hand, a shoulder at the edge), and every table, chair, cup or other object.")
+_BLEND_PROMPT = (
+    "Keep this exact photo: the same person with exactly the same face, identity, hair, clothes, pose, position and "
+    "size, and the same place. Make the person look naturally photographed in this place: match the light "
+    "direction, color temperature, brightness and shadows of the room on the person and blend the edges. Nobody "
+    "else is added.")
+_GREENISH = re.compile(r"green|olive|khaki|mint|teal|lime|emerald|초록|녹색|연두|카키|민트", re.I)
+
+
+def _still_mode() -> str:
+    return str(_tuning().get("still_mode") or "draw")
+
+
+def _qwen_edit1(src: Path, prompt: str, dest: Path, seed: int) -> Path:
+    """A Qwen edit with the picture as the ONLY reference (half the time of _qwen_edit's three copies)."""
+    graph = copy.deepcopy(_COMPOSE_TEMPLATE)
+    graph["41"]["inputs"]["image"] = comfy_client.copy_to_comfy_input(src)
+    for enc in ("170:151", "170:149"):
+        graph[enc]["inputs"].pop("image2", None)
+        graph[enc]["inputs"].pop("image3", None)
+    graph["170:151"]["inputs"]["prompt"] = prompt
+    graph["170:149"]["inputs"]["prompt"] = _STILL_NEGATIVE
+    graph["170:169"]["inputs"]["seed"] = seed
+    graph["170:168"]["inputs"]["value"] = True
+    graph["900"] = {"class_type": "LoadImage", "inputs": {"image": comfy_client.copy_to_comfy_input(_wide_canvas())}}
+    graph["901"] = {"class_type": "FluxKontextImageScale", "inputs": {"image": ["900", 0]}}
+    graph["170:156"]["inputs"]["pixels"] = ["901", 0]
+    outputs = comfy_client.run_prompt_and_wait(graph, timeout=600, poll_interval=2)
+    comfy_client.save_output_to(outputs, dest, media_keys=["images", "image"])
+    return dest
+
+
+def _key_out(screen: Path, color: str) -> Image.Image | None:
+    """The person from a green / blue screen picture, as RGBA; None when the keying does not look like one person."""
+    from PIL import ImageChops, ImageMath
+    r, g, b = Image.open(screen).convert("RGB").split()
+    key, o1, o2 = (g, r, b) if color == "green" else (b, r, g)
+    others = ImageChops.lighter(o1, o2)
+    alpha = ImageMath.lambda_eval(lambda a: a["convert"](255 - (a["k"] - a["o"] - 40) * 4, "L"), k=key, o=others)
+    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+    # a dull screen (Qwen drew grey-green, not #00FF00) keyed only part-way: the backdrop stayed ~20 % opaque and tinted
+    # every place it was pasted into (14 of 36 cut-outs, 2026-10-31). Whatever the backdrop's level is goes to clear.
+    w, h = alpha.size
+    haze = sorted(alpha.crop((0, 0, w, max(1, h // 20))).getdata())[w * max(1, h // 20) // 2]  # median of the top band
+    if haze > 8:
+        floor = min(200, haze * 2)
+        alpha = alpha.point(lambda v: 0 if v <= floor else min(255, (v - floor) * 255 // (255 - floor)))
+    cover = sum(i * n for i, n in enumerate(alpha.histogram())) / (255 * alpha.width * alpha.height)
+    if not 0.03 < cover < 0.8:
+        return None  # the screen was not drawn (or the person vanished): draw this place normally
+    key = ImageChops.darker(key, others.point(lambda v: min(255, v + 10)))  # no green / blue fringe on the edges
+    bands = {"r": r, "g": g, "b": b}
+    bands["g" if color == "green" else "b"] = key
+    out = Image.merge("RGB", (bands["r"], bands["g"], bands["b"])).convert("RGBA")
+    out.putalpha(alpha)
+    return out
+
+
+def _wears_glasses(character: dict | None) -> bool:
+    return bool(re.search(r"\bglasses\b|안경", (character or {}).get("description") or "", re.I))
+
+
+def _cutout_sources(cast: dict, project: dict):
+    """The stills to cut this person out of, best first: the preset's own place (drawn and checked there), then the
+    newest others -- each only if gemma sees exactly this one person in it. Test run 249: the newest still of role B
+    was a picture with a stranger next to him, and every place made from it showed both."""
+    who = _who_key(cast)
+    found = sorted(_SHARED_STILLS.glob(f"s{who}_{_shot_key('medium')}_*.png"),
+                   key=lambda p: p.stat().st_mtime, reverse=True)
+    t = db.get_follow_project(project["template_id"]) if project.get("template_id") else None
+    home = _shared_still(f"s{who}_{_shot_key('medium')}",
+                         {**project, "background_id": None, "setting": (t or {}).get("setting") or DEFAULT_SETTING})
+    if home in found:
+        found.remove(home)
+        found.insert(0, home)
+    for src in found[:4]:
+        with comfy_client.gpu_turn():  # not held while the caller makes the cut-out
+            seen = _foreground_people(src, free=False)
+        if seen and seen["people"] == 1 and not (seen["twice"] or seen["near"] or seen["broken"]):
+            if seen.get("face") and not _face_file(src).exists():
+                _keep_face(src, seen)
+            yield src
+
+
+def _cutout_alone(person: Image.Image, dest: Path) -> bool:
+    """The cut-out on plain grey shows this one person and nobody else. One default actor (c41a8348) was cut out with
+    the table and the arm of the person beside her: every place she was pasted into failed the stranger check ("near")
+    and all 7 of her ⭐ places were drawn instead -- each a made-up room (2026-10-31)."""
+    probe = dest.with_name(f"{dest.stem}_probe_{uuid4().hex[:6]}.png")
+    canvas = Image.new("RGBA", person.size, (128, 128, 128, 255))
+    canvas.alpha_composite(person)
+    canvas.convert("RGB").save(probe)
+    try:
+        with comfy_client.gpu_turn():
+            seen = _foreground_people(probe, free=False)
+    finally:
+        probe.unlink(missing_ok=True)
+    return bool(seen and seen["people"] == 1 and not (seen["twice"] or seen["near"] or seen["broken"]))
+
+
+def _cutout(cast: dict, project: dict) -> Path | None:
+    """This person in this outfit, cut out once (from a medium still already drawn of them) and kept. A cut-out that
+    is not this one person alone is not kept: the next still of them is tried (three at most)."""
+    who = _who_key(cast)
+    dest = _SHARED_STILLS / f"cut_{who}_{_CUTOUT_VERSION}.png"
+    if dest.exists():
+        return dest
+    with comfy_client.gpu_turn("cutout"):
+        if dest.exists():
+            return dest
+        template = db.get_follow_project(project["template_id"]) if project.get("template_id") else None
+        ensure_still({**project, "background_id": None, "setting": (template or {}).get("setting") or DEFAULT_SETTING},
+                     cast, "medium")
+        return _make_cutout(cast, project, dest)
+
+
+def _make_cutout(cast: dict, project: dict, dest: Path) -> Path | None:
+    """See _cutout. The first still (the preset's own place: the outfit as the admin set it) gets a second seed before
+    a later one is used -- a later still may be a drawing of another place with the jacket's colour shifted."""
+    who = _who_key(cast)
+    color = "blue" if _GREENISH.search(costume_for(cast)[0]) else "green"
+    prompt = _SCREEN_PROMPT.format(color=color, hex="#00FF00" if color == "green" else "#0000FF")
+    if _wears_glasses(db.get_character(cast["character_id"])):
+        prompt += " Keep the prescription glasses, including both clear lenses and the thin frames."
+    base = int(hashlib.sha256((who + (project.get("seed_salt") or "")).encode()).hexdigest()[:12], 16)
+    tries = 0
+    for n, src in enumerate(_cutout_sources(cast, project)):
+        for k in range(2 if n == 0 else 1):
+            if tries == 3:
+                return None
+            tries += 1
+            screen = dest.with_name(f"{dest.stem}_screen.png")
+            _qwen_edit1(src, prompt, screen, seed=(base + 7919 * k) % 2 ** 48)
+            person = _key_out(screen, color)
+            screen.unlink(missing_ok=True)
+            if person is None or not _cutout_alone(person, dest):
+                comfy_client.trace("still", 0.0, f"cut-out of {who} from {src.name} (seed {k}) not kept")
+                continue
+            candidate = dest.with_name(f"{dest.stem}_{uuid4().hex}.png")
+            try:
+                person.save(candidate)
+                if _measure_face(candidate):
+                    _copy_still(candidate, dest)
+                    return dest
+            finally:
+                candidate.unlink(missing_ok=True)
+                _face_file(candidate).unlink(missing_ok=True)
+    return None  # no clean still of this person yet: this place is drawn normally (and checked)
+
+
+def _cutout_ready(cast: dict) -> bool:
+    """A cut-out of this person exists or can be made from a still already drawn."""
+    who = _who_key(cast)
+    return ((_SHARED_STILLS / f"cut_{who}_{_CUTOUT_VERSION}.png").exists()
+            or any(_SHARED_STILLS.glob(f"s{who}_{_shot_key('medium')}_*.png")))
+
+
+def _location_actor(project: dict, cast: dict, bg: dict) -> tuple[Path, Path]:
+    """Relight the checked actor once in this room. Every camera angle and conversation uses that same face."""
+    cut = _cutout(cast, project)
+    if not cut:
+        raise ValueError("인물 한 명만 있는 합성용 사진을 확보하지 못했어요.")
+    root = (db.get_background(bg["parent_id"]) if bg.get("parent_id") else None) or bg
+    key = hashlib.sha256(f"{cut.name}|{root['image_path']}|{_BG_STILL_VERSION}".encode()).hexdigest()[:24]
+    dest = _SHARED_STILLS / f"lit_{key}.png"
+    if dest.exists():
+        return cut, dest
+    with comfy_client.gpu_turn("relight"):
+        if dest.exists():
+            return cut, dest
+        with Image.open(cut) as source, Image.open(MEDIA_DIR / root["image_path"]) as plate:
+            actor = source.convert("RGBA")
+            room = plate.convert("RGB").resize(actor.size, Image.LANCZOS)
+        alpha = actor.getchannel("A")
+        base = Image.composite(actor.convert("RGB"), room, alpha)
+        temp = dest.with_name(f"{dest.stem}_{uuid4().hex}.png")
+        edit = temp.with_suffix(".edit.png")
+        try:
+            base.save(temp)
+            _qwen_edit1(temp, _BLEND_PROMPT, edit, int(key[:12], 16))
+            with Image.open(edit) as result:
+                # Transfer only broad changes in lighting. A generated eyelid, mouth or hairline must
+                # never be painted over the actor. Limit the transfer at high-contrast silhouette edges.
+                blur = ImageFilter.GaussianBlur(max(8, actor.width // 48))
+                delta = ImageChops.subtract(result.convert("RGB").resize(actor.size).filter(blur),
+                                            base.filter(blur), offset=128)
+                delta = delta.point(lambda x: 128 + max(-32, min(32, round((x - 128) * .8))))
+                lit = ImageChops.add(actor.convert("RGB"), delta, offset=-128)
+            lit.putalpha(alpha)
+            lit.save(temp)
+            temp.replace(dest)
+        finally:
+            temp.unlink(missing_ok=True)
+            edit.unlink(missing_ok=True)
+    return cut, dest
+
+
+def _composite_still(project: dict, cast: dict, dest: Path, *, wide: bool = False) -> bool:
+    bg = db.get_background(project["background_id"]) if project.get("background_id") else None
+    if not bg:
+        return False
+    cut, layer = _location_actor(project, cast, bg)
+    with Image.open(layer) as src:
+        person = src.convert("RGBA")
+    face_x, face_y = _face_center(cut)
+    side = _still_side(cut)
+    facing = side or "right"
+    if project.get("mirror_actor"):
+        person = person.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        face_x = 1 - face_x
+        facing = "left" if facing == "right" else "right"
+    bounds = person.getchannel("A").getbbox()
+    shift = round(person.width * ((.38 if facing == "right" else .62) - face_x))
+    if bounds and (shift > 0 and bounds[0] > 0 or shift < 0 and bounds[2] < person.width):
+        shift = max(-bounds[0], min(person.width - bounds[2], shift))
+        placed = Image.new("RGBA", person.size)
+        placed.alpha_composite(person, (shift, 0))
+        person = placed
+        face_x += shift / person.width
+    with Image.open(MEDIA_DIR / bg["image_path"]) as source:
+        place = source.convert("RGB").resize(person.size, Image.LANCZOS)
+    x, y = 0, 0
+    if wide:
+        # Show more of the same plate. Anchor the bottom and any cropped shoulder at the frame edge.
+        w, h = place.size
+        bounds = person.getchannel("A").getbbox()
+        size = max(1, round(w * .80)), max(1, round(h * .80))
+        x = round((w - size[0]) * face_x)
+        if bounds and bounds[0] == 0:
+            x = 0
+        elif bounds and bounds[2] == w:
+            x = w - size[0]
+        y = h - size[1]
+        person = person.resize(size, Image.LANCZOS)
+        face_x, face_y = (x + face_x * size[0]) / w, (y + face_y * size[1]) / h
+    # Local reflected light on the *inside* of the silhouette. Do not feather alpha out
+    # onto the plate or grade the whole face; the room relight already deals with skin.
+    alpha = person.getchannel("A")
+    inner = ImageChops.subtract(alpha, alpha.filter(ImageFilter.MinFilter(5)))
+    local_light = place.crop((x, y, x + person.width, y + person.height)).filter(ImageFilter.GaussianBlur(5))
+    person = Image.composite(local_light, person.convert("RGB"), inner.point(lambda v: round(v * .15)))
+    place.paste(person, (x, y), alpha)
+    with _STILL_FILES:
+        place.save(dest)
+        _keep_face(dest, {"face": [face_x, face_y]})
+        # Only one checked cutout was pasted over the catalog's empty plate. For a custom
+        # unverified plate, let the detector check the finished photo.
+        if bg.get("recommended") or bg.get("source") == "angle":
+            _keep_verdict(dest, {"people": 1, "twice": False})
+        if side:
+            _side_file(dest).write_text(json.dumps({"version": 2, "side": facing}), encoding="utf-8")
+    return True
+
+
+def gaze_preview(project,cut,cast,want):
+    """A CPU-only composition using the selected costumed actor and the cut's actual plate."""
+    import io
+    from PIL import ImageOps
+    p=_cut_project(project,cut)
+    framing=cut.get("framing") or "medium"
+    bg=db.get_background(p["background_id"]) if p.get("background_id") else None
+    actor=_SHARED_STILLS/f"cut_{_who_key(cast)}_{_CUTOUT_VERSION}.png"
+    def side(path):
+        try: return json.loads(_side_file(path).read_text(encoding="utf-8")).get("side")
+        except (OSError,ValueError): return None
+    def output(img):
+        b=io.BytesIO();img.convert("RGB").resize((640,360),Image.LANCZOS).save(b,format="JPEG",quality=86);return b.getvalue()
+    if not bg:
+        # Original-location mode actually mirrors its single-actor still in _prepare_cut.
+        for src in (_still_dest(p,cast,framing),_shared_still(f"s{_who_key(cast)}_{_shot_key(framing,p)}",p),
+                    _shared_still(f"s{_who_key(cast)}_medium",p)):
+            if src.is_file() and side(src):
+                with Image.open(src) as im: return output(ImageOps.mirror(im) if side(src)!=want else im)
+        return None
+    if not actor.is_file() or not side(actor): return None
+    # Use the same cached, relit layer as the render when available, without starting the relight model.
+    root=(db.get_background(bg["parent_id"]) if bg.get("parent_id") else None) or bg
+    light=hashlib.sha256(f"{actor.name}|{root['image_path']}|{_BG_STILL_VERSION}".encode()).hexdigest()[:24]
+    layer=_SHARED_STILLS/f"lit_{light}.png"
+    with Image.open(layer if layer.is_file() else actor) as im: person=im.convert("RGBA").resize((640,360),Image.LANCZOS)
+    with Image.open(MEDIA_DIR/bg["image_path"]) as im: plate=im.convert("RGB").resize(person.size,Image.LANCZOS)
+    try:
+        anchor=json.loads(_face_file(actor).read_text(encoding="utf-8"));fx,fy=anchor['x'],anchor['y']
+    except (OSError,ValueError,KeyError): fx,fy=.5,.35
+    if side(actor)!=want: person=ImageOps.mirror(person);fx=1-fx
+    w,h=plate.size
+    scale=.80 if framing=="wide" else 1.
+    person=person.resize((round(w*scale),round(h*scale)),Image.LANCZOS)
+    x=round(w*(.38 if want=="right" else .62)-person.width*fx);y=h-person.height
+    plate.paste(person,(x,y),person.getchannel("A"));fx=(x+person.width*fx)/w
+    if framing=="closeup":
+        cw,ch=int(w*.66),int(h*.66);x=max(0,min(w-cw,int(w*fx)-cw//2));y=max(0,min(h-ch,int(h*fy-ch*.42)))
+        plate=plate.crop((x,y,x+cw,y+ch))
+    return output(plate)
+
+
+def _frame_single(medium: Path, dest: Path, framing: str) -> None:
+    if framing != "closeup":
+        _copy_still(medium, dest)
+        return
+    with Image.open(medium) as source:
+        im = source.convert("RGB")
+    w, h = im.size
+    cw, ch = int(w * .66), int(h * .66)
+    fx, fy = _face_center(medium)
+    x0 = max(0, min(w - cw, int(w * fx) - cw // 2))
+    y0 = max(0, min(h - ch, int(h * fy - ch * .42)))
+    im.crop((x0, y0, x0 + cw, y0 + ch)).resize((w, h), Image.LANCZOS).save(dest, compress_level=2)
+    _keep_face(dest, {"face": [(fx * w - x0) / cw, (fy * h - y0) / ch]})
+    for sidecar in (_side_file, _verdict_file):
+        if sidecar(medium).exists():
+            shutil.copyfile(sidecar(medium), sidecar(dest))
 
 
 def _ensure_still(project: dict, cast: dict, framing: str, plan: list | None, dest: Path) -> Path:
@@ -1208,9 +1923,9 @@ def _ensure_still(project: dict, cast: dict, framing: str, plan: list | None, de
     character = db.get_character(cast["character_id"]) if cast.get("character_id") else None
     if not character:
         raise ValueError(f"'{cast['label']}' 인물 사진을 먼저 고르세요")
-    shared = _shared_still(f"s{_who_key(cast)}_{_shot_key(framing)}", project)
+    shared = _shared_still(f"s{_who_key(cast)}_{_shot_key(framing, project)}", project)
     if shared.exists():
-        shutil.copy(shared, dest)
+        _copy_still(shared, dest)
         if framing == "medium":
             db.update_follow_cast(cast["id"], still_path=rel(dest))
         return dest
@@ -1221,21 +1936,32 @@ def _ensure_still(project: dict, cast: dict, framing: str, plan: list | None, de
         # every person was drawn 2-3 times (wide, medium, close-up), 1-4 min each. Now only the medium picture is
         # drawn; the close-up is cut from it and wide cuts use it as it is. Twins came almost only from wide drawings.
         medium = ensure_still(project, cast, "medium")
-        im = Image.open(medium).convert("RGB")
-        if framing == "closeup":
-            w, h = im.size
-            cw, ch = int(w * 0.66), int(h * 0.66)
-            # around the face: a fixed spot (40 % from the left) cut E's face in half where Qwen had drawn him right
-            # of center (30 s classroom run 199 cut 21); gemma's face position was on the face in 6 of 6 stills
-            fx, fy = _face_center(medium)
-            x0 = max(0, min(w - cw, int(w * fx) - cw // 2))
-            y0 = max(0, min(h - ch, int(h * fy - ch * 0.42)))
-            im = im.crop((x0, y0, x0 + cw, y0 + ch)).resize((w, h), Image.LANCZOS)
+        alone = _still_alone(medium)
+        if _wide_room_shot(framing, project):
+            if not _composite_still(project, cast, dest, wide=True):
+                raise ValueError("넓은 구도에 사용할 장소 사진을 찾을 수 없어요.")
+        else:
+            with _STILL_FILES:
+                _frame_single(medium, dest, framing)
         with _STILL_FILES:
-            im.save(dest)
-            shutil.copy(dest, shared)
-        _remember_still(shared)
+            if alone is not False:  # a wrong medium picture is never shared through its derived shots (test S17)
+                _copy_still(dest, shared)
+        if alone is not False:
+            _remember_still(shared)
         return dest
+    if framing == "medium" and _still_mode() == "composite" and project.get("background_id"):
+        if plan is not None and not _cutout_ready(cast) and any(it.get("who_key") == _who_key(cast) for it in plan):
+            # this person's first place is in the same pass: put them into this place after it is drawn
+            plan.append({"later": lambda: ensure_still(project, cast, framing)})
+            return dest
+        if _composite_still(project, cast, dest):
+            with _STILL_FILES:
+                _copy_still(dest, shared)
+            _remember_still(shared)
+            db.update_follow_cast(cast["id"], still_path=rel(dest))
+            return dest
+
+        raise ValueError("이 인물의 합성용 사진을 준비하지 못했어요. 같은 장소로 다시 만들어 주세요.")
 
     graph = copy.deepcopy(_COMPOSE_TEMPLATE)
     char_img = comfy_client.copy_to_comfy_input(face_tile(character))
@@ -1249,12 +1975,16 @@ def _ensure_still(project: dict, cast: dict, framing: str, plan: list | None, de
     # 2026-10-06: 2 of 3 with the face, 0 of 3 with the place in image3) -- wide keeps the place there.
     wide_bg = bool(bg) and framing == "wide"
     graph["195"]["inputs"]["image"] = bg_img if wide_bg else char_img
-    graph["170:151"]["inputs"]["prompt"] = still_prompt(character, cast.get("costume", ""),
-                                                       project.get("setting", ""), framing,
-                                                       "image2" if bg else None, face_in_image3=not wide_bg)
+    look, own_hair = costume_for(cast)
+    graph["170:151"]["inputs"]["prompt"] = still_prompt(character, look, project.get("setting", ""), framing,
+                                                       "image2" if bg else None, face_in_image3=not wide_bg,
+                                                       own_hair=own_hair)
     graph["170:149"]["inputs"]["prompt"] = _STILL_NEGATIVE
-    graph["170:169"]["inputs"]["seed"] = int(hashlib.sha256(
-        graph["170:151"]["inputs"]["prompt"].encode("utf-8")).hexdigest()[:12], 16)
+    # seed_salt: app/precompose.py tries other seeds when every try of a person in a place failed the checks (the
+    # seeds are fixed per person, so drawing again gave the same pictures -- 예린 as role C in the cafe, 2026-10-22)
+    char_seed_key = (f"still_char_{character.get('id')}_{Path(character.get('image_path') or '').stem}"
+                     f"{project.get('seed_salt') or ''}")
+    graph["170:169"]["inputs"]["seed"] = int(hashlib.sha256(char_seed_key.encode("utf-8")).hexdigest()[:12], 16)
     graph["170:168"]["inputs"]["value"] = True  # 4-step Lightning
     # The sampled latent normally takes image1's shape, so a portrait face photo gave a portrait still
     # and LTX's 16:9 center crop cut the head off. Sample on a blank 16:9 canvas instead (denoise is 1,
@@ -1263,23 +1993,31 @@ def _ensure_still(project: dict, cast: dict, framing: str, plan: list | None, de
     graph["901"] = {"class_type": "FluxKontextImageScale", "inputs": {"image": ["900", 0]}}
     graph["170:156"]["inputs"]["pixels"] = ["901", 0]
     def finish(best_seen: dict | None = None) -> None:
+        _keep_verdict(dest, best_seen)  # the gate before LTX (_source_frame) reads it instead of asking gemma again
+        if framing == "medium":
+            _measure_face(dest)
         if framing == "wide" and best_seen and (best_seen["people"] != 1 or best_seen["twice"] or best_seen["near"]):
             # no wide picture with just this one person after every try: a closer shot beats a twin (run 184 cut 1)
             medium = ensure_still(project, cast, "medium")
             with _STILL_FILES:
-                shutil.copy(medium, dest)
-        with _STILL_FILES:
-            shutil.copy(dest, shared)
-        _remember_still(shared)
+                _copy_still(medium, dest)
+        wrong = (framing != "wide" and best_seen is not None
+                 and (best_seen["people"] != 1 or best_seen["twice"] or best_seen["near"]))
+        if not wrong:
+            # a picture that still shows somebody else is used for this run only, never shared: run 276's two-person
+            # picture of role A in the cafe was shared and came back in every later run with that person
+            with _STILL_FILES:
+                _copy_still(dest, shared)
+            _remember_still(shared)
         if framing == "medium":
             db.update_follow_cast(cast["id"], still_path=rel(dest))
 
     if plan is not None and not _pin_end_wide(framing):
         plan.append({"graph": graph, "dest": dest, "people": 1, "finish": finish,  # drawn by _draw_many
-                     "who": _who(character)})
+                     "who": _who(character), "who_key": _who_key(cast) if framing == "medium" else None})
         return dest
     if _pin_end_wide(framing):
-        outputs = comfy_client.run_prompt_and_wait(graph, timeout=600, poll_interval=2)
+        outputs = comfy_client.run_prompt_and_wait(_still_graph(graph), timeout=600, poll_interval=2)
         base = dest.with_name(f"{dest.stem}_base.png")
         comfy_client.save_output_to(outputs, base, media_keys=["images", "image"])
         _zoom_out(base, dest, project.get("setting", ""), people=1)
@@ -1316,28 +2054,150 @@ def photo_as_frame(character: dict) -> Path:
     return dest
 
 
+def _pair_look(n: int, cast: dict) -> str:
+    look, own_hair = costume_for(cast)
+    glasses = " Keep their prescription eyeglasses." if _wears_glasses(db.get_character(cast["character_id"])) else ""
+    if own_hair:
+        return f"Person {n} keeps their own hair from their photo; outfit: {look or 'casual clothes'}." + glasses
+    return f"Person {n} hair and outfit: {look or 'casual clothes'}." + glasses
+
+
+def _pair_key(left: dict, right: dict, framing: str) -> str:
+    return _pair_shot_key(_who_key(left), _who_key(right), framing)
+
+
+def _pair_shot_key(left: str, right: str, framing: str) -> str:
+    return f"dialogue3_{left}_{right}_{_shot_key(framing)}"
+
+
+def _pair_reference(project: dict, cast: dict, character: dict) -> Path:
+    if not project.get("template_id"):
+        return face_tile(character)
+    # The portrait's library hair can differ from the role's haircut. Use the very actor and wardrobe
+    # seen in the reverse single, with enough of the shoulders and neckline to identify that costume.
+    medium = ensure_still({**project, "background_id": None}, cast, "medium")
+    dest = medium.with_name(f"{medium.stem}_wardrobe.png")
+    if not dest.exists():
+        with Image.open(medium) as src:
+            fx, _ = _face_center(medium)
+            width = min(src.width, round(src.height * .95))
+            x = max(0, min(src.width - width, round(src.width * fx - width / 2)))
+            actor = src.crop((x, 0, x + width, src.height))
+        tmp = dest.with_name(f"{dest.stem}_{uuid4().hex}.png")
+        try:
+            actor.save(tmp)
+            tmp.replace(dest)
+        finally:
+            tmp.unlink(missing_ok=True)
+    return dest
+
+
+def _reference_wide(cut: dict, base: Path, sequence: list[dict]) -> Path:
+    # A reverse line in the same continuous master shot needs the same floor, actor positions and lens.
+    master = cut
+    for previous in reversed([c for c in sequence if c["position"] < cut["position"]]):
+        if (previous["people"] != 2 or previous["framing"] != "wide" or
+                {previous["cast_id"], previous["cast_id2"]} != {cut["cast_id"], cut["cast_id2"]} or
+                previous["background_id"] != cut["background_id"] or previous["camera"] != cut["camera"]):
+            break
+        master = previous
+    ref = MEDIA_DIR / (master.get("ref_clip_path") or "")
+    if not ref.is_file():
+        return base
+    key = hashlib.sha256(f"master1|{_file_digest(ref)}|{_file_digest(base)}".encode()).hexdigest()[:24]
+    dest = _SHARED_STILLS / f"master_{key}.png"
+    if dest.exists():
+        return dest
+    with comfy_client.gpu_turn("coverage"):
+        if dest.exists():
+            return dest
+        tmp = dest.with_name(f"{dest.stem}_{uuid4().hex}.png")
+        try:
+            keep = False
+            try:
+                refs = follow_direction.frames(ref, 0, master["end_sec"] - master["start_sec"])
+                instruction = follow_direction.wide_layout(refs[0], base) if refs else ""
+                if instruction:
+                    _qwen_edit1(base, "将镜头向后拉远。 " + instruction + " Keep the two foreground actors in this photograph "
+                                "on their respective sides, in the same wardrobe and eyeline. Show their hands, hips and legs "
+                                "in proportion, with more of this same room around them.", tmp, int(key[:12], 16))
+                    keep = follow_direction.better_wide(refs[0], base, tmp)
+            except Exception as exc:
+                # The existing two-shot is already checked. Both sides of the exchange must use the same decision.
+                comfy_client.trace("coverage", 0, f"cut {cut['id']}: optional wider frame failed ({type(exc).__name__})")
+            if not keep:
+                shutil.copyfile(base, tmp)
+            tmp.replace(dest)
+            comfy_client.trace("coverage", 0, f"cut {cut['id']}: {'widened to match original' if keep else 'kept master'}")
+        finally:
+            tmp.unlink(missing_ok=True)
+    return dest
+
+
+def _pair_on_location(project: dict, left: dict, right: dict, framing: str, dest: Path) -> None:
+    """Seat the two known actors on one unmirrored plate. Only their pixels receive the light edit."""
+    bg = db.get_background(project["background_id"])
+    with Image.open(MEDIA_DIR / bg["image_path"]) as src:
+        room = src.convert("RGB").resize((1344, 756), Image.LANCZOS)
+    w, h = room.size
+    actors = Image.new("RGBA", room.size)
+    for member, fx, want in ((left, .28, "right"), (right, .72, "left")):
+        cutout, layer = _location_actor(project, member, bg)
+        with Image.open(layer) as src:
+            person = src.convert("RGBA")
+        face_x, _ = _face_center(cutout)
+        if (_still_side(cutout) or "right") != want:
+            person = person.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            face_x = 1 - face_x
+        height = round(h * (.86 if framing == "wide" else 1.07))
+        person = person.resize((round(person.width * height / person.height), height), Image.LANCZOS)
+        actors.alpha_composite(person, (round(w * fx - person.width * face_x), h - height))
+    tmp = dest.with_name(f"{dest.stem}_{uuid4().hex}.png")
+    try:
+        room.paste(actors, mask=actors.getchannel("A"))
+        room.save(tmp)
+        tmp.replace(dest)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def ensure_pair_still(project: dict, cast_a: dict, cast_b: dict, framing: str = "medium",
-                      plan: list | None = None) -> Path:
+                      plan: list | None = None, look: str = "right") -> Path:
     """One still holding BOTH people, for cuts whose original frame shows two. Cached per pair."""
     pdir = project_dir(project["id"])
-    first, second = sorted((cast_a, cast_b), key=lambda m: m["id"])
-    dest = pdir / (f"still_pair{first['id']}_{second['id']}_{_who_key(first)}_{_who_key(second)}_{_place_key(project)}"
-                   f"_{_shot_key(framing)}.png")
-    if dest.exists():
+    if look == "left":
+        cast_a, cast_b = cast_b, cast_a
+    key = _pair_key(cast_a, cast_b, framing)
+    dest = pdir / f"still_{key}_{_place_key(project)}.png"
+    if dest.exists() or (plan and any(it.get("dest") == dest for it in plan)):
         return dest
     ch_a = db.get_character(cast_a["character_id"]) if cast_a.get("character_id") else None
     ch_b = db.get_character(cast_b["character_id"]) if cast_b.get("character_id") else None
     if not (ch_a and ch_b):
         raise ValueError("두 사람 모두 인물 사진이 필요합니다")
-    by_label = sorted((cast_a, cast_b), key=lambda m: m.get("label") or "")
-    shared = _shared_still(f"p{_who_key(by_label[0])}_{_who_key(by_label[1])}_{_shot_key(framing)}", project)
+    shared = _shared_still(key, project)
     if shared.exists():
-        shutil.copy(shared, dest)
+        _copy_still(shared, dest)
+        return dest
+
+    def finish(best_seen: dict | None = None) -> None:
+        seen = best_seen or _foreground_people(dest)
+        if not seen or seen["people"] != 2 or seen["twice"] or seen.get("broken"):
+            dest.unlink(missing_ok=True)
+            raise ValueError("서로 다른 두 배우가 한 장면에 나오는지 확인하지 못했어요.")
+        _keep_verdict(dest, seen)
+        with _STILL_FILES:
+            _copy_still(dest, shared)
+        _remember_still(shared)
+
+    if project.get("background_id") and _still_mode() == "composite":
+        _pair_on_location(project, cast_a, cast_b, framing, dest)
+        finish({"people": 2, "twice": False})
         return dest
 
     graph = copy.deepcopy(_COMPOSE_TEMPLATE)
-    graph["41"]["inputs"]["image"] = comfy_client.copy_to_comfy_input(face_tile(ch_a))
-    graph["83"]["inputs"]["image"] = comfy_client.copy_to_comfy_input(face_tile(ch_b))
+    graph["41"]["inputs"]["image"] = comfy_client.copy_to_comfy_input(_pair_reference(project, cast_a, ch_a))
+    graph["83"]["inputs"]["image"] = comfy_client.copy_to_comfy_input(_pair_reference(project, cast_b, ch_b))
     bg = db.get_background(project["background_id"]) if project.get("background_id") else None
     graph["195"]["inputs"]["image"] = comfy_client.copy_to_comfy_input(
         MEDIA_DIR / bg["image_path"]) if bg else graph["83"]["inputs"]["image"]
@@ -1346,37 +2206,35 @@ def ensure_pair_still(project: dict, cast_a: dict, cast_b: dict, framing: str = 
         f"Put the person from image1 and the person from image2 together into one candid photograph, "
         f"set in {project.get('setting') or DEFAULT_SETTING}. {shot.capitalize()}, 16:9 frame, the two "
         # run 86's wording (the user's reference): a real two-shot, the pair turned to each other
-        f"standing near each other and facing each other in three-quarter profile, looking at each other while "
-        f"talking, neither looking at the camera. " + _bg_sentence("image3" if bg else None)
+        f"standing a conversational distance apart. Image1 is the actor on the LEFT, looking RIGHT at image2's eyes. "
+        f"Image2 is the actor on the RIGHT looking LEFT at image1's eyes. Their shoulders angle toward one another, "
+        f"both mouths visible obliquely. The camera observes across their conversation axis. " + _bg_sentence("image3" if bg else None)
         + "\n\n"
-        f"Keep each face exactly as in its own reference photo -- same face shape, eyes, nose, "
-        f"lips, skin and age -- and keep the two faces clearly distinct. Person 1 hair and outfit: "
-        f"{cast_a.get('costume') or 'casual clothes'}. Person 2 hair and outfit: "
-        f"{cast_b.get('costume') or 'casual clothes'}. Match the light of the place on both, shallow depth "
-        f"of field, natural relaxed expressions, no text.")
+        f"Match the exact hair length at the jaw and collar, jacket fabric, neckline and shoulder seams in each "
+        f"actor's own reference. Keep each face exactly as in its own reference photo -- same face shape, eyes, nose, "
+        f"lips, skin and age -- and keep the two faces clearly distinct. "
+        + " ".join(_pair_look(n, c) for n, c in ((1, cast_a), (2, cast_b)))
+        + " Same practical light and soft contact shadows on both people, unretouched skin, slight asymmetry of posture, "
+        "the place identifiable behind them. A photographed moment between lines.")
     graph["170:149"]["inputs"]["prompt"] = _STILL_NEGATIVE.replace("second person, ", "").replace("two people, ", "")
     graph["170:169"]["inputs"]["seed"] = int(hashlib.sha256(
-        graph["170:151"]["inputs"]["prompt"].encode("utf-8")).hexdigest()[:12], 16)
+        (graph["170:151"]["inputs"]["prompt"] + (project.get("seed_salt") or "")).encode("utf-8")).hexdigest()[:12], 16)
     graph["170:168"]["inputs"]["value"] = True
     graph["900"] = {"class_type": "LoadImage", "inputs": {"image": comfy_client.copy_to_comfy_input(_wide_canvas())}}
     graph["901"] = {"class_type": "FluxKontextImageScale", "inputs": {"image": ["900", 0]}}
     graph["170:156"]["inputs"]["pixels"] = ["901", 0]
-    def finish(best_seen: dict | None = None) -> None:
-        with _STILL_FILES:
-            shutil.copy(dest, shared)
-        _remember_still(shared)
-
     if plan is not None and not _pin_end_wide(framing):
         plan.append({"graph": graph, "dest": dest, "people": 2, "finish": finish})  # drawn by _draw_many
         return dest
+    seen = None
     if _pin_end_wide(framing):
-        outputs = comfy_client.run_prompt_and_wait(graph, timeout=600, poll_interval=2)
+        outputs = comfy_client.run_prompt_and_wait(_still_graph(graph), timeout=600, poll_interval=2)
         base = dest.with_name(f"{dest.stem}_base.png")
         comfy_client.save_output_to(outputs, base, media_keys=["images", "image"])
         _zoom_out(base, dest, project.get("setting", ""), people=2)
     else:
-        _draw_checked(graph, dest, people=2)
-    finish()
+        seen = _draw_checked(graph, dest, people=2)
+    finish(seen)
     return dest
 
 
@@ -1392,8 +2250,73 @@ def _clean_gesture(text: str) -> str:
     return ", ".join(parts).strip(" ,")
 
 
-def _still_for_look(still: Path, look: str) -> Path:
-    if look != "left":
+def _side_file(img: Path) -> Path:
+    return img.with_name(f"{img.stem}.side.json")
+
+
+_RUN_STILL = re.compile(r"^still_cast\d+_(?P<who>c\w+?)_(?P<shot>medium|wideknee|wide|closeup)_(?P<place>[0-9a-f]{8})$")
+
+
+def _still_side(still: Path) -> str | None:
+    """The side of the picture the person faces ("left" / "right"); None when straight on or unknown. gemma once per
+    picture, kept in <still>.side.json (and next to the shared copy, so other runs need no gemma). Asked of every
+    shot size: a wide picture can be its own drawing, facing the other way from the medium one (test run 862)."""
+    src = still
+    try:
+        cached = json.loads(_side_file(src).read_text(encoding="utf-8"))
+        if isinstance(cached, dict) and cached.get("version") == 2:
+            return cached["side"]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    # Screen coordinates avoid the speaker's anatomical left being mistaken for the viewer's left.
+    try:
+        result = subprocess.run([str(COMFYUI_PYTHON), "-I", str(Path(__file__).with_name("gaze_worker.py")), str(src)],
+                                capture_output=True, text=True, timeout=10,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        head = result.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        head = ""
+    data = {"head": head} if head in ("left", "right") else _eye_direction(src)
+    if not isinstance(data, dict) or not data:
+        return None
+    side = data.get("head") if data.get("head") in ("left", "right") else (
+        data.get("eyes") if data.get("eyes") in ("left", "right") else None)
+    text = json.dumps({"version": 2, "side": side, **data})
+    _side_file(src).write_text(text, encoding="utf-8")
+    m = _RUN_STILL.match(src.stem)
+    shared = _SHARED_STILLS / f"s{m['who']}_{m['shot']}_{m['place']}.png" if m else None
+    if shared and shared.exists() and shared.stat().st_size == src.stat().st_size:
+        _side_file(shared).write_text(text, encoding="utf-8")
+    return side
+
+
+def _eye_direction(src: Path) -> dict | None:
+    import base64
+    from app.config import OLLAMA_MODEL, OLLAMA_URL
+    try:
+        with comfy_client.gpu_turn():
+            comfy_client.free_vram()
+            r = ollama_client.gemma_post(f"{OLLAMA_URL}/api/generate", timeout=240, json={
+                "model": OLLAMA_MODEL, "stream": False, "think": False, "format": "json", "keep_alive": "1m",
+                "options": ollama_client._gpu_options({"temperature": 0}),
+                "prompt": "Look at the main person in this photo. Answer JSON only: {\"head\": \"frontal\"|\"left\"|\"right\" "
+                          "(the side of the PICTURE, as the viewer sees it, that the face is turned toward; frontal if it "
+                          "points straight at the camera), \"eyes\": \"camera\"|\"left\"|\"right\"|\"down\"|\"up\" (where the "
+                          "eyes look: camera if straight into the lens, otherwise the side of the PICTURE)}",
+                "images": [base64.b64encode(src.read_bytes()).decode()]})
+        return json.loads(r.json().get("response", "{}"))
+    except Exception:  # noqa: BLE001 -- unknown: the old rule (the still was drawn facing right)
+        return None
+
+
+def _still_for_look(still: Path, look: str, single: bool = True) -> Path:
+    """The still turned to the side the person should look to ("left" / "right" of the picture). The stills were
+    taken to face right and mirrored for "left", but a person's pictures all face the way their cut-out does, and 6
+    of 16 faced left: those people looked the wrong way in every cut (user, 2026-10-31: "왼쪽을 보라고 하면 왼쪽을 봐야").
+    One person: mirrored only when it faces the other way. Two people: the old rule (who stands where)."""
+    want = "left" if look == "left" else "right"
+    side = (_still_side(still) if single else None) or "right"
+    if side == want:
         return still
     flipped = still.with_name(still.stem + "_left.png")
     if not flipped.exists():
@@ -1442,21 +2365,50 @@ def _levels(src: Path) -> tuple[float, float]:
 
 
 def _tighten(src: Path) -> Path:
-    """Trim the silence before/after the line and shorten real pauses (> 0.2 s) to 0.1 s, so the cut is
-    sized from the speech itself.
+    """Trim only the outside silence; keep pauses and breaths inside the spoken sentence.
 
-    The "silence" level is set from the take's own PAUSE level (+10 dB), never from its peak. It used to be
-    peak - 22 dB: the quiet parts of words fell under it and were cut out -- "하자" came out "가자" (the soft
-    h removed), the opening "아" vanished, and after a shouted "아 진짜?!" the rest of the line was deleted
-    (2026-10-01 voice test: the raw takes were right, our trimmed tracks were broken in 13 of 48)."""
-    dst = src.with_name(f"_tight4_{src.name}")
+    Repeated stop_periods=-1 shortened the delivery in the middle of words/phrases. Locate the
+    outside edges in PCM, retaining whole windows plus padding. Keep quiet consonants and the final release, and use PCM
+    instead of another MP3 generation before the actual fitted track.
+    """
+    dst = src.with_name(f"_edges7_{src.stem}.wav")
     if not dst.exists():
-        floor, peak = _levels(src)
-        thr = min(peak - 35.0, max(floor + 10.0, -65.0))
-        _ff(["-i", str(src), "-af",
-             f"silenceremove=start_periods=1:start_silence=0.1:start_threshold={thr:.1f}dB:"
-             f"stop_periods=-1:stop_duration=0.2:stop_silence=0.1:stop_threshold={thr:.1f}dB",
-             str(dst)])
+        import array
+
+        tmp = dst.with_name(f"{dst.stem}_{uuid4().hex}.wav")
+        try:
+            _ff(["-i", str(src), "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(tmp)])
+            with wave.open(str(tmp), "rb") as wav:
+                pcm = wav.readframes(wav.getnframes())
+            samples = array.array("h", pcm)
+            window = 240  # 10 ms; only whole edge windows are removed
+            levels = []
+            for start in range(0, len(samples), window):
+                chunk = samples[start:start + window]
+                rms = math.sqrt(sum(x * x for x in chunk) / len(chunk)) / 32768
+                levels.append(20 * math.log10(rms + 1e-6))
+            if levels:
+                ranked = sorted(levels)
+                floor, peak = ranked[int(len(ranked) * .15)], ranked[-1]
+                threshold = min(peak - 35, max(floor + 10, -65))
+                voiced = [i for i, level in enumerate(levels) if level > threshold]
+                if voiced:
+                    first = max(0, voiced[0] - 6) * window
+                    # A breathy final consonant can follow a pause below the main speech threshold.
+                    # Play it safe at the outside edge: keep even a quiet sustained 20 ms release.
+                    end = voiced[-1]
+                    quiet = min(threshold, max(-74.0, floor + 8))
+                    for i in range(end + 1, len(levels)):
+                        if min(levels[i - 1], levels[i]) > quiet:
+                            end = i
+                    last = min(len(samples), (end + 1 + 12) * window)
+                    pcm = pcm[first * 2:last * 2]
+            with wave.open(str(tmp), "wb") as wav:
+                wav.setparams((1, 2, 24000, 0, "NONE", ""))
+                wav.writeframes(pcm)
+            tmp.replace(dst)
+        finally:
+            tmp.unlink(missing_ok=True)
     return dst
 
 
@@ -1474,11 +2426,16 @@ def _shape_audio(src: Path, tone_key: str) -> Path:
     pitch = 1.0  # resampling the pitch made the voices sound processed; the tone lives in the wording now
     if abs(tempo - 1.0) < 0.01 and abs(pitch - 1.0) < 0.01:
         return src
-    dst = src.with_name(f"_tone{tone_key}_{src.name}")
+    dst = src.with_name(f"_tone3_{tone_key}_{src.stem}.wav")
     if not dst.exists():
         rate = int(24000 * pitch)
-        _ff(["-i", str(src), "-af", f"asetrate={rate},aresample=24000,atempo={1 / pitch * tempo:.4f}",
-             str(dst)])
+        tmp = dst.with_name(f"{dst.stem}_{uuid4().hex}.wav")
+        try:
+            _ff(["-i", str(src), "-af", f"asetrate={rate},aresample=24000,apad=pad_len=1920,atempo={1 / pitch * tempo:.4f}",
+                 "-c:a", "pcm_s16le", str(tmp)])
+            tmp.replace(dst)
+        finally:
+            tmp.unlink(missing_ok=True)
     return dst
 
 
@@ -1507,7 +2464,7 @@ _GUIDE_TAIL = 1 / 3
 
 def _guide_tail(project: dict, cut: dict) -> float:
     return _GUIDE_TAIL if _end_guide(project, cut) else 0.0
-_TAIL_SEC = 0.06  # room for the last syllable to finish
+_TAIL_SEC = 0.10  # preserve the final consonant/release before the next speaker
 
 
 def _fit_voice(d: float, target: float) -> tuple[float, float]:
@@ -1525,7 +2482,18 @@ def _render_len(sec: float) -> float:
     return max(1.0, math.ceil(sec * 3 - 1e-6) / 3)
 
 
-def prepare_line(cut: dict, cast: dict) -> str:
+def _line_needs_gemma(cut: dict, cast: dict) -> bool:
+    """prepare_line will ask gemma to re-spell this line (same conditions as there)."""
+    tone_key = cut.get("tone") or ""
+    if cut.get("spoken_line") or not (cut.get("line") or "").strip() or not tone_key:
+        return False
+    voice = db.get_voice(cast["voice_id"]) if cast.get("voice_id") else None
+    if voice and (db.get_voice_tone(voice["id"], tone_key) or voice.get("design_instruct")):
+        return False
+    return bool(tone_style(tone_key).get("respell"))
+
+
+def prepare_line(cut: dict, cast: dict, *, remember: bool = True) -> str:
     """Decide the text the TTS will speak, and remember it on the cut.
 
     This used to happen during the render: synthesize, notice it is too long, shorten, synthesize
@@ -1550,13 +2518,58 @@ def prepare_line(cut: dict, cast: dict) -> str:
             styled = line
         # drawn-out vowels take time to say: a tone must not push the cut past its length
         spoken = styled if len(styled) <= limit else line
-    db.update_follow_cut(cut["id"], spoken_line=spoken)
+    if remember:
+        db.update_follow_cut(cut["id"], spoken_line=spoken)
     return spoken
 
 
 # What a project's render is doing right now, for the "만드는 중" bar on the page:
 # {"text": "...", "started": epoch seconds of the whole run}. Lives in this process only.
 RENDER_STAGE: dict[int, dict] = {}
+
+
+# The DB status stays "rendering" until inspection succeeds. Track the work left within that status.
+_CUT_PHASES = {}
+# Wall time on this host, including model loading on the first inspection of each pass.
+_PHASE_DEFAULTS = {"first_inspect": 10.8, "inspect": 2.1, "save": .35, "pose": 32., "assembly_per_sec": .14}
+_PHASE_TIMES = {key: deque(maxlen=16) for key in _PHASE_DEFAULTS}
+_PHASE_LOCK = threading.Lock()
+
+
+def _record_phase(phase, elapsed):
+    with _PHASE_LOCK:
+        _PHASE_TIMES[phase].append(elapsed)
+
+
+def _phase_rates():
+    with _PHASE_LOCK:
+        return {k: median(v) if v else _PHASE_DEFAULTS[k] for k, v in _PHASE_TIMES.items()}
+
+
+def _assembled_seconds(cuts):
+    return max(1., sum(c.get("clip_sec") or (c.get("end_sec", 0) - c.get("start_sec", 0)) for c in cuts))
+
+
+def _cut_phase(cid, phase, device="host", duration=None):
+    if not comfy_client.is_background():
+        _CUT_PHASES[cid] = (phase, time.monotonic(), device, duration)
+
+
+def stage_snapshot(pid, cuts, assembly):
+    active = [c for c in cuts if c["status"] in ("queued", "rendering")]
+    if not active:
+        return {"text": "완성된 장면들을 하나로 합치는 중"} if assembly.get("status") in ("queued", "running") else None
+    state = dict(RENDER_STAGE.get(pid) or {})
+    if "영상 생성 중" in state.get("text", ""):
+        # The most recent set_stage call may belong to the card that finished first.
+        numbers = [str(c["position"] + 1) for c in active
+                   if _CUT_PHASES.get(c["id"], (None,))[0] in ("generate", "retry_generate")]
+        if numbers:
+            text = " · ".join(numbers) + "번 컷 영상 생성 중"
+            if "재시도" in state["text"] and len(numbers) == 1 and state["text"].startswith(numbers[0] + "번"):
+                return state
+            state["text"] = text
+    return state or None
 
 
 def set_stage(pid: int, text: str) -> None:
@@ -1584,80 +2597,123 @@ _PREWARM_LOCKS: dict[int, threading.Lock] = {}
 # rewording, so the same chip gives the same result every time), written the way that moved people in the
 # 2026-10-05/06 tests: one concrete hand/arm/shoulder move at chest height + the face, the hands below the chin.
 # scripts/test_motions.py renders each on one cut with one seed and stores the result (db.motion_library).
-# (key, 한국어 이름, action line, kind, works in a face close-up)
+# Verified motion library from 동작_프롬프트_18개.md (tested on Cut 3 with seed baseline 0.37)
 MOTION_LIBRARY = [
-    # 2026-10-07 user: short motion lines did not come out -> written out step by step (which hand, how high, how many
-    # times, when it comes down), the face kept toward the camera and the hands kept below the chin so the mouth shows.
     ("wave", "손 흔들기",
-     "lifts the right hand up to shoulder height with the palm open toward the friend, waves it side to side three "
-     "times with a bright, friendly smile, then lowers it back to the chest; the hand never rises above the shoulder",
+     "lifts the right hand up to shoulder height with the palm open toward the friend, waves it side to side three times with a bright, friendly smile, then lowers it back to the chest; the hand never rises above the shoulder",
      "hands", False),
     ("clap", "박수",
-     "brings both hands together in front of the chest and claps them quickly two or three times, laughing with the "
-     "shoulders bouncing, then lets the hands drop to waist height", "hands", False),
+     "brings both hands together in front of the chest and claps them quickly two or three times, laughing with the shoulders bouncing, then lets the hands drop to waist height",
+     "hands", False),
     ("shrug", "어깨 으쓱",
-     "raises both shoulders up toward the ears with the elbows bent and both palms turned up at waist height, "
-     "eyebrows lifted, then lets the shoulders drop again", "hands", False),
+     "raises both shoulders up toward the ears with the elbows bent and both palms turned up at waist height, eyebrows lifted, then lets the shoulders drop again",
+     "hands", False),
     ("fold_arms", "팔짱 끼기",
-     "crosses both arms firmly over the chest, the forearms resting on each other, lets the shoulders sink with a "
-     "slow sigh and tilts the head a little, unimpressed", "hands", False),
+     "crosses both arms firmly over the chest, the forearms resting on each other, lets the shoulders sink with a slow sigh and tilts the head a little, unimpressed",
+     "hands", False),
     ("point", "손가락으로 가리키기",
-     "raises the right arm to chest height and points the index finger straight toward the friend, jabbing it "
-     "forward twice with a teasing grin, then pulls the hand back", "hands", False),
+     "raises the right arm to chest height and points the index finger straight toward the friend, jabbing it forward twice with a teasing grin, then pulls the hand back",
+     "hands", False),
     ("wave_off", "손사래",
-     "lifts one hand to chest height with the palm facing out and flaps it quickly side to side in front of the "
-     "chest as if saying no, shaking the head slightly at the same time, then drops the hand", "hands", False),
+     "lifts one hand to chest height with the palm facing out and flaps it quickly side to side in front of the chest as if saying no, shaking the head slightly at the same time, then drops the hand",
+     "hands", False),
     ("hands_up", "양손 번쩍",
-     "throws both hands up to the sides of the shoulders with the palms open and the fingers spread, eyes wide and "
-     "eyebrows raised in disbelief, holds them there for a moment, then lowers them", "hands", False),
+     "throws both hands up to the sides of the shoulders with the palms open and the fingers spread, eyes wide and eyebrows raised in disbelief, holds them there for a moment, then lowers them",
+     "hands", False),
     ("fist", "주먹 불끈",
-     "clenches the right hand into a fist and pumps it down twice at chest height with an excited, determined "
-     "grin, the elbow bending sharply each time", "hands", False),
-    ("please", "두 손 모아 부탁",
-     "presses both palms flat together low in front of the middle of the chest, well below the chin, fingers "
-     "pointing up, and bobs the joined hands up and down twice while pleading with big, round eyes and the head "
-     "tilted; the face stays fully visible", "hands", False),
+     "clenches the right hand into a fist and pumps it down twice at chest height with an excited, determined grin, the elbow bending sharply each time",
+     "hands", False),
     ("thumbs", "엄지 척",
-     "raises the right hand to chest height with a clenched fist and the thumb pointing straight up, pushes it "
-     "toward the friend once with a big, proud smile, then lowers it", "hands", False),
+     "raises the right hand to chest height with a clenched fist and the thumb pointing straight up, pushes it toward the friend once with a big, proud smile, then lowers it",
+     "hands", False),
     ("one_finger", "손가락 하나 들기",
-     "holds the right index finger straight up at chest height and wags it gently as if saying 'just one more', "
-     "eyebrows raised and a coaxing smile", "hands", False),
+     "holds the right index finger straight up at chest height and wags it gently as if saying 'just one more', eyebrows raised and a coaxing smile",
+     "hands", False),
     ("scratch", "머리 긁적",
-     "reaches the right hand up behind the head and scratches the back of the head, the elbow pointing out to the "
-     "side, with a shy, embarrassed smile, the face staying up and turned toward the camera the whole time", "hands",
-     False),
-    ("nod", "고개 끄덕",
-     "nods big and slow two times: the whole head drops forward until the chin almost touches the chest, then comes "
-     "all the way back up, eyebrows raised, a clear and exaggerated agreeing nod", "face", True),
-    ("head_shake", "고개 젓기",
-     "shakes the whole head firmly from side to side three times, turning it clearly left and right, with "
-     "half-closed eyes and a flat, unimpressed look, the shoulders still", "face", True),
+     "reaches the right hand up behind the head and scratches the back of the head, the elbow pointing out to the side, with a shy, embarrassed smile, the face staying up in a three-quarter view the whole time",
+     "hands", False),
     ("laugh", "웃음 터짐",
-     "bursts out laughing: the eyes squeeze almost shut, the head tips back a little and the shoulders shake up and "
-     "down, then the face comes back toward the friend still smiling", "face", True),
+     "bursts out laughing: the eyes squeeze almost shut, the head tips back a little and the shoulders shake up and down, then the face comes back toward the friend still smiling",
+     "face", True),
     ("lean_in", "앞으로 쑥",
-     "leans the whole upper body far forward toward the camera side, the head and shoulders coming clearly closer "
-     "and getting bigger in the frame, the eyes opening wide with curiosity, then stays leaning in", "body", True),
+     "leans the whole upper body far forward toward the camera side, the head and shoulders coming clearly closer and getting bigger in the frame, the eyes opening wide with curiosity, then stays leaning in",
+     "body", True),
     ("surprised", "깜짝 놀람",
-     "jumps back in surprise: the head and shoulders jerk clearly backward, the eyes go very wide and the eyebrows "
-     "shoot up, one hand flies up to chest height, then the body settles back", "face", True),
-    ("smirk", "피식 웃기",
-     "breaks into a small sideways smirk and lets out a short laugh through the nose, the shoulders giving one quick "
-     "bounce, the head tilting to one side and the eyes rolling slowly to the side and back", "face", True),
+     "jumps back in surprise: the head and shoulders jerk clearly backward, the eyes go very wide and the eyebrows shoot up, one hand flies up to chest height, then the body settles back",
+     "face", True),
 ]
 
 
+# One visible beat fits the short reference cuts. The same cue feeds both render devices.
+_DIRECTED_GESTURES = {
+    "wave": "gives a small open-handed wave at shoulder height",
+    "clap": "moves both hands briskly inward from opposite sides of the chest for a single clap, then opens them apart again",
+    "shrug": "lifts both shoulders in a shrug with palms turned up, then lets the shoulders settle",
+    "fold_arms": "folds the arms across the chest and holds them there",
+    "point": "briefly points an index finger toward the off-screen partner at chest height",
+    "wave_off": "makes a small dismissive side-to-side sweep with one open palm",
+    "hands_up": "raises both open hands to shoulder height in disbelief",
+    "fist": "gives a short downward fist pump at chest height",
+    "thumbs": "raises a thumb at chest height for the off-screen partner",
+    "one_finger": "holds one index finger upright at chest height",
+    "scratch": "briefly scratches the back of the head with one hand, keeping the mouth visible",
+    "laugh": "breaks into an amused grin that lifts the cheeks and crinkles the eyes",
+    "lean_in": "inclines the upper body toward the off-screen partner, keeping the face in frame",
+    "surprised": "draws back slightly in surprise as the eyes widen",
+}
+
+
 def ensure_motion_library() -> None:
+    valid_keys = {m[0] for m in MOTION_LIBRARY}
+    with db.get_conn() as conn:
+        all_keys = [r[0] for r in conn.execute("SELECT key FROM motion_library").fetchall()]
+        for k in all_keys:
+            if k not in valid_keys:
+                conn.execute("DELETE FROM motion_library WHERE key = ?", (k,))
     for i, (key, label, en, kind, closeup_ok) in enumerate(MOTION_LIBRARY):
         db.put_motion(key, label, en, kind, closeup_ok, i)
+
+
+# A place is picked per group of BG_GROUP cuts (cuts 1-3, 4-6, 7-8), not per cut. 2026-10-16 (user): a new place on
+# every cut meant one new background picture + one new people picture per cut, the picture models swapping on the
+# card each time -- a 10 s run (8 places) took 20-40 min. Three cuts per place keeps the scene changing.
+BG_GROUP = 3
+# ...and at most this many places in a run: a 30 s run (23 cuts) in groups of 3 had 8 new places and took 20.9 min
+# (scenario test 2026-10-18), each place costing a background picture + its people. Longer runs get bigger groups.
+MAX_PLACES = 6
+
+
+def bg_group_size(pid: int) -> int:
+    n = len(db.list_follow_cuts(pid))
+    return max(BG_GROUP, -(-n // MAX_PLACES))
+
+
+def bg_group_cuts(cut: dict) -> list[dict]:
+    """The cuts that share this cut's place (itself included)."""
+    cuts = db.list_follow_cuts(cut["project_id"])
+    size = max(BG_GROUP, -(-len(cuts) // MAX_PLACES))
+    g = cut["position"] // size
+    return [c for c in cuts if c["position"] // size == g]
+
+
+def _cut_project(project: dict, cut: dict) -> dict:
+    """The project as one cut sees it: a cut with its own background / place text overrides the run's."""
+    p_eff = dict(project)
+    if cut.get("background_id") is not None:
+        p_eff["background_id"] = cut["background_id"]
+    if cut.get("setting"):
+        p_eff["setting"] = cut["setting"]
+    return p_eff
 
 
 def _people_place_sig(pid: int) -> tuple:
     """What the stills of a run depend on: its place and who plays each role in which outfit."""
     p = db.get_follow_project(pid) or {}
     return (p.get("setting"), p.get("background_id"), p.get("use_still"), p.get("match_reference"),
-            tuple((m["id"], m.get("character_id"), m.get("costume")) for m in db.list_follow_cast(pid)))
+            tuple((m["id"], m.get("character_id"), m.get("costume")) for m in db.list_follow_cast(pid)),
+            tuple((c["id"], c["cast_id"], c["cast_id2"] if (c["people"] or 1) >= 2 else None,
+                   c["people"], c["framing"], c["setting"], c["background_id"])
+                  for c in db.list_follow_cuts(pid)))
 
 
 def prewarm_stills(pid: int, only: list[int] | None = None, quiet: bool = False, progress=None) -> dict:
@@ -1665,6 +2721,17 @@ def prewarm_stills(pid: int, only: list[int] | None = None, quiet: bool = False,
     render pressed meanwhile would otherwise both draw them; the second just waits and finds them made."""
     with _LOCKS_GUARD:
         lock = _PREWARM_LOCKS.setdefault(pid, threading.Lock())
+    if comfy_client.is_background():
+        # the ahead-of-time pass waits for every render before each picture job: holding this lock meanwhile made a
+        # render that wanted it wait for the pass, and the pass for the render -- forever. It goes without the lock; a
+        # picture the render drew meanwhile is simply found made (_draw_many skips stills that exist).
+        return _prewarm_stills(pid, only, quiet, progress)
+    mine = [c for c in db.list_follow_cuts(pid)
+            if c["cast_id"] and (c["id"] in only if only is not None else not c["clip_path"])]
+    if not _stills_needed(db.get_follow_project(pid), mine):
+        # every picture these cuts need is made: do not wait for a pass drawing ANOTHER place's people (2026-10-16
+        # test run 244: cuts 2 and 3 of place 1 waited ~4 min behind the pictures of place 2)
+        return {"stills": 0}
     if not quiet and lock.locked():
         # the pictures started when the place was picked are still being drawn: say so instead of "준비 중"
         # (2026-10-07: a render pressed meanwhile showed "준비 중" for minutes)
@@ -1682,24 +2749,34 @@ def _prewarm_stills(pid: int, only: list[int] | None = None, quiet: bool = False
     """Every still the cuts need, before any video: drawing a still between two video jobs swapped the 20 GB
     picture model and the video model in and out of memory for every cut (2026-10-05, user's beach run: 1-5 min of
     "still" per 1.3 s cut on top of 2 min of video)."""
+    project = db.get_follow_project(pid)
+
+    def place(c: dict) -> str:
+        return _place_key(_cut_project(project, c))
+
+    # 2026-10-16: the key had no place in it. With a different background on every cut (run 235: 8 places) it
+    # planned 3 of the 8 pictures; the rest were drawn one at a time later, 2 of them between video jobs (the
+    # picture model and the video model swapping on the card each time) -- ~6 extra minutes.
     seen, need = set(), []
     for c in db.list_follow_cuts(pid):
+        if (c.get("people") or 1) != 1:
+            continue  # Legacy two-person rows must not start speculative image work.
         if not c["cast_id"] or (only is not None and c["id"] not in only) or (only is None and c["clip_path"]):
             continue
-        k = (c["cast_id"], c.get("cast_id2") if (c.get("people") or 1) >= 2 else None, c.get("framing") or "medium")
+        k = (c["cast_id"], c.get("cast_id2") if (c.get("people") or 1) >= 2 else None, c.get("framing") or "medium",
+             place(c))
         if k not in seen:
             seen.add(k)
             need.append(c)
-    project = db.get_follow_project(pid)
     derived = []
     if _derive_shots(project):
         singles = [c for c in need if not ((c.get("people") or 1) >= 2 and c.get("cast_id2"))]
         derived = [c for c in singles if (c.get("framing") or "medium") != "medium"]
-        have = {c["cast_id"] for c in singles if (c.get("framing") or "medium") == "medium"}
+        have = {(c["cast_id"], place(c)) for c in singles if (c.get("framing") or "medium") == "medium"}
         need = [c for c in need if c not in derived]
         for c in derived:
-            if c["cast_id"] not in have:
-                have.add(c["cast_id"])
+            if (c["cast_id"], place(c)) not in have:
+                have.add((c["cast_id"], place(c)))
                 need.append({**c, "framing": "medium"})
     plan: list[dict] = []
     sig0 = _people_place_sig(pid)
@@ -1708,13 +2785,20 @@ def _prewarm_stills(pid: int, only: list[int] | None = None, quiet: bool = False
         character = db.get_character(cast["character_id"]) if cast and cast.get("character_id") else None
         if not (cast and character):
             continue
+        p_eff = dict(project)
+        if c.get("background_id") is not None:
+            p_eff["background_id"] = c["background_id"]
+        if c.get("setting"):
+            p_eff["setting"] = c["setting"]
         if project.get("match_reference") or not project.get("use_still", 1):
-            _source_frame(project, c, cast, character)
+            _source_frame(p_eff, c, cast, character)
         elif (c.get("people") or 1) >= 2 and c.get("cast_id2") and db.get_follow_cast(c["cast_id2"]):
-            ensure_pair_still(project, cast, db.get_follow_cast(c["cast_id2"]), c.get("framing") or "medium",
-                              plan=plan)
+            ensure_pair_still(p_eff, cast, db.get_follow_cast(c["cast_id2"]), c.get("framing") or "medium",
+                              plan=plan, look=c.get("look") or "right")
         else:
-            ensure_still(project, cast, c.get("framing") or "medium", plan=plan)
+            ensure_still(p_eff, cast, c.get("framing") or "medium", plan=plan)
+    later = [it["later"] for it in plan if "later" in it]  # composite mode: after the person's first place is drawn
+    plan = [it for it in plan if "later" not in it]
     if plan:
         # a quiet pass (started when the place was picked) still reports once a render of this run is waiting on it
         loud = lambda: not quiet or pid in RENDER_STAGE  # noqa: E731
@@ -1733,10 +2817,26 @@ def _prewarm_stills(pid: int, only: list[int] | None = None, quiet: bool = False
                    cancelled=lambda: _people_place_sig(pid) != sig0)
     if _people_place_sig(pid) != sig0:
         return {"stills": len(plan), "cancelled": True}  # the place / people changed meanwhile: the new pass draws
+    for fn in later:
+        fn()
     for c in derived:  # close-up / wide from the medium pictures just drawn (no drawing)
         cast = db.get_follow_cast(c["cast_id"])
         if cast and cast.get("character_id"):
-            ensure_still(project, cast, c.get("framing") or "medium")
+            p_eff = dict(project)
+            if c.get("background_id") is not None:
+                p_eff["background_id"] = c["background_id"]
+            if c.get("setting"):
+                p_eff["setting"] = c["setting"]
+            ensure_still(p_eff, cast, c.get("framing") or "medium")
+    # which way each person faces in each picture, now (gemma) rather than between two video jobs (_still_for_look)
+    if not project.get("match_reference") and project.get("use_still", 1):
+        for c in need + derived:
+            if (c.get("people") or 1) >= 2 and c.get("cast_id2"):
+                continue
+            cast = db.get_follow_cast(c["cast_id"])
+            still = _still_dest(_cut_project(project, c), cast, c.get("framing") or "medium") if cast else None
+            if still and still.exists():
+                _still_side(still)
     return {"stills": len(plan)}
 
 
@@ -1757,7 +2857,9 @@ def prewarm_voices(pid: int, only: list[int] | None = None, quiet: bool = False,
     # both models on and off the GPU for every line -- the 30s run spent 17 minutes before its first
     # clip. Text first with gemma loaded, then every voice with the TTS model loaded.
     lines = []
-    if any(not db.get_follow_cut(c["id"]).get("spoken_line") for c, _ in todo):
+    # only when gemma will really re-spell a line: this freed the card for every cut made one by one, and the video
+    # model then loaded again for that cut (+10-14 s) although its voice has tone clips and needs no gemma
+    if any(_line_needs_gemma(db.get_follow_cut(c["id"]), cast) for c, cast in todo):
         comfy_client.free_vram()  # gemma on the card: seconds per line instead of 30s+ on the CPU
     for i, (c, cast) in enumerate(todo):
         if not quiet:
@@ -1765,7 +2867,9 @@ def prewarm_voices(pid: int, only: list[int] | None = None, quiet: bool = False,
         spoken = prepare_line(db.get_follow_cut(c["id"]), cast)
         if spoken:
             lines.append((spoken, cast["voice_id"], c.get("tone") or ""))
-    comfy_client.free_gpu_from_ollama()  # and hand the card back before the TTS / video models load
+    lines = [item for item in dict.fromkeys(lines) if not cached_voice_line(*item)]
+    if lines:
+        comfy_client.free_gpu_from_ollama()
     for i, (spoken, voice_id, tone) in enumerate(lines):
         if not quiet:
             set_stage(pid, f"목소리 만드는 중 ({i + 1}/{len(lines)})")
@@ -1775,9 +2879,81 @@ def prewarm_voices(pid: int, only: list[int] | None = None, quiet: bool = False,
     return {"voices": len(lines)}
 
 
+_TRACK_LOCKS = [threading.Lock() for _ in range(32)]
+
+
+def fitted_speech(audio: Path, tone: str, target: float, tail: float) -> tuple[Path, float, float]:
+    """Cache the exact WAV supplied to LTX, including the lead-in, speed and guide tail."""
+    stamp = audio.stat()
+    signature = ("sample-timed-speech-v8", audio.name, stamp.st_size, stamp.st_mtime_ns, tone, round(target, 6), tail,
+                 _HEAD_SEC, _AUDIO_ADVANCE, _TRACK_DELAY_MS, _LEAD_SEC, _HARD_SPEEDUP, _TAIL_SEC)
+    key = hashlib.sha256(repr(signature).encode()).hexdigest()[:32]
+    folder = FOLLOW_DIR / "_tracks"
+    folder.mkdir(exist_ok=True)
+    dest = folder / f"{key}.wav"
+    info = dest.with_suffix(".json")
+    with _TRACK_LOCKS[hash(audio) % len(_TRACK_LOCKS)]:
+        try:
+            length, render = json.loads(info.read_text(encoding="utf-8"))
+            with wave.open(str(dest), "rb") as wav:
+                frames = wav.getnframes()
+                if (wav.getframerate() == 24000 and wav.getnchannels() == 1 and wav.getsampwidth() == 2
+                        and abs(frames / 24000 - render) < .002 and dest.stat().st_size >= frames * 2 + 44):
+                    return dest, length, render
+        except (OSError, ValueError, TypeError, EOFError, wave.Error):
+            pass
+        src = _tighten(_shape_audio(audio, tone))
+        rate = 24000
+        with wave.open(str(src), "rb") as wav:
+            factor, _ = _fit_voice(wav.getnframes() / rate, target)
+        tmp = dest.with_name(f"{key}_{uuid4().hex}.wav")
+        meta = tmp.with_suffix(".json")
+        try:
+            # Do not time-limit atempo: its output need not contain exactly input/factor samples.
+            # Feed a short silent tail through its final overlap window to protect a soft release.
+            filters = f"volume={_level_gain(src):.1f}dB"
+            if factor > 1:
+                filters += f",apad=pad_len=1920,atempo={factor:.6f}"
+            _ff(["-i", str(src), "-af", filters, "-c:a", "pcm_s16le", "-ar", str(rate), "-ac", "1", str(tmp)])
+            with wave.open(str(tmp), "rb") as wav:
+                pcm = wav.readframes(wav.getnframes())
+            if factor > 1:
+                # Remove at most the added flush silence; never discard a nonzero PCM sample.
+                zeros = min((len(pcm) - len(pcm.rstrip(b"\x00"))) // 2, round(1920 / factor))
+                if zeros:
+                    pcm = pcm[:-2 * zeros]
+            if not pcm:
+                raise ValueError("대사 음성에 저장할 샘플이 없습니다.")
+            delay = round(rate * _TRACK_DELAY_MS / 1000)
+            audible_end = delay + len(pcm) // 2 - round(rate * (_HEAD_SEC + _AUDIO_ADVANCE))
+            # Count whole 24-fps frames; even a quiet final consonant gets the full release interval.
+            # Preserve the reference rhythm, but don't sit on dead air in a quick exchange.
+            # Tighten at most three frames, keep five frames of release when trimming, and
+            # keep the old minimum for already snug cuts. Never cut inside the recording.
+            end_sample = audible_end - (len(pcm) - len(pcm.rstrip(b"\x00"))) // 2
+            protected_frames = math.ceil((end_sample + math.ceil(rate * _TAIL_SEC)) * 24 / rate)
+            ref_frames = math.ceil(target * 24 - 1e-8)
+            release_frames = math.ceil(end_sample * 24 / rate) + 5
+            length = max(protected_frames, min(ref_frames, max(ref_frames - 3, release_frames))) / 24
+            render = _render_len(length + _HEAD_SEC + _AUDIO_ADVANCE + tail)
+            with wave.open(str(tmp), "wb") as wav:
+                wav.setparams((1, 2, rate, 0, "NONE", ""))
+                wav.writeframes(b"\x00\x00" * delay + pcm +
+                                b"\x00\x00" * (round(render * rate) - delay - len(pcm) // 2))
+            meta.write_text(json.dumps([length, render]), encoding="utf-8")
+            tmp.replace(dest)
+            meta.replace(info)
+        finally:
+            tmp.unlink(missing_ok=True)
+            meta.unlink(missing_ok=True)
+    return dest, length, render
+
+
 def _prepare_cut(cut_id: int) -> dict | None:
     """Everything a cut needs before the GPU video pass: still, voice track, prompt, length."""
     cut = db.get_follow_cut(cut_id)
+    if (cut.get("people") or 1) != 1:
+        raise ValueError("한 화면에는 한 명만 나올 수 있어요. 이 컷을 한 명 구도로 바꿔 주세요.")
     project = db.get_follow_project(cut["project_id"])
     cast = db.get_follow_cast(cut["cast_id"]) if cut.get("cast_id") else None
     if not cast:
@@ -1803,13 +2979,9 @@ def _prepare_cut(cut_id: int) -> dict | None:
         cut = db.get_follow_cut(cut_id) or cut
         line = cut["line"]
         vl = generate_voice_line(spoken, cast["voice_id"], unload_after=True, tone=tone_key)
-        src = _tighten(_shape_audio(MEDIA_DIR / vl["audio_path"], _nudge_tone(cast, tone_key)))
-        d = comfy_client.audio_duration_seconds(src)
-        factor, clip_len = _fit_voice(d, target)  # a long line lengthens the cut, it is not cut short
-        render_len = _render_len(clip_len + _HEAD_SEC + _AUDIO_ADVANCE + _guide_tail(project, cut))
-        _ff(["-i", str(src), "-af",
-             f"volume={_level_gain(src):.1f}dB,atempo={factor:.4f},adelay={_TRACK_DELAY_MS}|{_TRACK_DELAY_MS},apad",
-             "-t", f"{render_len:.3f}", "-ar", "24000", "-ac", "1", str(track)])
+        ready, clip_len, render_len = fitted_speech(MEDIA_DIR / vl["audio_path"], _nudge_tone(cast, tone_key),
+                                                   target, _guide_tail(project, cut))
+        shutil.copyfile(ready, track)  # render cleanup owns this disposable copy
     else:
         render_len = _render_len(clip_len + _HEAD_SEC + _AUDIO_ADVANCE + _guide_tail(project, cut))
         _ff(["-f", "lavfi", "-i", "anullsrc=channel_layout=mono:sample_rate=24000",
@@ -1817,18 +2989,91 @@ def _prepare_cut(cut_id: int) -> dict | None:
     stage["voice"] = round(time.monotonic() - t_voice, 1)
 
     prompt_text = (cut.get("ltx_prompt") or "").strip()
+    directed = False
+    neighbours = None
     if not prompt_text:
-        prompt_text = join_prompt(cut_prompt_parts(project, cut, cast, character))
-    return {
+        t_direction = time.monotonic()
+        if project.get("template_id") and not comfy_client.is_background():
+            set_stage(project["id"], f"{cut['position'] + 1}번 컷 · 원본 연기와 앞뒤 대사를 읽는 중")
+        sequence = db.list_follow_cuts(project["id"])
+        parts = cut_prompt_parts(project, cut, cast, character, generate=True, sequence=sequence,
+                                 fitted_seconds=clip_len)
+        directed = any(part["key"] == "performance" for part in parts)
+        if directed:
+            neighbours = follow_direction.dialogue_continuity(cut, sequence)
+        prompt_text = join_prompt(parts)
+        stage["direction"] = round(time.monotonic() - t_direction, 1)
+    else:
+        prompt_text = timed_custom_prompt(prompt_text, cut)
+    single = not ((cut.get("people") or 1) >= 2 and cut.get("cast_id2"))
+    if not project.get("match_reference"):
+        effective = _cut_project(project, cut)
+        want = cut.get("look") or "right"
+        if single and effective.get("background_id") and effective.get("use_still", 1) and _still_mode() == "composite":
+            if (_still_side(still) or "right") != want:
+                still = ensure_still({**effective, "mirror_actor": True}, cast, cut.get("framing") or "medium")
+        elif single:
+            still = _still_for_look(still, want, single=single)
+        elif (directed and effective.get("use_still", 1) and cut.get("framing") == "wide"
+              and not effective.get("background_id") and not _new_place(effective)):
+            still = _reference_wide(cut, still, sequence)
+    job = {
         "cut": cut, "project": project, "stage": stage, "clip_len": clip_len,
-        "source_image": still if project.get("match_reference") else _still_for_look(still, cut.get("look", "right")),
+        "source_image": still,
         "track": _silence_like(track, render_len) if _pin_end(project, cut) else track,
         "voice": track,  # the clean track: it becomes the clip's sound (see _encode_cut)
-        "prompt": prompt_text, "duration_sec": render_len, "seed": cut["render_seed"],
+        "prompt": prompt_text, "directed": directed, "neighbours": neighbours,
+        "two_shot": not single and bool(project.get("use_still", 1) or project.get("match_reference")),
+        "duration_sec": render_len, "seed": cut["render_seed"],
         "dest": pdir / f"raw_{cut_id}_{uuid4().hex[:8]}.mp4",
-        "pin_end": _GUIDE_OVERRIDE.get(cut_id) or _end_guide(project, cut),
+        "pin_end": _end_guide(project, cut),
         "fast": bool(project.get("fast_preview", 1)),
     }
+    if directed:
+        try:
+            if (single and project.get("use_still", 1) and not project.get("match_reference")
+                    and cut.get("framing") == "medium"
+                    and any(m[0] == "clap" and m[2] == cut.get("action") for m in MOTION_LIBRARY)):
+                pose_started = time.monotonic()
+                job["source_image"] = _clap_start(still, cut)
+                stage["still"] += round(time.monotonic() - pose_started, 1)
+            job["source_image"] = _dialogue_eyes(job, generate=False)
+        except Exception:
+            _drop_job_files(job)
+            raise
+    return job
+
+
+def _locked_plate(project,cut,cast,bg,still):
+    src=MEDIA_DIR/bg["image_path"]
+    with Image.open(still) as im: w,h=im.size
+    box=(0,0,w,h)
+    if cut.get("framing")=="closeup":
+        # Invert the identical 66% crop from _frame_single using the medium frame's face anchor.
+        # A warm close-up can be copied into a run without copying its medium frame.
+        # Read the exact shared crop anchor; never run gaze/vision on a missing file.
+        options=(project,{**project,"mirror_actor":True})
+        selected=next((p for p in options if _still_dest(p,cast,"closeup")==still),None)
+        if selected is None: return None
+        base=_still_dest(selected,cast,"medium")
+        if not _face_file(base).is_file():
+            base=_shared_still(f"s{_who_key(cast)}_medium",selected)
+        try:
+            xy=json.loads(_face_file(base).read_text(encoding="utf-8"))
+            fx,fy=xy["x"],xy["y"]
+        except (OSError,ValueError,KeyError): return None
+        cw,ch=int(w*.66),int(h*.66)
+        x=max(0,min(w-cw,int(w*fx)-cw//2));y=max(0,min(h-ch,int(h*fy-ch*.42)))
+        box=(x,y,x+cw,y+ch)
+    key=hashlib.sha256(repr((_file_digest(src),w,h,box)).encode()).hexdigest()[:24]
+    dest=_SHARED_STILLS/f"plate_{key}.png"
+    if not dest.is_file():
+        tmp=dest.with_name(f"{dest.stem}_{uuid4().hex}.png")
+        try:
+            with Image.open(src) as im: im.convert("RGB").resize((w,h),Image.LANCZOS).crop(box).resize((w,h),Image.LANCZOS).save(tmp)
+            tmp.replace(dest)
+        finally: tmp.unlink(missing_ok=True)
+    return dest
 
 
 # How strongly each kind of cut is pulled back to its first frame at the end (LTXVAddGuide on the last
@@ -1842,9 +3087,12 @@ def _prepare_cut(cut_id: int) -> dict | None:
 # the back of the head (30 s run 185 cuts 5, 18: 2 of 2); 0.5 kept them facing but damped the gestures (gym run 189).
 # With the gesture also said in the paragraph (action_in_paragraph), 0.4 / wide 0.5 gave the clearest gestures with
 # nobody turning away (4 of 4 cuts).
-_TUNING_DEFAULTS = {"guide_single": 0.4, "guide_wide": 0.5, "guide_step": 0.6, "guide_new_place": 0.0,
+_TUNING_DEFAULTS = {"guide_single": 0.15, "guide_wide": 0.35, "guide_step": 0.5, "guide_new_place": 0.0,
                     "guide_photo": 0.8, "alone_single": False, "hold_relaxed": True,
-                    "action_in_paragraph": True, "end_check": True}
+                    "action_in_paragraph": True, "still_ref_mp": 1.0,
+                    # composite (2026-10-16): 3 new places, 8 cuts in 8.1 min vs 14.1 min drawing every picture, faces and
+                    # outfits steadier; "draw" in data/render_tuning.json brings back a full drawing per place
+                    "still_mode": "composite"}
 
 
 def _tuning() -> dict:
@@ -1865,6 +3113,7 @@ def _new_place(project: dict) -> bool:
 
 def _end_guide(project: dict, cut: dict) -> bool | float:
     """Strength of the last-frame guide for this cut (False = none). See _TUNING_DEFAULTS."""
+    cut = _steady_camera(cut)
     t = _tuning()
     if _photo_end_guide(project):
         return t["guide_photo"] or False
@@ -1873,8 +3122,14 @@ def _end_guide(project: dict, cut: dict) -> bool | float:
     if not project.get("use_still", 1) or project.get("match_reference"):
         return False
     if (cut.get("people") or 1) >= 2 and cut.get("cast_id2"):
-        return False  # two-person cuts: stable without it (6 of 6) and they need room to move
+        if (project.get("template_id") and not cut.get("ltx_prompt") and cut.get("framing") == "wide"
+                and (cut.get("camera") or "locked") == "locked" and cut.get("motion") not in ("zoom", "shake")):
+            return .48  # keep the room in the shot while the recorded dialogue still drives lips
+        return False
     vals = [t["guide_single"]]
+    if ((cut.get("framing") or "medium") == "closeup" and (cut.get("camera") or "locked") in ("locked", "handheld")
+            and cut.get("motion") not in ("zoom", "shake")):
+        vals.append(.3)
     if (cut.get("framing") or "medium") == "wide":
         vals.append(t["guide_wide"])
     if cut.get("motion") == "step":
@@ -1885,14 +3140,209 @@ def _end_guide(project: dict, cut: dict) -> bool | float:
     return strength if strength > 0 else False
 
 
-def cut_prompt_parts(project: dict, cut: dict, cast: dict | None, character: dict | None) -> list[dict]:
-    """The automatic prompt of a cut, with the flags that depend on the project (place, guide)."""
-    guided = bool(_end_guide(project, cut))
+_SPEAKING_CUE = ("The visible speaker follows the supplied voice: lips round or spread with the vowels, briefly "
+                 "meet on lip-closed sounds and open again with the next voiced beat. The jaw moves naturally; "
+                 "the eyes and cheeks carry the emotion during speech. ")
+
+_SPEECH_END_CUE = ("Stay on the speaker in one continuous shot. Keep the mouth visible as it shapes the final "
+                   "syllable; hold the same view for a beat after the voice ends.")
+_REACTION_CUE = "Hold one continuous reaction in the chosen framing, breathing quietly with relaxed lips."
+_JAW_LOCK = re.compile(r"\b(?:a |the |their |her |his )?(?:tense|tight|clenched|locked) jaw\b", re.I)
+_CAM_MOVE = re.compile(r"\b(?:camera|lens|shot)\s+(?:(?:slowly|suddenly|gently|quickly|steadily)\s+)*"
+                       r"(?:moves?|push(?:es)?|pulls?|zooms?|pans?|whips?|orbits?|tracks?|shakes?|sways?|drifts?|cuts?)\b"
+                       r"|\b(?:whip[- ]pan|crash[- ]zoom|smash[- ]cut|cut(?:s)? to (?:a |the |another )?(?:reverse|close|wide|listener|next)|"
+                       r"(?:push|zoom)[- ]in (?:on|toward)|handheld camera)\b", re.I)
+_DIALOGUE_CAMERA = {
+    "locked":"Fixed tripod framing. Background landmarks keep their screen positions. The actor is free to perform the chosen gesture within this frame; the neck, shoulders and clothing follow the movement",
+    "handheld":"Steady handheld framing with minimal sway. Keep the speaker centered in the same area",
+    "push_in":"One small continuous push toward the speaker, keeping the entire mouth in frame",
+    "pan_left":"Panning slowly to the left a small distance, keeping the speaker's entire face inside the frame",
+    "pan_right":"Panning slowly to the right a small distance, keeping the speaker's entire face inside the frame",
+}
+
+
+# 사람은 서 있고 배경만 흐른다 (user 2026-11-18: "사람이 멈춰있고 배경만 움직이는게 있으면 존나 이상하잖아"): a pan on a
+# one-person shot kept the face where it was and slid only the background (1828 chapter 3: ~2/3 of the frame width,
+# the person 4 px). Six runs 1714-1828: 5 of 24 pan shots slid like this and the other 19 hardly moved; 0 of 24
+# locked / handheld / push-in shots slid. The user chose a light handheld for these shots instead.
+_SLIDING_PANS = ("pan_left", "pan_right")
+
+
+def _steady_camera(cut: dict) -> dict:
+    """The cut as it is filmed: a one-person shot that asked for a pan is shot handheld."""
     single = (cut.get("people") or 1) < 2 or not cut.get("cast_id2")
-    return prompt_parts(cut, cast, character, project.get("setting", ""),
+    return {**cut, "camera": "handheld"} if single and cut.get("camera") in _SLIDING_PANS else cut
+
+
+def _camera_line(cut: dict) -> str:
+    cut = _steady_camera(cut)
+    mode = cut.get("camera") or "locked"
+    framing = FRAMINGS.get(cut.get("framing"), FRAMINGS["medium"])[2]
+    return f"camera: {_DIALOGUE_CAMERA.get(mode, _DIALOGUE_CAMERA['locked'])}. {framing}."
+
+
+def _speech_beats(line: str) -> str:
+    """Describe visible articulation from the written line; the supplied recording owns the clock."""
+    words = re.findall(r"[가-힣]+", line)
+    if not words:
+        return ""
+    cues = ["Follow the recorded rhythm from the first audible syllable, keeping the chosen gesture continuous between words."]
+    if (ord(words[0][0]) - 0xac00) // 588 in (6, 7, 8, 17):  # ㅁ ㅂ ㅃ ㅍ
+        cues.append("Bring the lips together just before the first sound, then release into its vowel.")
+    if len(words) > 1 and (ord(words[0][-1]) - 0xac00) % 28 in (16, 17):  # ㅁ ㅂ
+        cues.append("At the end of the first word the lips meet briefly, then release into the next word without adding a pause.")
+    cues.append("Let the last audible vowel or consonant finish with the recording before relaxing the mouth.")
+    return " ".join(cues)
+
+
+def _without_camera_cues(text: str) -> str:
+    # Remove camera commands, not actor gestures/eyelines that happen to mention the camera.
+    # Commas and semicolons often separate a camera command from the requested acting.
+    return " ".join(phrase for phrase in re.split(r"(?<=[.!?;,])\s+|\n+", text) if not _CAM_MOVE.search(phrase)).strip()
+
+
+def _free_speaking_jaw(text: str) -> str:
+    # Preserve the chosen emotion and gesture. A locked jaw in the acting notes competed with the audio.
+    text = re.sub(r"\s+and (?:a |the |their |her |his )?(?:tense|tight|clenched|locked) jaw\b",
+                  "", text, flags=re.I)
+    return _JAW_LOCK.sub("tension around the eyes", text)
+
+
+def timed_custom_prompt(text: str, cut: dict) -> str:
+    # The editable preview may be saved again or used after adding/removing a line.
+    cut = _steady_camera(cut)
+    cue = _SPEECH_END_CUE if (cut.get("line") or "").strip() else _REACTION_CUE
+    other = _REACTION_CUE if cue == _SPEECH_END_CUE else _SPEECH_END_CUE
+    text = text.replace(other, "").rstrip()
+    if (cut.get("line") or "").strip() and cut.get("camera") in _DIALOGUE_CAMERA:
+        text = text.replace(cue, "").rstrip()
+        body = [s for s in text.splitlines() if not s.lstrip().lower().startswith("camera:")]
+        text = "\n".join(_without_camera_cues(s) for s in body).strip()
+        text = (text + "\n" + _camera_line(cut)).strip()
+    # Refresh our own directions if a saved preview is reused with different dialogue.
+    text = re.sub(r"(?m)^speech timing: [^\n]*\n?", "", text).rstrip()
+    beats = _speech_beats(cut.get("line") or "")
+    if beats:
+        text = text.replace(cue, "").rstrip() + f"\nspeech timing: {beats}"
+    if cue in text:
+        return text
+    return f"{text}\n{cue}"
+
+
+# A single-person close-up on a chosen place starts from a ~66% crop of the medium composite, so the lawn,
+# picnic mat etc. of the place description are not in its first frame. LTX then left the first frame for a
+# new spot that matched the description (1783 cuts 2-3 and earlier runs on the same pictures: 7 of 8 takes jumped).
+# A/B on 2026-11-18, same picture, voice and seed on the main GPU: full description jumped (2: 26.1, 3: 55.8
+# side-strip change), this sentence kept the background (0.6, 0.7). ouputd/20261118_클로즈업_배경튐_시험
+_CLOSEUP_SCENE = ("scene: The same spot as the first frame: the background behind the speaker stays the place "
+                  "already visible there for the whole shot, with no change of location and no new objects or "
+                  "people appearing.")
+
+
+def _closeup_plate(project: dict, p_eff: dict, cut: dict, single: bool) -> bool:
+    """A close-up of one person whose first frame is a cropped photo of the chosen place."""
+    return (single and (cut.get("framing") or "medium") == "closeup" and bool(p_eff.get("background_id"))
+            and bool(project.get("use_still", 1)) and not project.get("match_reference"))
+
+
+def cut_prompt_parts(project: dict, cut: dict, cast: dict | None, character: dict | None, *,
+                     generate: bool = False, sequence=None, roles=None, fitted_seconds: float | None = None) -> list[dict]:
+    """The automatic prompt of a cut, with the flags that depend on the project (place, guide)."""
+    cut = _steady_camera(cut)
+    p_eff = dict(project)
+    if cut.get("background_id") is not None:
+        p_eff["background_id"] = cut["background_id"]
+    if cut.get("setting"):
+        p_eff["setting"] = cut["setting"]
+    guided = bool(_end_guide(p_eff, cut))
+    single = (cut.get("people") or 1) < 2 or not cut.get("cast_id2")
+    parts = prompt_parts(cut, cast, character, p_eff.get("setting", ""),
                         photo_frame=not project.get("use_still", 1), hold=guided,
-                        alone=_new_place(project) or (guided and (cut.get("framing") or "medium") == "wide")
+                        alone=_new_place(p_eff) or (guided and (cut.get("framing") or "medium") == "wide")
                         or (single and bool(_tuning().get("alone_single"))))
+    if project.get("template_id") and not project.get("is_template") and not cut.get("ltx_prompt"):
+        if sequence is None:
+            sequence = db.list_follow_cuts(project["id"])
+        if roles is None:
+            roles = {m["id"]: m for m in db.list_follow_cast(project["id"])}
+        shown = cut if project.get("use_still", 1) or project.get("match_reference") else {**cut, "people": 1}
+        # The director supplies continuity and expression. A selected library gesture must survive
+        # paraphrasing (the director turned chapter 8's clap into only a shoulder bounce).
+        move = next((m[0] for m in MOTION_LIBRARY if m[2] == cut.get("action")), None)
+        gesture = _DIRECTED_GESTURES.get(move, "")
+        if gesture and cut.get("framing") == "closeup":
+            gesture = _CLOSEUP_SAY.get(move, gesture)
+        body = MOTIONS.get(cut.get("motion"), ("",))[0] if cut.get("motion") in ("lean", "step", "turn") else ""
+        notes = follow_direction.performance(shown, sequence, roles, parts, generate, gesture=gesture, body=body)
+        if notes:
+            # The director has already combined the selected action and body movement.
+            # Repeating both raw choreographies made one-second shots bob, bow and grin twice.
+            parts = [part for part in parts if part["key"] != "action"]
+            side = cut.get("look") or "right"
+            speaking = bool((cut.get("line") or "").strip())
+            if (shown.get("people") or 1) < 2 or not shown.get("cast_id2"):
+                staging = (f"The single actor keeps the established three-quarter angle and focuses at eye height "
+                           f"just beyond the {side} edge. The face stays readable in the selected framing.")
+                if cut.get("look_pinned"):
+                    # The director's "head settles back into a neutral position" undid the
+                    # selected side on a smiling close-up. Keep the tilt/acting and only
+                    # clarify where the head returns; a hand or shoulder can still relax.
+                    notes = re.sub(r"(\b(?:the|her|his|their) head\b[^.!?;]{0,75}?\b(?:to|into)\s+)"
+                                   r"(?:a|the|its|her|his|their)\s+neutral (?:position|pose)\b",
+                                   lambda m: m[1] + f"its starting angle toward screen-{side}", notes, flags=re.I)
+                if re.search(r"\bhead\b", notes, re.I) and re.search(r"\bshak(?:e|es|ing)\b", notes, re.I):
+                    notes = re.sub(r"\b(?:a|the) neutral position\b",
+                                   f"the starting three-quarter pose toward screen-{side}", notes, flags=re.I)
+                    notes += (f" The small shake stays on the screen-{side} side of center and settles "
+                              f"looking toward the same partner at the {side} edge.")
+            else:
+                speaker_side = "left" if side == "right" else "right"
+                staging = (f"The actor on screen-{speaker_side} {'speaks' if speaking else 'reacts'} toward the actor on screen-{side}. "
+                           "Both keep their established positions. The listener follows the speaker with a "
+                           "quiet expression and relaxed closed lips.")
+            mouth = _SPEAKING_CUE if speaking else "This silent reaction has relaxed lips at rest. "
+            # A voice may need a longer cut than the filmed reference, e.g. “한 번만”.
+            # Before fitting a newly selected voice, the UI cannot promise a duration.
+            seconds = fitted_seconds if speaking else cut["end_sec"] - cut["start_sec"]
+            if speaking and seconds is None and cut.get("status") == "done":
+                seconds = cut.get("clip_sec")
+            duration_cue = f"{seconds:.2f}-second " if seconds is not None and seconds > 0 else ""
+            intro = (f"A {duration_cue}candid live-action conversation shot, "
+                     f"continuing from the supplied first frame. {staging} "
+                     + mouth + "The face and body carry one thought through the shot, with natural residual movement.")
+            parts[0] = {**parts[0], "text": intro}
+            parts.append({"key": "performance", "label": "원본 연기 · 대화 호흡",
+                          "note": "원본 프레임과 앞뒤 대사를 보고 Ollama가 작성한 컷 연출입니다.", "text": notes})
+    # Apply the final wording after looking up the director's original notes: cached acting choices stay
+    # usable without another model call. The same rules apply to the undirected and preview paths.
+    speaking = bool((cut.get("line") or "").strip())
+    for part in parts:
+        k = part["key"]
+        if speaking and single and k in ("paragraph", "action", "performance"):
+            part["text"] = _free_speaking_jaw(part["text"])
+            if _CAM_MOVE.search(part["text"]):
+                part["text"] = _without_camera_cues(part["text"])
+        if speaking and single and k == "camera":
+            part["text"] = _camera_line(cut)
+        if k == "audio":
+            if speaking:
+                part["text"] += ". " + _SPEECH_END_CUE
+                beats = _speech_beats(cut["line"])
+                if beats:
+                    part["text"] += "\nspeech timing: " + beats
+            else:
+                part["text"] = "audio: " + _REACTION_CUE
+        if k == "scene":
+            place = part["text"].split(" The layout, light direction")[0] + " Keep the location in the first frame."
+            if _closeup_plate(project, p_eff, cut, single):
+                place = _CLOSEUP_SCENE
+            part["text"] = place + (
+                " Ambient color reflects subtly on hair and clothing; "
+                "skin texture, shadows and focus falloff belong to the same photographed scene.")
+        if speaking and k == "paragraph" and not any(p["key"] == "performance" for p in parts):
+            seconds = fitted_seconds or (cut.get("clip_sec") if cut.get("status") == "done" else None)
+            part["text"] = re.sub(r"^A [\d.]+-second ", f"A {seconds:.2f}-second " if seconds else "A ", part["text"])
+    return parts
 
 
 def _new_place_guide(project: dict, cut: dict) -> bool:
@@ -1946,7 +3396,8 @@ _CLIP_CEILING_DB = -1.5
 def _clip_gain(src: Path, start: float, length: float, headroom: float = 0.0) -> float | None:
     """dB to apply to [start, start+length] of src's audio, or None when it is silent."""
     out = subprocess.run([FFMPEG_PATH, "-hide_banner", "-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", str(src),
-                          "-vn", "-af", "ebur128=peak=sample", "-f", "null", "-"], capture_output=True, text=True).stderr
+                          "-vn", "-af", "ebur128=peak=sample", "-f", "null", "-"], capture_output=True,
+                         encoding="utf-8", errors="replace").stderr
     lufs = re.findall(r"I:\s+(-?[\d.]+) LUFS", out)
     peak = re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", out)
     if not lufs or not peak or peak[-1] == "-inf" or float(lufs[-1]) < -60:
@@ -1954,11 +3405,11 @@ def _clip_gain(src: Path, start: float, length: float, headroom: float = 0.0) ->
     return round(min(_CLIP_LUFS - float(lufs[-1]), _CLIP_CEILING_DB + headroom - float(peak[-1])), 2)
 
 
-def _encode_cut(raw: Path, clip_len: float, dest: Path, voice: Path | None = None) -> None:
+def _encode_cut(raw: Path, clip_len: float, dest: Path, voice: Path | None = None, *, picture_head: float = _HEAD_SEC) -> None:
     """Cut the LTX output to the cut's length, dropping the frozen first frames (_HEAD_SEC). The sound is
     the clean track that was fed to LTX (`voice`, mono), not LTX's own decoded copy of it (slightly degraded,
     ~66ms early); see _AUDIO_ADVANCE for where it is cut."""
-    head = ["-ss", f"{_HEAD_SEC:.3f}"]
+    head = ["-ss", f"{picture_head:.6f}"]
     if voice:
         start = _HEAD_SEC + _AUDIO_ADVANCE
         # mono -> stereo at -3 dB per side keeps the loudness; the peak ceiling is met after that step
@@ -1970,15 +3421,22 @@ def _encode_cut(raw: Path, clip_len: float, dest: Path, voice: Path | None = Non
         gain = _clip_gain(raw, _HEAD_SEC, clip_len)
         af = f"volume={gain or 0:.2f}dB"
         audio_in = []
-    _ff([*head, "-i", str(raw), *audio_in, "-t", f"{clip_len:.3f}", "-af", af, "-c:v", "libx264", "-preset",
-         "veryfast", "-crf", "18", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", str(dest)])
+    result = _ff([*head, "-i", str(raw), *audio_in, "-t", f"{clip_len:.6f}", "-af", af, "-vf", "fps=24",
+                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac", "-ar", "48000", "-ac", "2",
+                  "-progress", "pipe:1", "-movflags", "+faststart", str(dest)])
+    # A short video stream plus a complete audio stream is a valid MP4. Detect it in this same encode:
+    # otherwise assembly legitimately cuts to the next speaker based on the shortened picture.
+    frames = re.findall(rb"(?m)^frame=(\d+)\s*$", result.stdout)
+    if not frames or int(frames[-1]) < math.floor(clip_len * 24 + 1e-8):
+        dest.unlink(missing_ok=True)
+        raise ValueError("생성된 화면이 컷 편집점보다 짧아 대사를 보존할 수 없습니다.")
 
 
 # ---------------------------------------------------------------- finished-clip cache
 # The same cut with the same still, voice track, prompt, seed, length, guide and quality comes out the same, so a
 # clip made once (in another run, or ahead of time by app/prefetch.py) is reused at once (2026-10-02, user: "the
 # making time should not be felt"). Bump the version when the LTX graph, encoding or audio timing changes.
-_CLIP_CACHE_VERSION = "2026-10-02a"
+_CLIP_CACHE_VERSION = "2026-11-14-native-performance-spoken-picture-1"
 _CLIP_CACHE_DIR = FOLLOW_DIR / "_clips"
 _digests: dict[tuple[str, float, int], str] = {}
 
@@ -1994,8 +3452,15 @@ def _file_digest(p: Path) -> str:
 _VIDEO_GRAPH_DIGEST = hashlib.md5((WORKFLOWS_DIR / "video.json").read_bytes()).hexdigest()[:12]
 
 
-def clip_cache_key(job: dict) -> str:
-    h = hashlib.sha256()
+def clip_cache_key(job: dict, *, legacy_checked=False) -> str:
+    h = hashlib.sha256() if legacy_checked else hashlib.sha256(b"first-take-v1\0")
+    h.update(str(_picture_head(job)).encode())
+    if legacy_checked and job.get("directed"):
+        if job.get("two_shot"):
+            h.update(b"dialogue-eye-mouth-scale-v2\0")
+        h.update(b"dialogue-ending-eyeline-v4-speaking-mouth\0")
+        if not job.get("two_shot") and (job["cut"].get("line") or "").strip() and job.get("voice"):
+            h.update(b"voiced-mouth-window-v3-two-halves\0")
     for part in (_CLIP_CACHE_VERSION, _VIDEO_GRAPH_DIGEST, job["prompt"], f"{job['duration_sec']:.3f}",
                  f"{job['clip_len']:.3f}", repr(job["pin_end"]), str(job["seed"]), str(job.get("fast")),
                  f"{_HEAD_SEC}|{_AUDIO_ADVANCE}|{_CLIP_LUFS}|{_CLIP_CEILING_DB}",
@@ -2023,16 +3488,26 @@ def wait_if_making(key: str, limit: float = 900.0) -> None:
     deadline = time.monotonic() + limit
     with _making_cv:
         while key in _MAKING and time.monotonic() < deadline:
-            _making_cv.wait(2)
+            follow_limits.check()
+            _making_cv.wait(follow_limits.remaining(2))
 
 
 def cached_clip(key: str) -> dict | None:
     row = db.get_clip_cache(key)
-    if row and (MEDIA_DIR / row["path"]).exists():
+    if row and render_workers.complete_mp4(MEDIA_DIR / row["path"]):
         return row
     if row:
         db.delete_clip_cache(key)
     return None
+
+
+def cached_clip_for_job(key: str, job: dict) -> dict | None:
+    hit = cached_clip(key)
+    if hit:
+        return hit
+    # Reuse previously completed assets for identical inputs without a new render or
+    # visual check. New, unreviewed clips never enter the old checked namespace.
+    return cached_clip(clip_cache_key(job, legacy_checked=True))
 
 
 def _store_clip(key: str, clip: Path, clip_sec: float) -> None:
@@ -2050,7 +3525,11 @@ def _drop_job_files(job: dict) -> None:
 
 def _finish_from_cache(job: dict, hit: dict, started: float) -> dict:
     """The cut's clip already exists: copy it in, no GPU at all."""
+    follow_limits.check()
     cut, project = job["cut"], job["project"]
+    if _changed_during_render(job):
+        _drop_job_files(job)
+        return _remake(cut["id"])
     dest = project_dir(project["id"]) / f"cut{cut['position']:02d}_{cut['id']}_{uuid4().hex[:8]}.mp4"
     shutil.copy(MEDIA_DIR / hit["path"], dest)
     _drop_job_files(job)
@@ -2060,6 +3539,7 @@ def _finish_from_cache(job: dict, hit: dict, started: float) -> dict:
     stage["other"] = round(max(0.0, total - sum(stage.values())), 1)
     stage["cached"] = True
     _log_prompt(job, rel(dest), cached=True)
+    follow_limits.check()
     return db.update_follow_cut(cut["id"], clip_path=rel(dest), clip_sec=hit["clip_sec"], render_sec=total,
                                 timing=json.dumps(stage), status="done", error_message=None)
 
@@ -2076,20 +3556,67 @@ def _log_prompt(job: dict, clip_rel: str, cached: bool) -> None:
 
 
 _SIG_FIELDS = ("line", "cast_id", "cast_id2", "people", "look", "action", "tone", "motion", "framing", "camera",
-               "ltx_prompt")
+               "ltx_prompt", "background_id", "setting")
 
 
-_HARD_CUT_SCORE = 0.2
+_HARD_CUT_SCORE = 0.18
 
 
-def _has_hard_cut(clip: Path) -> bool:
+def _has_hard_cut(clip: Path, *, kept_seconds: float | None = None) -> bool:
     """LTX now and then jumps to another shot inside a clip (school classroom run 168 cut 5, 2026-10-03: the last
     frames showed another angle with other people). ffmpeg's scene score was 0.46 there and at most 0.04 in ~60
-    normal clips with head turns, looks and gestures. The first frames (the still easing in) are not counted."""
+    normal clips with head turns, looks and gestures. The first frames (the still easing in) are not counted.
+    2026-10-19: 0.45 let three jumps through (0.439 close-up to a disco ball, 0.307 close-up to a wide rooftop with
+    strangers, 0.244 the person gone); the highest of 146 good clips was 0.097 (a wave with a camera drift)."""
     out = subprocess.run([FFMPEG_PATH, "-hide_banner", "-i", str(clip), "-vf", "select='gte(scene,0)',metadata=print",
                           "-an", "-f", "null", "-"], capture_output=True, text=True, errors="replace").stderr
     scores = [float(x) for x in re.findall(r"scene_score=([0-9.]+)", out)]
+    if kept_seconds is not None and kept_seconds > 0:
+        # Raw LTX has extra tail frames. Match the native 24fps encoder's time origin and
+        # retain even the frame at the end boundary for rounding. Do not trim scores when
+        # timestamps are missing/nonstandard, nor when checking an already encoded clip.
+        times = [float(t) for t in re.findall(r"\bpts_time:(-?\d+(?:\.\d+)?)\s", out)]
+        if len(times) == len(scores) and all(abs(t - i / 24) < .0001 for i, t in enumerate(times)):
+            end = float(f"{_HEAD_SEC:.3f}") + float(f"{kept_seconds:.3f}")
+            scores = [s for s, t in zip(scores, times) if t <= end + .0001]
     return max(scores[4:] or [0.0]) > _HARD_CUT_SCORE
+
+
+# A jump inside those first frames is not seen above, and _encode_cut drops them (_HEAD_SEC): the clip then starts in
+# another scene and has no cut in it at all (run 343 cut 1, 2026-10-31: the 분식집 still became a made-up kitchen with
+# a door frame by frame 3, and the cache handed that clip back on every remake). SSIM of the still against the first
+# frame the viewer sees was 0.14 there; the lowest of 126 good clips was 0.56.
+_START_SSIM = 0.35
+
+
+def _start_similarity(clip: Path, still: Path, at: float = 0.0) -> float:
+    """SSIM of the still a clip was made from against the clip's frame at `at` seconds (1.0 = the same picture). Both
+    are cropped to 16:9 from the middle, as the video graph crops the still; 1.0 when it cannot be measured."""
+    fit = "scale=256:144:force_original_aspect_ratio=increase,crop=256:144,format=gray"
+    out = subprocess.run(
+        [FFMPEG_PATH, "-hide_banner", "-i", str(still), "-ss", f"{at:.3f}", "-i", str(clip), "-lavfi",
+         f"[0:v]{fit}[a];[1:v]trim=end_frame=1,{fit},setpts=PTS-STARTPTS[b];[a][b]ssim", "-f", "null", "-"],
+        capture_output=True, text=True, errors="replace").stderr
+    m = re.search(r"All:([0-9.]+)", out)
+    return float(m.group(1)) if m else 1.0
+
+
+def _left_the_still(clip: Path, still: Path | str | None, at: float = 0.0) -> bool:
+    """The clip does not start on the picture it was made from (False when either file is missing)."""
+    if not still or not Path(still).exists() or not clip.exists():
+        return False
+    return _start_similarity(clip, Path(still), at) < _START_SSIM
+
+
+def _jumped(job: dict) -> bool:
+    """The raw LTX clip of a job cut to another shot, or its first kept frame is not the job's still."""
+    if _has_hard_cut(job["dest"], kept_seconds=job.get("clip_len")):
+        comfy_client.trace("check", 0.0, f"remake {job['dest'].name}: hard cut")
+        return True
+    if _left_the_still(job["dest"], job.get("source_image"), _HEAD_SEC):
+        comfy_client.trace("check", 0.0, f"remake {job['dest'].name}: first frame unlike its still")
+        return True
+    return False
 
 
 _RETRY_GUIDE = 0.6
@@ -2106,9 +3633,16 @@ def _face_center(img: Path) -> tuple[float, float]:
     side = img.with_name(f"{img.stem}.face.json")
     try:
         d = json.loads(side.read_text(encoding="utf-8"))
+        if img.name.startswith("cut_") and not d.get("measured"):
+            measured = _measure_face(img)
+            if measured:
+                return measured
         return float(d["x"]), float(d["y"])
     except (OSError, ValueError, KeyError, TypeError):
         pass
+    measured = _measure_face(img)
+    if measured:
+        return measured
     try:
         comfy_client.free_vram()  # never gemma on top of a resident picture / video model (2026-09-30 crash)
         r = ollama_client.gemma_post(f"{OLLAMA_URL}/api/generate", timeout=240, json={
@@ -2130,6 +3664,55 @@ def _face_center(img: Path) -> tuple[float, float]:
     return x, y
 
 
+_ROLE_FACE_SIDE = {"closeup": 0.8, "medium": 0.55, "wide": 0.34}  # crop side, as a share of the frame height
+
+
+def role_ref_cut(cuts: list[dict], cast_id: int) -> dict | None:
+    """The original cut that shows this role biggest (close-up, then medium, then wide; alone in the frame)."""
+    mine = [c for c in cuts if c.get("cast_id") == cast_id and c.get("ref_thumb_path")]
+    rank = {"closeup": 0, "medium": 1, "wide": 2}
+    mine.sort(key=lambda c: ((c.get("people") or 1) > 1, rank.get(c.get("framing"), 3), c["position"]))
+    return mine[0] if mine else None
+
+
+def role_face_path(thumb_rel: str) -> Path:
+    t = MEDIA_DIR / thumb_rel
+    return t.with_name(f"{t.stem}.face.jpg")
+
+
+def make_role_face(cut: dict) -> Path | None:
+    """The original person's face cut out of the cut's frame, so a viewer sees who each role is before picking
+    someone for it (2026-10-20). gemma finds the face once; the crop is kept next to the frame."""
+    dest = role_face_path(cut["ref_thumb_path"])
+    if dest.exists():
+        return dest
+    src = MEDIA_DIR / cut["ref_thumb_path"]
+    if not src.exists():
+        return None
+    x, y = _face_center(src)
+    if not src.with_name(f"{src.stem}.face.json").exists():
+        return None  # gemma could not tell: no guessed crop that might show the wrong spot
+    img = Image.open(src).convert("RGB")
+    w, h = img.size
+    side = min(w, h, int(h * _ROLE_FACE_SIDE.get(cut.get("framing"), 0.42)))
+    left = min(max(0, int(x * w) - side // 2), w - side)
+    top = min(max(0, int(y * h) - side // 2), h - side)
+    img.crop((left, top, left + side, top + side)).resize((320, 320), Image.LANCZOS).save(dest, quality=88)
+    return dest
+
+
+def make_role_faces(pid: int) -> None:
+    """A face crop for every role of a project that has a cut (cached; quick when already made)."""
+    cuts = db.list_follow_cuts(pid)
+    for m in db.list_follow_cast(pid):
+        cut = role_ref_cut(cuts, m["id"])
+        if cut:
+            try:
+                make_role_face(cut)
+            except Exception:  # noqa: BLE001 -- the full frame is shown instead
+                pass
+
+
 def _turned_away(clip: Path) -> bool:
     """gemma on the last frame: the speaker ended with the back or side of the head to the camera, someone else
     came in, or the picture is a smear. With the light 0.4 end guide this happened in 3 of 23 cuts of the 30 s
@@ -2140,17 +3723,64 @@ def _turned_away(clip: Path) -> bool:
     # head ~35 degrees on purpose. A full profile / back of the head, an extra person or a smear is what was wrong in
     # every bad clip; the camera swing (run 194 cut 9) showed as a last frame unlike the first (SSIM 0.47-0.50,
     # good clips 0.80+).
-    if _end_similarity(clip) < 0.6:
+    def why(reason: str) -> bool:  # data/gpu_trace.log says which check sent a cut back (2026-10-22: Q4 remade 7)
+        comfy_client.trace("check", 0.0, f"remake {clip.name}: {reason}")
         return True
-    frame = clip.with_name(f"{clip.stem}_end.png")
+
+    if _has_hard_cut(clip):
+        return why("hard cut")
+    if _end_similarity(clip) < 0.25:
+        return why("last frame unlike the first")
+    # the middle frame too (2026-10-19): a second person walking in and out, or a jump to another shot, was missed when
+    # only the last frame was looked at
+    for name, args in (("mid", ["-ss", f"{probe_duration(clip) * 0.5:.2f}"]), ("end", ["-sseof", "-0.08"])):
+        frame = clip.with_name(f"{clip.stem}_{name}.png")
+        try:
+            _ff([*args, "-i", str(clip), "-frames:v", "1", str(frame)])
+            seen = _foreground_people(frame, free=False)
+        except Exception:  # noqa: BLE001 -- a failed check never fails the cut
+            seen = None
+        finally:
+            frame.unlink(missing_ok=True)
+        if seen and (seen["broken"] or seen["people"] > 1 or seen["twice"]
+                     or (name == "end" and not seen["eyes"] and seen["turn"] == "profile")):
+            return why(f"{name} frame: people {seen['people']}, twice {seen['twice']}, broken {seen['broken']}, "
+                       f"turn {seen['turn']}, eyes {seen['eyes']}")
+    # more people at the end than at the start: the camera pulled back or swung to show the rest of the room
+    # (2026-10-22, test S08 cut 1: a close shot of A at a cafe window became, over ~20 frames, a wide view with two
+    # seated customers -- no hard cut (scene score <= 0.09), SSIM 0.33, and the "people near the camera" count above
+    # stayed 1). Counting everyone in the first and last frame caught it (1 -> 3); 0 of 29 good clips changed.
     try:
-        _ff(["-sseof", "-0.08", "-i", str(clip), "-frames:v", "1", str(frame)])
-        seen = _foreground_people(frame, free=False)
+        first, last = _people_seen(clip, last=False), _people_seen(clip, last=True)
+        # two or more more: the pull-backs went 1 -> 3 and 1 -> 6; +1 was a raised hand or a blur counted as a person
+        # in 2 of 93 good clips (2026-10-22). One extra person close by is caught by the middle / last frame look above.
+        if first is not None and last is not None and last >= first + 2:
+            return why(f"people {first} -> {last}")
     except Exception:  # noqa: BLE001 -- a failed check never fails the cut
-        return False
+        pass
+    return False
+
+
+def _people_seen(clip: Path, last: bool) -> int | None:
+    """Everyone gemma can make out in the clip's first or last frame (people further back too; not tiny far figures)."""
+    import base64
+    from app.config import OLLAMA_MODEL, OLLAMA_URL
+    frame = clip.with_name(f"{clip.stem}_{'last' if last else 'first'}_n.png")
+    try:
+        _ff([*(["-sseof", "-0.08"] if last else []), "-i", str(clip), "-frames:v", "1", "-vf", "scale=640:-2", str(frame)])
+        r = ollama_client.gemma_post(f"{OLLAMA_URL}/api/generate", timeout=240, json={
+            "model": OLLAMA_MODEL, "stream": False, "think": False, "format": "json", "keep_alive": "2m",
+            "options": ollama_client._gpu_options({"temperature": 0}),
+            "prompt": "How many people can you see in this image? Count every person whose face or body you can make out, "
+                      "also people sitting or standing further back in the room; ignore only tiny blurred figures far in "
+                      "the distance. Answer JSON only: {\"people\": <number>}",
+            "images": [base64.b64encode(frame.read_bytes()).decode()]})
+        n = json.loads(r.json().get("response", "")).get("people")
+        return int(n) if isinstance(n, (int, float)) else None
+    except Exception:  # noqa: BLE001
+        return None
     finally:
         frame.unlink(missing_ok=True)
-    return bool(seen) and ((not seen["eyes"] and seen["turn"] == "profile") or seen["broken"] or seen["people"] > 1)
 
 
 def _end_similarity(clip: Path) -> float:
@@ -2164,78 +3794,394 @@ def _end_similarity(clip: Path) -> float:
     return float(m.group(1)) if m else 1.0
 
 
-# Cuts of a run waiting for the turned-away check (project id -> {cut id: clip cache key}). The check runs once,
-# when the run's last cut is done: checking after every cut swapped the 23 GB video model out for gemma each time
-# and every cut took 75 s instead of 47 s (10 s run 195, 2026-10-06).
-_END_CHECK: dict[int, dict[int, str]] = {}
-_GUIDE_OVERRIDE: dict[int, float] = {}  # cut id -> end guide for its second try
+def _clap_start(src: Path, cut: dict) -> Path:
+    """In a chest-up shot the hidden hands often never enter before the end of the line."""
+    instruction = ("Edit only the hands and forearms. Show the moment BEFORE a clap. Put the left open hand in "
+                   "front of the left shoulder and the right open hand in front of the right shoulder. The two "
+                   "vertical palms face each other across a wide empty gap at least as wide as the actor's face. "
+                   "The middle of the shirt is clearly visible BETWEEN the separated hands. Both wrists and "
+                   "fingertips are visible below chin level. Keep the same face, gaze, head angle, clothing, "
+                   "framing, room and lighting.")
+    key = hashlib.sha256((_file_digest(src) + instruction).encode()).hexdigest()[:20]
+    dest = _SHARED_STILLS / f"clap_{key}.png"
+    if dest.exists():
+        return dest
+    _SHARED_STILLS.mkdir(parents=True, exist_ok=True)
+    with comfy_client.gpu_turn("clap-pose"):
+        if dest.exists():
+            return dest
+        started = time.monotonic()
+        if not comfy_client.is_background() and cut["id"] in _CUT_PHASES:
+            _cut_phase(cut["id"], "pose")
+            set_stage(cut["project_id"], f"{cut['position'] + 1}번 컷 · 박수 시작 자세 준비 중")
+        tmp = dest.with_name(f"{dest.stem}_{uuid4().hex}.png")
+        try:
+            for i in range(2):
+                # The first proposal is reproducible. An explicit retry after two rejected
+                # poses can sample a fresh alternative instead of always failing the same way.
+                seed = int(key[:12], 16) if i == 0 else random.randrange(2**48)
+                _qwen_edit1(src, instruction, tmp, seed=seed)
+                if follow_direction.clap_pose_ok(src, tmp):
+                    tmp.replace(dest)
+                    _record_phase("pose", time.monotonic() - started)
+                    return dest
+        finally:
+            tmp.unlink(missing_ok=True)
+    raise ValueError("인물과 배경을 유지하면서 두 손이 보이는 박수 자세를 만들지 못했어요. 이 컷을 다시 만들어 주세요.")
 
 
-def _wants_end_check(job: dict) -> bool:
-    g = job.get("pin_end")
-    return (bool(_tuning().get("end_check")) and not isinstance(g, bool) and isinstance(g, (int, float))
-            and 0 < g < _RETRY_GUIDE)
+def _dialogue_eyes(job: dict, generate: bool) -> Path:
+    src = Path(job.setdefault('eyeline_source', job["source_image"]))
+    cut = job["cut"]
+    pair = job["two_shot"]
+    side = cut.get("look") or "right"
+    target = ("The two actors meet one another's eyes across the frame." if pair else
+              f"The only actor turns slightly toward screen-{side}; both pupils fix on a point past the {side} edge "
+              "at eye height. The bridge of the nose points in the same direction; the entire mouth is visible.")
+    instruction = ("Edit just the actors' eyelines and the small head turn required for them. " + target +
+                   " Preserve each identity, age, skin pores, clothing, position, expression, room and light exactly.")
+    base = _file_digest(src) + instruction
+    old_key = hashlib.sha256(base.encode()).hexdigest()[:20]
+    old = project_dir(cut['project_id']) / f'dialogue_eyes_{old_key}.png'
+    def candidate(n):
+        key = hashlib.sha256((base + f"|gaze-retry2|{cut.get('render_seed')}|{n}").encode()).hexdigest()[:20]
+        return project_dir(cut['project_id']) / f'dialogue_eyes_{key}.png', key
+    if not generate:
+        for dest in [old, candidate(1)[0], candidate(2)[0]]:
+            if dest.is_file() and dest.with_suffix('.eyeline-ok').is_file():
+                return dest
+        return src
+    dest, key = candidate(job.get('eye_pass', 1))
+    instruction += (f" The head is turned 35 degrees toward the {side} edge of the image. "
+                    f"The nose points screen-{side} and both pupils look beyond that same edge. "
+                    "Keep the mouth fully visible for speech, with a relaxed face and level head.")
+    if not dest.exists():
+        tmp = dest.with_name(f"{dest.stem}_{uuid4().hex}.png")
+        try:
+            _qwen_edit1(src, instruction, tmp, seed=int(key[:12], 16))
+            tmp.replace(dest)
+        finally:
+            tmp.unlink(missing_ok=True)
+    return dest
 
 
-def _end_check_if_last(pid: int) -> None:
-    """The run's last cut is done: look at the end of every new cut, and make the ones that turned away once more
-    with the firmer guide."""
-    cuts = db.list_follow_cuts(pid)
-    if any(c["status"] in ("queued", "rendering") for c in cuts):
-        return
-    # 2026-10-07: cuts made one at a time ("이 컷 만들기" / "만들고 다음 컷") each ran this check on their own -- gemma
-    # in, then the video model back in for the next cut, ~40 s more per cut. Now the new cuts wait until every cut of
-    # the run has a clip and are looked at together, like after "전부 만들기".
-    if any(c["cast_id"] and not c["clip_path"] for c in cuts):
-        return
-    todo = _END_CHECK.pop(pid, {})
-    if not todo:
-        return
-    # The run is not finished while it is being looked at: with every cut already "done", the page and the test
-    # flow put the final video together before the remade cut was there, and the lesson translations started
-    # gemma on the CPU right next to the remake (LTX 121 s instead of 47 s; 10 s run 196, 2026-10-06). The last
-    # cut made stays "making" until the check is over.
-    hold = next(reversed(todo))
-    db.update_follow_cut(hold, status="rendering")
-    bad = []
+def _remake_for_caption(job: dict) -> bool:
+    """True when the clip just made has a subtitle the model drew (app/caption_check.py) and has not been remade for
+    one yet: the job then gets a new seed for one more try. A second subtitle is kept, and a failing check never stops
+    the render."""
+    if job.get("caption_remade"):
+        return False
     try:
-        set_stage(pid, "다 만든 컷 확인 중 (뒤돌아선 컷 찾기)")
-        comfy_client.free_vram()
-        for cid, key in todo.items():
-            c = db.get_follow_cut(cid)
-            if c and c["status"] in ("done", "rendering") and c.get("clip_path") \
-                    and _turned_away(MEDIA_DIR / c["clip_path"]):
-                bad.append(cid)
-                db.delete_clip_cache(key)
-        for cid in bad:
-            _GUIDE_OVERRIDE[cid] = _RETRY_GUIDE
-            db.update_follow_cut(cid, status="queued")
-    finally:
-        if hold not in bad:
-            db.update_follow_cut(hold, status="done")
-    if not bad:
-        return
-    try:
-        render_cut_batch(bad, end_check=False)
-    finally:
-        for cid in bad:
-            _GUIDE_OVERRIDE.pop(cid, None)
+        found = caption_check.burned_caption(job["dest"])
+    except Exception as exc:  # noqa: BLE001 - the check is only a safety net
+        comfy_client.trace("caption-check", 0, f"cut {job['cut']['id']} check failed: {exc}")
+        return False
+    if not found:
+        return False
+    job["caption_remade"] = True
+    old, job["seed"] = job.get("seed"), random.randint(0, 2**48 - 1)
+    comfy_client.trace("caption-retry", 0, f"cut {job['cut']['id']} seed {old} -> {job['seed']} {found}")
+    return True
 
 
-def run_ltx_checked(jobs_: list[dict], fast: bool) -> None:
-    """run_ltx_batch, then any clip that cut to another shot is made once more with another seed."""
-    run_ltx_batch(jobs_, fast=fast)
-    again = [j for j in jobs_ if j["dest"].exists() and _has_hard_cut(j["dest"])]
-    for j in again:
-        j["seed"] = (int(j["seed"] or 0) + 7919) % 2 ** 48
-        j["stage"]["recut"] = True
-    if again:
-        run_ltx_batch(again, fast=fast)
+def run_ltx_once(jobs_: list[dict], fast: bool, on_ready=None, refill=None) -> None:
+    """Generate each cut once. A failed LAN transfer can still fall back to the host."""
+    # A save callback updates batch counters and may be called from either device.
+    save_lock = threading.Lock()
+    def render(job, worker=None):
+        follow_limits.check()
+        cut = job["cut"]
+        device = str(worker.http.base_url).rstrip("/") if worker else "host"
+        if not comfy_client.is_background():
+            _cut_phase(cut["id"], "generate", device, job.get("duration_sec"))
+            set_stage(cut["project_id"], f"{cut['position'] + 1}번 컷 · 영상 생성 중")
+        started = time.monotonic()
+        try:
+            run_ltx_batch([job], fast=fast, **({"worker": worker} if worker else {}))
+            if not render_workers.complete_mp4(job["dest"]):
+                raise ValueError("생성된 영상 파일이 없거나 손상됐어요")
+            if _remake_for_caption(job):
+                if not comfy_client.is_background():
+                    set_stage(cut["project_id"], f"{cut['position'] + 1}번 컷 · 자막이 생겨 다시 만드는 중")
+                run_ltx_batch([job], fast=fast, **({"worker": worker} if worker else {}))
+                if not render_workers.complete_mp4(job["dest"]):
+                    raise ValueError("생성된 영상 파일이 없거나 손상됐어요")
+        except follow_limits.RenderExpired:
+            raise
+        except Exception as exc:
+            if worker is not None:
+                _cut_phase(cut["id"], "ready")
+                raise
+            job["quality_error"] = friendly_error(exc)
+        finally:
+            _shot_phase(job, "render", time.monotonic() - started)
+        if not job.get("quality_error"):
+            _cut_phase(cut["id"], "generated")
+            comfy_client.trace("shot-pass", time.monotonic() - started, f"cuts {[cut['id']]}, attempt 1")
+        if on_ready:
+            with save_lock: on_ready(job)
+
+    render_workers.distribute(jobs_, render, render, **({"refill": refill} if refill else {}))
+
+
+def run_ltx_checked(jobs_: list[dict], fast: bool, on_checked=None, refill=None) -> None:
+    """Offline regression/diagnostic path only: inspect and retry failed shots.
+
+    Each ComfyUI request still renders one clip (same VRAM and sampling settings).
+    The host groups vision checks except for at-risk dialogue and time spent waiting
+    for a LAN worker. No clip is published until its existing checks pass.
+    """
+    pending = jobs_
+    attempts = {}
+    stream_checks = bool(refill and not comfy_client.is_background() and render_workers.addresses())
+    for attempt in range(3):
+        follow_limits.check()
+        first_host_retry = attempt > 0
+        completed = deque()
+        ready = deque()
+        inspected = set()
+        first_check = True
+
+        def render(job, worker=None):
+            nonlocal first_host_retry, first_check
+            follow_limits.check()
+            cid = job["cut"]["id"]
+            previous = attempts.get(cid, 0)
+            if not comfy_client.is_background():
+                c = job['cut']
+                suffix = f" · 재시도 {previous + 1}/3" if previous else ''
+                device = str(worker.http.base_url).rstrip('/') if worker else 'host'
+                phase = "retry_generate" if worker is None and (first_host_retry or previous and attempt == 0) else "generate"
+                if worker is None:
+                    first_host_retry = False
+                _cut_phase(c['id'], phase, device, job.get('duration_sec'))
+                set_stage(c['project_id'], f"{c['position'] + 1}번 컷 · 영상 생성 중{suffix}")
+            started = time.monotonic()
+            try:
+                if worker is None:
+                    run_ltx_batch([job], fast=fast)
+                    first_check = True
+                else:
+                    run_ltx_batch([job], fast=fast, worker=worker)
+                attempts[cid] = previous + 1
+                _cut_phase(cid, 'generated')
+            except follow_limits.RenderExpired:
+                raise
+            except Exception as exc:
+                if worker is not None:
+                    _cut_phase(job['cut']['id'], 'ready')
+                    raise  # the dispatcher returns this cut to the host
+                job['quality_error'] = friendly_error(exc)
+            finally:
+                _shot_phase(job, 'render', time.monotonic() - started)
+                comfy_client.trace('shot-pass', time.monotonic() - started,
+                                   f"cuts {[job['cut']['id']]}, attempt {previous + 1}")
+            if stream_checks and attempt == 0 and not job.get("quality_error"):
+                completed.append(job)
+
+        def inspect(job):
+            nonlocal first_check
+            follow_limits.check()
+            if job.get('quality_error'):
+                return None
+            if not job["dest"].exists():
+                job['quality_error'] = '생성된 영상 파일을 찾을 수 없어요'
+                return None
+            started = time.monotonic()
+            problem = ""
+            check_phase = "first_inspect" if first_check else "inspect"
+            _cut_phase(job["cut"]["id"], check_phase)
+            first_check = False
+            try:
+                jumped = _jumped(job)
+                if job.get("directed") and not jumped:
+                    if not comfy_client.is_background():
+                        set_stage(job["project"]["id"], f"{job['cut']['position'] + 1}번 컷 · 시선과 대화 장면 확인 중")
+                    problem = follow_direction.gaze_problem(job, _HEAD_SEC, _AUDIO_ADVANCE)
+                    if not comfy_client.is_background():
+                        _record_phase(check_phase, time.monotonic() - started)
+            except follow_limits.RenderExpired:
+                raise
+            except Exception as exc:
+                job["quality_error"] = f"대화 장면 검사 실패: {exc}"
+                return None
+            finally:
+                _shot_phase(job, 'check', time.monotonic() - started)
+            if not jumped and not problem:
+                if job.get("eyes_corrected") and job.get("clear_eyeline"):
+                    Path(job["source_image"]).with_suffix(".eyeline-ok").touch()
+                if on_checked:
+                    on_checked(job)
+                return None
+            comfy_client.trace('shot-reject', 0,
+                               f"cut {job['cut']['id']}, attempt {attempts[job['cut']['id']]}: {problem or '원본 구도에서 장면이 튐'}")
+            if attempts[job['cut']['id']] >= 3:
+                job["quality_error"] = f"장면을 다시 만들어 주세요 ({problem or '원본 구도에서 장면이 튐'})."
+                return None
+            job['retry_reason'] = problem or '원본 구도에서 장면이 튐'
+            _cut_phase(job['cut']['id'], 'repair_wait' if problem in _EYE_REPAIRS else 'retry_ready')
+            return problem
+
+        def correct(job, problem):
+            started = time.monotonic()
+            try:
+                _cut_phase(job['cut']['id'], 'repair' if problem in _EYE_REPAIRS else 'retry_ready')
+                if not comfy_client.is_background():
+                    set_stage(job['project']['id'], f"{job['cut']['position'] + 1}번 컷 · 검사 결과에 따라 장면 보정 중")
+                _repair_dialogue_shot(job, problem, attempts[job['cut']['id']] - 1)
+                _cut_phase(job['cut']['id'], 'retry_ready')
+                return True
+            except follow_limits.RenderExpired:
+                raise
+            except Exception as exc:
+                job['quality_error'] = f'대화 장면을 보정하지 못했어요: {exc}'
+            finally:
+                _shot_phase(job, 'correct', time.monotonic() - started)
+
+        def inspect_ready(idle):
+            # Only the host calls Ollama. Inspect short or densely spoken lines early, and
+            # use host idle time for the remaining checks while the LAN card is sampling.
+            while completed:
+                ready.append(completed.popleft())
+            # A repaired clip still gets the full check before saving. With more LTX work
+            # ready, keep the sampler loaded and verify this second take in the next vision pass.
+            job = next((j for j in ready if attempts[j["cut"]["id"]] == 1 and
+                        render_workers.needs_early_speech_check(j)), None)
+            if job is None:
+                if not idle or not ready:
+                    return False
+                job = ready[0]
+            ready.remove(job)
+            cid = job["cut"]["id"]
+            problem = inspect(job)
+            if problem is not None and correct(job, problem):
+                render(job)
+            else:
+                inspected.add(cid)
+            return True
+
+        if refill and attempt == 0:
+            options = {}
+            if stream_checks:
+                rates = _phase_rates()
+                def check_backlog():
+                    count = len(completed) + len(ready)
+                    if not count:
+                        return 0.
+                    first = rates["first_inspect"] if first_check else rates["inspect"]
+                    return first + (count - 1) * rates["inspect"]
+                options = {"inspect_ready": inspect_ready, "check_backlog": check_backlog}
+            render_workers.distribute(pending, render, render, refill=refill, **options)
+        else:
+            render_workers.distribute(pending, render, render)
+        repairs = []
+        for job in pending:
+            if job["cut"]["id"] in inspected:
+                continue
+            problem = inspect(job)
+            if problem is not None:
+                repairs.append((job, problem))
+        # Group any remaining GPU edits after the vision pass.
+        again = [job for job, problem in repairs if correct(job, problem)]
+        if not again:
+            return
+        pending = again
+
+
+def _shot_phase(job: dict, phase: str, elapsed: float) -> None:
+    times = job.setdefault('phase_seconds', {})
+    times[phase] = times.get(phase, 0.) + elapsed
+    comfy_client.trace('shot-' + phase, elapsed, f"cut {job['cut']['id']}")
+
+
+_EYE_REPAIRS = {"카메라를 계속 바라봄", "대화 상대의 반대쪽을 바라봄", "대화 상대의 반대쪽으로 고개를 돌림"}
+
+
+def _repair_dialogue_shot(job: dict, problem: str, attempt: int) -> None:
+    cut = job['cut']
+    if (job.get('retry_reason') == '원본 구도에서 장면이 튐' and job.get('directed') and
+            not job.get('two_shot') and not cut.get('ltx_prompt') and
+            cut.get('camera') == 'push_in' and cut.get('framing') == 'closeup'):
+        # The 1493/5 retries kept the same "face filling" cue through three visible jump cuts.
+        # Replace just the generated camera line. Preserve user-authored text and the selected move.
+        original = 'camera: ' + CAMERAS['push_in'][0].removeprefix('Camera: ').rstrip('.') + ', ' + FRAMINGS['closeup'][2]
+        revised = ("camera: head-and-shoulders from the supplied viewpoint; a slight, steady push-in "
+                   "keeps the whole head and the same background landmarks visible")
+        job['prompt'] = '\n'.join(revised if part == original else part for part in job['prompt'].split('\n'))
+    if problem in _EYE_REPAIRS:
+        if not comfy_client.is_background():
+            c = job['cut']
+            set_stage(c['project_id'], f"{c['position'] + 1}번 컷 · 대화 상대를 향하도록 시선을 보정하는 중")
+        job["eye_pass"] = attempt + 1
+        side = job['cut'].get('look') or 'right'
+        wrong_end = problem == "대화 상대의 반대쪽으로 고개를 돌림" and not job.get('two_shot')
+        # 1285/6: both corrected first frames already faced left. Repair the motion that turned away.
+        still = Path(job["source_image"])
+        if not (wrong_end and still.is_file() and _still_side(still) == side):
+            job["source_image"] = _dialogue_eyes(job, generate=True)
+            job["eyes_corrected"] = True
+        if wrong_end:
+            cue = (f" The nose stays angled toward screen-{side} through the final frame. The expression "
+                   "changes through the brows and cheeks while the lips articulate the supplied recording.")
+            if cue not in job["prompt"]:
+                job["prompt"] += cue
+        if not job.get("two_shot"):
+            # A strong repeated still froze the lips through a spoken 1.4s cut.
+            if (job['cut'].get('line') or '').strip():
+                job['pin_end'] = False if job.get('mouth_retry') else min(float(job.get('pin_end') or .15), .15)
+            else:
+                job["pin_end"] = max(float(job.get("pin_end") or 0), .4)
+    if problem == "고정 카메라가 배우에게 크게 다가감":
+        job["pin_end"] = .68
+    if problem == "얼굴 클로즈업에서 고개가 크게 꺾임":
+        job["pin_end"] = .4
+    if problem == "대화 중 얼굴이 화면 밖으로 벗어남":
+        job["pin_end"] = max(float(job.get("pin_end") or 0), .45)
+        job["prompt"] += (" The actor's feet remain planted, with the face fully inside the picture through "
+                          "the final frame. The head keeps its height and the same conversational eyeline; "
+                          "the small gesture settles in place.")
+    if problem == "목소리가 나오는데 입이 움직이지 않음":
+        job["pin_end"] = False
+        job['mouth_retry'] = True
+        # The audio guide already contains the exact dialogue. On 1508/8 the generator
+        # painted the quoted retry dialogue onto the backdrop. Give it an acting cue only.
+        cue = ("The visible actor speaks in time with the supplied recording. The lips separate for the vowels "
+               "and meet briefly for consonants; the jaw moves until the voice stops. ")
+        if job.get('directed') and not job.get('two_shot') and not cut.get('ltx_prompt'):
+            # 1523/6 kept the same clenched-jaw direction through all three actual failures.
+            # Keep the frustrated brow and gesture. Only rewrite the automatic acting text,
+            # never the user's prompt or the scene, character, audio and camera sections.
+            first, sep, rest = job["prompt"].partition("\n")
+            first = re.sub(r"(\bfurrowed brow) and a tense jaw\b", r"\1", first, flags=re.I)
+            if _SPEAKING_CUE in first:
+                first = first.replace(_SPEAKING_CUE, cue, 1)
+            job["prompt"] = first + sep + rest
+        if cue not in job["prompt"]:
+            job["prompt"] = cue + job["prompt"]
+    job["seed"] = (int(job["seed"] or 0) + 7919) % 2 ** 48
+    job["stage"]["recut"] = True
 
 
 def cut_signature(cut: dict) -> tuple:
     """What the user can change on a cut; a clip made with other values is stale."""
-    return tuple(cut.get(k) for k in _SIG_FIELDS)
+    # cast_id2 is stored as dialogue context even on single shots. Swapping that unseen
+    # listener must not throw away this actor's finished clip (1125 chapter 1).
+    return tuple(None if k == 'cast_id2' and (cut.get('people') or 1) < 2 else cut.get(k) for k in _SIG_FIELDS)
+
+
+def _changed_during_render(job: dict) -> bool:
+    cut = job["cut"]
+    now = db.get_follow_cut(cut["id"])
+    if not now or cut_signature(now) != cut_signature(cut):
+        if now:
+            changed = [k for k, old, new in zip(_SIG_FIELDS, cut_signature(cut), cut_signature(now)) if old != new]
+            comfy_client.trace('stale-cut', 0, f"cut {cut['id']}: changed {','.join(changed)}")
+        return True
+    changed = job.get("neighbours") is not None and job["neighbours"] != follow_direction.dialogue_continuity(
+        cut, db.list_follow_cuts(cut["project_id"]))
+    if changed:
+        comfy_client.trace('stale-cut', 0, f"cut {cut['id']}: adjacent words or speaker continuity changed")
+    return changed
 
 
 def _remake(cut_id: int) -> dict:
@@ -2247,93 +4193,192 @@ def _remake(cut_id: int) -> dict:
     return row
 
 
+_EDIT_CPU = ProcessPoolExecutor(max_workers=1)
+
+
+def _encode_job(job, dest):
+    # A fixed camera does not mean a fixed body. Keep every pixel of the performance together.
+    return _encode_cut(job["dest"],job["clip_len"],dest,job.get("voice"), picture_head=_picture_head(job))
+
+
+def _picture_head(job):
+    cut = job.get("cut") or {}
+    if job.get("voice") and (cut.get("line") or "").strip() and (cut.get("people") or 1) == 1:
+        return 1/24  # retain two extra raw frames; keep both ends of the clean recording in place
+    return _HEAD_SEC
+
+
 def _finish_cut(job: dict, started: float) -> dict:
     """Trim the rendered clip to its exact length and store it on the cut."""
+    follow_limits.check()
+    if job.get("quality_error"):
+        _drop_job_files(job)
+        raise ValueError(job["quality_error"])
     cut, project = job["cut"], job["project"]
     cut_id = cut["id"]
     pdir = project_dir(project["id"])
     dest = pdir / f"cut{cut['position']:02d}_{cut_id}_{uuid4().hex[:8]}.mp4"
-    _encode_cut(job["dest"], job["clip_len"], dest, job.get("voice"))
+    _encode_job(job, dest)
     if job.get("cache_key"):
         _store_clip(job["cache_key"], dest, job["clip_len"])
     job["dest"].unlink(missing_ok=True)
     job["track"].unlink(missing_ok=True)
     if job.get("voice"):
         job["voice"].unlink(missing_ok=True)
-    now = db.get_follow_cut(cut_id)
-    if now and cut_signature(now) != cut_signature(cut):
+    if _changed_during_render(job):
         dest.unlink(missing_ok=True)  # edited while it rendered
         return _remake(cut_id)
     total = round(time.monotonic() - started, 1)
     stage = dict(job["stage"])
     stage["other"] = round(max(0.0, total - sum(v for v in stage.values() if not isinstance(v, bool))), 1)
     _log_prompt(job, rel(dest), cached=False)
+    follow_limits.check()
     return db.update_follow_cut(cut_id, clip_path=rel(dest), clip_sec=round(job["clip_len"], 2),
                                 render_sec=total, timing=json.dumps(stage),
                                 status="done", error_message=None)
 
 
-def render_cut_batch(cut_ids: list[int], batch_size: int = 1, end_check: bool = True) -> dict:
-    """Render a project's cuts, voices already made. One cut per GPU job by default: measured
+CUT_RENDER_START: dict[int, float] = {}
+
+
+# Cancel (routes/follow.py /cancel) bumps the run's number here. A render job started before it stops at its next cut
+# and does not write over the cuts any more. Test 2026-10-18 (S11): after 취소, the old job went on making cuts 3-8,
+# marked cut 2 as failed when its interrupted job came back, and "전부 만들기" pressed again was ignored as already running.
+RENDER_EPOCH: dict[int, int] = {}
+
+
+def cancel_renders(pid: int) -> None:
+    RENDER_EPOCH[pid] = RENDER_EPOCH.get(pid, 0) + 1
+
+
+def render_epoch(pid: int) -> int:
+    return RENDER_EPOCH.get(pid, 0)
+
+
+def render_cut_batch(cut_ids: list[int], batch_size: int = 1,
+                     epoch: int | None = None, take_more=None) -> dict:
+    """Render a project's cuts, voices already made. One cut per GPU job: measured
     2026-09-23 on the same 8-cut HQ run, one at a time took 644s (first cut after 148s) and 4 per job
-    651s (first cut after 346s) -- no faster, and nothing to watch for six minutes."""
+    651s (first cut after 346s) -- no faster, and nothing to watch for six minutes.
+    batch_size groups preparation, not GPU sampling or model settings.
+    The batch keeps the card from its first cut to its last (comfy_client.render_session)."""
+    with comfy_client.render_session():
+        try:
+            return _render_cut_batch(cut_ids, batch_size, epoch, take_more)
+        finally:
+            for cid in cut_ids:
+                _CUT_PHASES.pop(cid, None)
+
+
+def _render_cut_batch(cut_ids: list[int], batch_size: int, epoch: int | None, take_more=None) -> dict:
     done = 0
+    first = db.get_follow_cut(cut_ids[0]) if cut_ids else None
+    run_id = first["project_id"] if first else 0
+    ep = render_epoch(run_id) if epoch is None else epoch
+    live = lambda: render_epoch(run_id) == ep  # noqa: E731 -- False once the run was cancelled after this job began
     for start in range(0, len(cut_ids), batch_size):
-        chunk = cut_ids[start:start + batch_size]
-        jobs_: list[dict] = []
+        if not live():
+            return {"cancelled": True, "done": done}
+        if start:
+            comfy_client.let_urgent_through()  # a background picture / ✨ the user is waiting on goes now
+        # a cut cancelled (or already made) since it was queued is left alone
+        chunk = [i for i in cut_ids[start:start + batch_size]
+                 if (c := db.get_follow_cut(i)) and c["status"] in ("queued", "rendering")]
+        if not chunk:
+            continue
+        first_c = db.get_follow_cut(chunk[0])
+        pid = first_c["project_id"] if first_c else None
+        if pid and over_deadline(pid):  # see begin_work
+            stop_for_timeout(pid, cut_ids)
+            return {"error": "예상 시간을 크게 넘겨 종료되었습니다", "done": done}
+
         started = time.monotonic()
-        for cid in chunk:
-            db.update_follow_cut(cid, status="rendering", error_message=None)
-            c0 = db.get_follow_cut(cid)
-            if c0:
-                set_stage(c0["project_id"], f"{c0['position'] + 1}번 컷 인물 사진·목소리 준비 중")
-            try:
-                job = _prepare_cut(cid)
-                job["cache_key"] = clip_cache_key(job)
-                if job["cache_key"] in _MAKING:
-                    set_stage(c0["project_id"], f"{c0['position'] + 1}번 컷: 미리 만들던 영상이 곧 끝나요")
-                    wait_if_making(job["cache_key"])
-                hit = cached_clip(job["cache_key"])
-                if hit:
-                    _finish_from_cache(job, hit, started)
-                    if end_check and _wants_end_check(job):
-                        _END_CHECK.setdefault(job["project"]["id"], {})[cid] = job["cache_key"]
-                    done += 1
-                    continue
-                jobs_.append(job)
-            except Exception as exc:  # noqa: BLE001
-                db.update_follow_cut(cid, status="error", error_message=friendly_error(exc))
+
+        def prepare(ids):
+            nonlocal done
+            for cid in ids:
+                CUT_RENDER_START[cid] = time.time()
+                _cut_phase(cid, "prepare")
+                db.update_follow_cut(cid, status="rendering", error_message=None)
+                c0 = db.get_follow_cut(cid)
+                if c0:
+                    set_stage(c0["project_id"], f"{c0['position'] + 1}번 컷 인물 사진·목소리 준비 중")
+                try:
+                    job = _prepare_cut(cid)
+                    job["cache_key"] = clip_cache_key(job)
+                    # only wait for a clip the ahead-of-time pass is making ON the card right now: one that is still
+                    # waiting for its turn waits for this batch, and both waiting on each other hung for 15 min
+                    if job["cache_key"] in _MAKING and comfy_client.lock_owner() not in (None, threading.get_ident()):
+                        set_stage(c0["project_id"], f"{c0['position'] + 1}번 컷: 미리 만들던 영상이 곧 끝나요")
+                        wait_if_making(job["cache_key"])
+                    hit = cached_clip_for_job(job["cache_key"], job)
+                    if hit:
+                        CUT_RENDER_START.pop(cid, None)
+                        _finish_from_cache(job, hit, started)
+                        done += 1
+                        continue
+                    _cut_phase(cid, 'ready')
+                    yield job
+                except Exception as exc:  # noqa: BLE001
+                    CUT_RENDER_START.pop(cid, None)
+                    if live():  # after a cancel the cut belongs to the next job
+                        db.update_follow_cut(cid, status="error", clip_path=None, clip_sec=None, error_message=friendly_error(exc))
+
+        def refill():
+            if not live():
+                return []
+            follow_limits.check()
+            claimed = take_more(pid)
+            cut_ids.extend(claimed)
+            return prepare([cid for cid in claimed if (row := db.get_follow_cut(cid)) and row["status"] == "queued"])
+
+        jobs_ = list(prepare(chunk))
+        if take_more and not jobs_:
+            jobs_.extend(refill())
         if not jobs_:
             continue
+        def finish_ready(job):
+            nonlocal done
+            cid = job['cut']['id']
+            if not live():
+                _drop_job_files(job)
+                job['finished'] = True
+                return
+            CUT_RENDER_START.pop(cid, None)
+            job['stage']['video'] = round(sum(job.get('phase_seconds', {}).values()), 1)
+            job['own_start'] = time.monotonic() - sum(v for v in job['stage'].values() if not isinstance(v, bool))
+            try:
+                save_started = time.monotonic()
+                _cut_phase(cid, "save")
+                _finish_cut(job, job['own_start'])
+                if not comfy_client.is_background():
+                    _record_phase("save", time.monotonic() - save_started)
+                done += 1
+            except follow_limits.RenderExpired:
+                raise
+            except Exception as exc:
+                if live():
+                    db.update_follow_cut(cid, status='error', clip_path=None, clip_sec=None, error_message=friendly_error(exc))
+            job['finished'] = True
         try:
-            t_video = time.monotonic()
             nums = [j["cut"]["position"] + 1 for j in jobs_]
             set_stage(jobs_[0]["project"]["id"],
-                      f"영상 만드는 중 ({nums[0]}~{nums[-1]}번 컷, {len(nums)}개 한 번에)" if len(nums) > 1
+                      f"{len(nums)}컷 영상 생성 중" if len(nums) > 1
                       else f"영상 만드는 중 ({nums[0]}번 컷)")
-            run_ltx_checked(jobs_, fast=bool(jobs_[0]["project"].get("fast_preview", 1)))
-            video_sec = round((time.monotonic() - t_video) / len(jobs_), 1)
+            run_ltx_once(jobs_, fast=bool(jobs_[0]["project"].get("fast_preview", 1)), on_ready=finish_ready,
+                            **({"refill": refill} if take_more else {}))
         except Exception as exc:  # noqa: BLE001
             for job in jobs_:
-                db.update_follow_cut(job["cut"]["id"], status="error", error_message=friendly_error(exc))
+                if job.get('finished'):
+                    continue  # preserve clips already inspected and saved before a later failure
+                cid = job["cut"]["id"]
+                CUT_RENDER_START.pop(cid, None)
+                if live():  # a job interrupted by 취소 comes back as an error: not this cut's fault
+                    db.update_follow_cut(cid, status="error", clip_path=None, clip_sec=None, error_message=friendly_error(exc))
             continue
         for job in jobs_:
-            job["stage"]["video"] = video_sec
-            # each cut is charged its own preparation plus its share of the shared GPU job
-            job["own_start"] = time.monotonic() - (job["stage"]["still"] + job["stage"]["voice"] + video_sec)
-            try:
-                _finish_cut(job, job["own_start"])
-                if end_check and _wants_end_check(job):
-                    _END_CHECK.setdefault(job["project"]["id"], {})[job["cut"]["id"]] = job["cache_key"]
-                done += 1
-            except Exception as exc:  # noqa: BLE001
-                db.update_follow_cut(job["cut"]["id"], status="error", error_message=str(exc))
-    if end_check:
-        for pid in {c["project_id"] for c in (db.get_follow_cut(i) for i in cut_ids) if c}:
-            try:
-                _end_check_if_last(pid)
-            except Exception:  # noqa: BLE001 -- only a second look; the cuts are already done
-                pass
+            if not job.get('finished'):
+                finish_ready(job)
     return {"rendered": done}
 
 
@@ -2382,18 +4427,45 @@ def _reference_still(project: dict, cut: dict, cast: dict, character: dict | Non
 
 
 def _source_frame(project: dict, cut: dict, cast: dict, character: dict | None) -> Path:
-    """The first frame handed to LTX: a two-person still when the original cut shows two people,
-    otherwise one portrait -- or the bare photo when the project skips the still step."""
+    """The single speaker's first frame; their conversation partner stays off-screen."""
+    if (cut.get("people") or 1) != 1:
+        raise ValueError("한 화면에는 한 명만 나올 수 있어요")
     if project.get("match_reference"):
         return _reference_still(project, cut, cast, character)
     framing = cut.get("framing") or "medium"
     if not project.get("use_still", 1):
         return photo_as_frame(character)
+    p_eff = dict(project)
+    if cut.get("background_id") is not None:
+        p_eff["background_id"] = cut["background_id"]
+    if cut.get("setting"):
+        p_eff["setting"] = cut["setting"]
     if (cut.get("people") or 1) >= 2 and cut.get("cast_id2"):
         other = db.get_follow_cast(cut["cast_id2"])
         if other:
-            return ensure_pair_still(project, cast, other, framing)
-    return ensure_still(project, cast, framing)
+            return ensure_pair_still(p_eff, cast, other, framing, look=cut.get("look") or "right")
+    still = ensure_still(p_eff, cast, framing)
+    if _still_alone(still) is False:
+        # this person shows up twice (or with somebody else) in the picture LTX would start from: throw it away --
+        # here, in the shared cache, and the medium picture a wide / close-up was made from -- and draw it again
+        comfy_client.trace("still", 0.0, f"dropped before LTX (not alone): {still.name}")
+        _drop_still(p_eff, cast, framing)
+        still = ensure_still(p_eff, cast, framing)
+    return still
+
+
+def _still_dest(project: dict, cast: dict, framing: str) -> Path:
+    return project_dir(project["id"]) / (f"still_cast{cast['id']}_{_who_key(cast)}_{_shot_key(framing, project)}"
+                                         f"_{_place_key(project)}.png")
+
+
+def _drop_still(project: dict, cast: dict, framing: str) -> None:
+    for fr_ in {framing, "medium"}:
+        shared = _shared_still(f"s{_who_key(cast)}_{_shot_key(fr_, project)}", project)
+        for p in (_still_dest(project, cast, fr_), shared):
+            for f in (p, _face_file(p), _verdict_file(p)):
+                f.unlink(missing_ok=True)
+        db.delete_follow_still(shared.stem)
 
 
 def friendly_error(exc: Exception) -> str:
@@ -2402,21 +4474,62 @@ def friendly_error(exc: Exception) -> str:
     if "10061" in text or "Connection refused" in text or "ConnectError" in text:
         return "영상 프로그램(ComfyUI)이 꺼져 있습니다. ComfyUI를 켠 뒤 다시 만들어 주세요."
     if "out of memory" in text.lower() or "OutOfMemory" in text:
-        return ("그래픽카드 메모리가 부족했습니다. 잠시 후 다시 만들거나, 고화질 대신 ⚡ 빠른 렌더로 만들어 주세요.")
+        return ("그래픽카드 메모리가 부족했습니다. 잠시 후 다시 만들거나, 고화질 대신 빠른 렌더로 만들어 주세요.")
     if "timed out" in text.lower():
-        return f"영상 생성이 시간 초과됐습니다. ComfyUI 상태를 확인해 주세요. ({text})"
+        return "ComfyUI가 너무 오래 응답하지 않아 이 컷을 멈췄습니다. 잠시 후 다시 만들어 주세요."
+    # ComfyUI's own answers used to reach the cut card as a page of JSON (runs 212, 241; 2026-10-31)
+    if "value_not_in_list" in text or "prompt_outputs_failed_validation" in text:
+        files = sorted(set(re.findall(r"'([^'/\\]+\.(?:safetensors|gguf|ckpt|pt))' not in", text)))
+        return ("ComfyUI에 필요한 모델 파일이 없습니다" + (f" ({', '.join(files)})" if files else "")
+                + ". 모델을 넣고 ComfyUI를 다시 켠 뒤 다시 만들어 주세요.")
+    if "execution_interrupted" in text:
+        return "만드는 도중에 멈췄습니다 (취소되었거나 ComfyUI가 다시 시작됨). 다시 만들어 주세요."
+    if text.startswith("ComfyUI job ") and "{'status_str'" in text:
+        return "ComfyUI에서 이 컷을 만들다 오류가 났습니다. 다시 만들어 주세요."
     return text
 
 
 def render_cut(cut_id: int) -> dict:
     """One cut on its own ("이 컷 만들기"): the same steps as a whole run, so it uses the clip cache too."""
     cut = db.get_follow_cut(cut_id)
-    try:
-        prewarm_voices(cut["project_id"], only=[cut_id])
-    except Exception:  # noqa: BLE001 - only a speed-up; _prepare_cut makes the voice itself
+    try:  # the people of this cut's whole place group in one go (see place_group_ids)
+        prewarm_stills(cut["project_id"], only=place_group_ids([cut]))
+    except Exception:  # noqa: BLE001 - only a speed-up; _prepare_cut draws its own still
         pass
-    render_cut_batch([cut_id])
+    with comfy_client.render_session():
+        try:
+            prewarm_voices(cut["project_id"], only=[cut_id])
+        except Exception:  # noqa: BLE001 - only a speed-up; _prepare_cut makes the voice itself
+            pass
+        render_cut_batch([cut_id])
     return db.get_follow_cut(cut_id)
+
+
+def place_group_ids(cuts: list[dict]) -> list[int]:
+    """These cuts plus the unmade cuts that share their place (BG_GROUP). Cut by cut ("만들고 다음 컷"), each cut drew
+    only its own person, so the picture model came back for the next cut of the same place, between two video jobs."""
+    ids = {c["id"] for c in cuts}
+    for c in cuts:
+        ids.update(x["id"] for x in bg_group_cuts(c) if x["cast_id"] and not x["clip_path"])
+    return sorted(ids)
+
+
+def cut_ready_clip(cut_id: int) -> str | None:
+    """If this cut already has a pre-made or cached clip ready, return its media-relative path."""
+    try:
+        c = db.get_follow_cut(cut_id)
+        if not c:
+            return None
+        job = _prepare_cut(cut_id)
+        if not job:
+            return None
+        key = clip_cache_key(job)
+        hit = cached_clip_for_job(key, job)
+        if hit and (MEDIA_DIR / hit["path"]).exists():
+            return rel(MEDIA_DIR / hit["path"])
+    except Exception:
+        return None
+    return None
 
 
 # ---------------------------------------------------------------- assembly
@@ -2427,16 +4540,57 @@ _XFADE_SEC = 0.0
 _AFADE_SEC = 0.012  # per-clip audio fade in/out: no click where two clips meet
 
 
-def assemble(project: dict, cuts: list[dict]) -> tuple[str, str]:
-    """Join the cut clips in order and build a side-by-side 원본 | AI comparison for teaching.
+def _picture_len(clip: Path) -> float:
+    """Seconds of picture in a clip (its frames at 24 fps); the file length when the frames cannot be counted."""
+    out = subprocess.run([FFPROBE_PATH, "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
+                          "stream=nb_read_packets", "-of", "csv=p=0", str(clip)], capture_output=True, text=True).stdout
+    try:
+        return int(out.strip().split(",")[0]) / 24
+    except ValueError:
+        return probe_duration(clip)
 
-    Cuts meet with a 3-frame dissolve (user, 2026-09-22: "편집 자연스럽게, 부드럽게") instead of a hard
-    jump. Every clip but the last is held on its last frame for the length of the dissolve, so each
-    next clip still starts at its own time and the total stays the chosen 10/20/30s; the sound is
-    joined end to end with tiny fades so the lines stay in sync and nothing clicks."""
+
+def compare_cuts(ref: Path, final: Path, cuts: list[dict], durs: list[float], compare: Path) -> None:
+    """Match the reference shot boundaries to the actual frames of the finished, narrated cuts."""
+    n = len(cuts)
+    source = "[0:v]fps=24,scale=-2:540,setsar=1,format=yuv420p"
+    labels = "".join(f"[s{i}]" for i in range(n))
+    chains = [source + (f",split={n}" if n > 1 else "") + labels]
+    for i, (cut, seconds) in enumerate(zip(cuts, durs)):
+        first = max(0, round(cut["start_sec"] * 24))
+        end = max(first + 1, round(cut["end_sec"] * 24))
+        frames = max(1, round(seconds * 24))
+        chains.append(f"[s{i}]trim=start_frame={first}:end_frame={end},settb=1/24000,"
+                      f"setpts=(PTS-STARTPTS)*{frames}/{end-first},fps=24,"
+                      f"tpad=stop_mode=clone:stop={frames},trim=end_frame={frames},setpts=PTS-STARTPTS[l{i}]")
+    chains.append("".join(f"[l{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0,settb=1/24,setpts=N[l]")
+    chains += ["[1:v]scale=-2:540,setsar=1,fps=24,format=yuv420p[r]", "[l][r]hstack=shortest=1[v]"]
+    _ff(["-i", str(ref), "-i", str(final), "-filter_complex", ";".join(chains),
+         "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+         "-c:a", "copy", "-movflags", "+faststart", str(compare)], timeout=180)
+
+
+def _continues_picture(left, right):
+    return bool(left.get("cast_id") and all(c.get("line") and (c.get("people") or 1)==1 and
+                (c.get("camera") or "locked")=="locked" for c in (left,right))
+                and all(left.get(k)==right.get(k) for k in ("cast_id","background_id","setting","framing","look")))
+
+
+def assemble(project: dict, cuts: list[dict]) -> tuple[str, str]:
+    with ExitStack() as cleanup:
+        return _assemble(project,cuts,cleanup)
+
+
+def _assemble(project,cuts,cleanup):
+    """Join the finished clips, keeping their voice timing, then align the reference to each cut."""
+    started = time.monotonic()
     pdir = project_dir(project["id"])
     clips = [MEDIA_DIR / c["clip_path"] for c in cuts]
-    durs = [probe_duration(c) for c in clips]
+    # each clip takes exactly its PICTURE's length, and its sound is padded with silence to that length: a clip's
+    # picture is whole frames (1.334 s -> 33 frames = 1.375 s) while its sound is not, and joining both at the file
+    # length left every such sound short -- the next cut's voice started early, 83 ms ahead of the lips by cut 6
+    # (user: "립싱크 약간 오류", 2026-10-28)
+    durs = [_picture_len(c) for c in clips]
     w, h = 1280, 720
     n = len(clips)
     x = _XFADE_SEC if _XFADE_SEC and n > 1 and min(durs) > 3 * _XFADE_SEC else 0.0
@@ -2444,11 +4598,15 @@ def assemble(project: dict, cuts: list[dict]) -> tuple[str, str]:
     chains = []
     for i, (c, d) in enumerate(zip(clips, durs)):
         inputs += ["-i", str(c)]
+        frames = max(1, round(d * 24))
+        samples = frames * 2000  # 48000 / 24 exactly; decimal durations accumulated at the joins
+        fade = round(_AFADE_SEC * 48000)
         hold = f",tpad=stop_mode=clone:stop_duration={x:.3f}" if x and i < n - 1 else ""
         chains.append(f"[{i}:v]scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,"
-                      f"setsar=1,fps=24,format=yuv420p,trim=duration={d:.3f},setpts=PTS-STARTPTS{hold}[v{i}]")
-        chains.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=duration={d:.3f},asetpts=PTS-STARTPTS,"
-                      f"afade=t=in:st=0:d={_AFADE_SEC},afade=t=out:st={max(0.0, d - _AFADE_SEC):.3f}:d={_AFADE_SEC}[a{i}]")
+                      f"setsar=1,fps=24,format=yuv420p,trim=end_frame={frames},setpts=PTS-STARTPTS{hold}[v{i}]")
+        chains.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_len={samples},"
+                      f"atrim=end_sample={samples},asetpts=PTS-STARTPTS,"
+                      f"afade=t=in:ss=0:ns={fade},afade=t=out:ss={max(0, samples-fade)}:ns={fade}[a{i}]")
     if x:
         prev, offset = "v0", 0.0
         for i in range(1, n):
@@ -2457,20 +4615,31 @@ def assemble(project: dict, cuts: list[dict]) -> tuple[str, str]:
             chains.append(f"[{prev}][v{i}]xfade=transition=fade:duration={x:.3f}:offset={offset:.3f}[{out}]")
             prev = out
     else:
+        # Replace the two silent release frames, never overlap/truncate the next line or move its onset.
+        # Camera/actor changes keep the original hard cut. The archive still contains all individual cuts.
+        for i in range(n-1):
+            if not _continues_picture(cuts[i],cuts[i+1]) or min(durs[i:i+2])<.25: continue
+            bridge=pdir/f"join_{uuid4().hex}.mp4"
+            cleanup.callback(bridge.unlink,missing_ok=True)
+            joined=_EDIT_CPU.submit(dialogue_finish.bridge,clips[i],clips[i+1],bridge,str(FFMPEG_PATH)).result(timeout=follow_limits.remaining(45))
+            if not joined: continue
+            stream=len(inputs)//2
+            inputs.extend(["-i",str(bridge)])
+            tag=f"[v{i}]"
+            chains[2*i]=chains[2*i].removesuffix(tag)+f",trim=end_frame={round(durs[i]*24)-2}[pre{i}]"
+            chains.append(f"[{stream}:v]scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=24,format=yuv420p,setpts=PTS-STARTPTS[bridge{i}]")
+            chains.append(f"[pre{i}][bridge{i}]concat=n=2:v=1:a=0{tag}")
         chains.append("".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[v]")
     chains.append("".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[araw]")
     chains.append("[araw]aresample=48000,adeclick[a]")
     final = pdir / f"final_{uuid4().hex[:8]}.mp4"
     _ff([*inputs, "-filter_complex", ";".join(chains), "-map", "[v]", "-map", "[a]",
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-movflags", "+faststart", str(final)])
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-movflags", "+faststart", str(final)], timeout=180)
 
     ref = MEDIA_DIR / project["ref_video_path"]
     compare = pdir / f"compare_{uuid4().hex[:8]}.mp4"
-    _ff(["-t", f"{project['length_sec']:.3f}", "-i", str(ref), "-i", str(final), "-filter_complex",
-         "[0:v]scale=-2:540,setsar=1,fps=24,format=yuv420p,tpad=stop_mode=clone:stop_duration=30[l];[1:v]scale=-2:540,setsar=1,fps=24,format=yuv420p[r];"
-         "[l][r]hstack=inputs=2:shortest=1[v]",
-         "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-c:a", "aac",
-         "-shortest", "-movflags", "+faststart", str(compare)])
+    compare_cuts(ref, final, cuts, durs, compare)
+    _record_phase("assembly_per_sec", (time.monotonic() - started) / max(1., sum(durs)))
     return rel(final), rel(compare)
 
 
@@ -2588,12 +4757,12 @@ def describe_original_cut(clip: Path, line: str = "") -> dict | None:
 # 2026-10-07: the same numbers also drive the "남은 시간" of a running render. Before, the page counted 90 s per
 # waiting cut and nothing else: pictures, voices and the final check were missing, so a 30 s run said 25.8 min and
 # took 29.6, and when the final check re-made 2 cuts the bar went 23/23 -> 21/23 with the time jumping back up.
-EST_STILL_SEC = 90  # one new still, drawn and checked together with the others (52-108 s each, 2026-10-06/07)
-EST_CLIP_SEC = {True: 35, False: 48}  # one cut's video, fast / high quality, on a freshly started ComfyUI (2026-10-06)
+EST_STILL_SEC = 45  # one new still, drawn and checked together with the others (~40-50s)
+EST_CLIP_SEC = {True: 35, False: 45}  # one cut's video, fast / high quality (32-36s actual measured on this PC)
 EST_START_SEC = 20  # loading the models once
 EST_VOICE_SEC = 5  # one line: gemma tidy-up + Qwen3-TTS take + Whisper check (cached lines are instant)
 EST_CHECK_SEC = 20  # the final turned-away check: model swap ...
-EST_CHECK_PER_CUT = 1.5  # ... + gemma looking at each new cut's last frame (~45 s for 16 cuts, 2026-10-07)
+EST_CHECK_PER_CUT = 3.5  # ... + gemma looking at each new cut's middle / last frame and counting people (2026-10-22)
 EST_REMAKE_SHARE = 0.07  # cuts the check makes again: 0-1 of 8, 0-2 of 16, 2-3 of 23 (2026-10-06/07)
 
 
@@ -2603,15 +4772,20 @@ def _still_ready(project: dict, cut: dict) -> bool:
     cast = db.get_follow_cast(cut["cast_id"]) if cut.get("cast_id") else None
     if not cast:
         return True
+    p_eff = dict(project)
+    if cut.get("background_id") is not None:
+        p_eff["background_id"] = cut["background_id"]
+    if cut.get("setting"):
+        p_eff["setting"] = cut["setting"]
     framing = cut.get("framing") or "medium"
-    if _derive_shots(project) and not ((cut.get("people") or 1) >= 2 and cut.get("cast_id2")):
+    if _derive_shots(p_eff) and not ((cut.get("people") or 1) >= 2 and cut.get("cast_id2")):
         framing = "medium"
     if (cut.get("people") or 1) >= 2 and cut.get("cast_id2"):
         other = db.get_follow_cast(cut["cast_id2"])
         if other:
-            a, b = sorted((cast, other), key=lambda m: m.get("label") or "")
-            return _shared_still(f"p{_who_key(a)}_{_who_key(b)}_{_shot_key(framing)}", project).exists()
-    return _shared_still(f"s{_who_key(cast)}_{_shot_key(framing)}", project).exists()
+            left, right = (other, cast) if cut.get("look") == "left" else (cast, other)
+            return _shared_still(_pair_key(left, right, framing), p_eff).exists()
+    return _shared_still(f"s{_who_key(cast)}_{_shot_key(framing, p_eff)}", p_eff).exists()
 
 
 def _stills_needed(project: dict, cuts: list[dict]) -> int:
@@ -2619,45 +4793,170 @@ def _stills_needed(project: dict, cuts: list[dict]) -> int:
     for c in cuts:
         if not c.get("cast_id"):
             continue
+        p_eff = dict(project)
+        if c.get("background_id") is not None:
+            p_eff["background_id"] = c["background_id"]
+        if c.get("setting"):
+            p_eff["setting"] = c["setting"]
         two = (c.get("people") or 1) >= 2 and c.get("cast_id2")
         k = (c["cast_id"], c.get("cast_id2") if two else None,
-             "medium" if _derive_shots(project) and not two else (c.get("framing") or "medium"))
+             "medium" if _derive_shots(p_eff) and not two else (c.get("framing") or "medium"),
+             p_eff.get("background_id"), p_eff.get("setting"))
         if k not in seen:
             seen.add(k)
             stills += 0 if _still_ready(project, c) else 1
     return stills
 
 
-def _n_checked(project: dict, cuts: list[dict]) -> int:
-    """How many of these cuts the final turned-away check will look at (see _wants_end_check)."""
-    if not _tuning().get("end_check"):
-        return 0
-    n = 0
-    for c in cuts:
-        g = _end_guide(project, c)
-        n += 1 if (not isinstance(g, bool) and 0 < g < _RETRY_GUIDE) else 0
-    return n
-
-
-def _check_sec(n_checked: int, clip_sec: float) -> float:
-    if not n_checked:
+def _direction_sec(project: dict, cuts: list[dict]) -> float:
+    if not project.get("template_id") or project.get("is_template"):
         return 0.0
-    return EST_CHECK_SEC + EST_CHECK_PER_CUT * n_checked + EST_REMAKE_SHARE * n_checked * clip_sec
+    return 8.0 * sum(1 for c in cuts if (c.get("ref_clip_path") or c.get("ref_thumb_path")) and not c.get("ltx_prompt"))
 
 
-def estimate_render(project: dict, ready_cut_ids: list[int]) -> dict:
-    """Seconds the "전부 만들기" button would take right now, and what it is made of."""
-    todo = [c for c in db.list_follow_cuts(project["id"]) if c["cast_id"] and not c["clip_path"]]
-    stills = _stills_needed(project, todo)
-    ready = [c for c in todo if c["id"] in ready_cut_ids]
-    new = [c for c in todo if c["id"] not in ready_cut_ids]
+def _remaining(project, cuts, ready_ids=(), assembly_sec=0.):
+    now = time.monotonic()
+    rates = _phase_rates()
     fast = bool(project.get("fast_preview", 1))
-    voices = sum(1 for c in new if (c.get("line") or "").strip())
-    check = _check_sec(_n_checked(project, new), EST_CLIP_SEC[fast])
-    sec = (stills * EST_STILL_SEC + voices * EST_VOICE_SEC + len(new) * EST_CLIP_SEC[fast] + check
-           + (EST_START_SEC if (stills or new) else 0) + 3 * len(ready))
-    return {"sec": round(sec), "stills": stills, "clips": len(new), "ready": len(ready), "todo": len(todo),
-            "fast": fast, "check": round(check)}
+    todo = [c for c in cuts if c.get("cast_id") and not c.get("clip_path")]
+    ready = {cid for cid in ready_ids if cid not in _CUT_PHASES}
+    waiting, running, preparation = [], [], []
+    save_sec = 0.
+    pose_seconds = 0.
+    generated = 0
+    for c in todo:
+        if c["id"] in ready:
+            continue
+        phase, since, device, duration = _CUT_PHASES.get(c["id"], ("queued", now, "host", None))
+        elapsed = max(0., now - since)
+        if duration is None:
+            duration = _render_len(c["end_sec"] - c["start_sec"] + _HEAD_SEC + _AUDIO_ADVANCE)
+        cost = (2 + duration) / 4
+        if phase in ("queued", "prepare"):
+            preparation.append(c)
+        if phase == "generate":
+            running.append((device, cost, elapsed))
+        elif phase in ("generated", "save"):
+            generated += 1
+        else:
+            waiting.append(cost)
+        if phase == "pose":
+            pose_seconds += max(1., rates["pose"] - elapsed)
+        save_sec += max(0., rates["save"] - elapsed) if phase == "save" else rates["save"]
+    video, clip_rate, overrun = render_workers.generation_eta(fast, waiting, running)
+    stills = _stills_needed(project, preparation)
+    voices = direction = 0
+    for c in preparation:
+        cast = db.get_follow_cast(c["cast_id"])
+        line = c.get("spoken_line") or c.get("line")
+        if line and cast and cast.get("voice_id") and not cached_voice_line(line, cast["voice_id"], c.get("tone") or ""):
+            voices += 1
+        if (project.get("template_id") and not c.get("ltx_prompt") and
+                (c.get("ref_clip_path") or c.get("ref_thumb_path")) and
+                not any(part["key"] == "performance" for part in c.get("prompt_parts", []))):
+            direction += 1
+    ready_count = sum(c["id"] in ready for c in todo)
+    before_video = bool(preparation) and not (running or generated)
+    sec = (video + save_sec +
+           pose_seconds + stills * EST_STILL_SEC + voices * EST_VOICE_SEC +
+           direction * 8 + ready_count * 2 + (12 if before_video else 0) + assembly_sec)
+    phase = "render"
+    if overrun and not waiting:
+        phase = "render_overrun"
+    elif todo and not (waiting or running or ready_count):
+        phase = "save"
+    return {"sec": round(sec), "clip_sec": round(clip_rate), "stills": stills, "clips": len(todo) - ready_count,
+            "ready": ready_count, "todo": len(todo), "fast": fast, "check": 0,
+            "generated": generated, "inspecting": 0, "phase": phase}
+
+
+def estimate_render(project: dict, ready_cut_ids: list[int], cuts=None) -> dict:
+    cuts = db.list_follow_cuts(project["id"]) if cuts is None else cuts
+    assembly = _assembly_estimate(cuts) if any(not c.get("clip_path") for c in cuts) else 0.
+    return _remaining(project, cuts, ready_cut_ids, assembly)
+
+
+# One fixed 15-minute deadline, persisted at the first render request, covers queueing through assembly.
+# Only an explicit retry after an attempt ends starts a fresh budget (follow_limits).
+
+
+def work_budget(project: dict, cut_ids: list[int]) -> float:
+    """Normal seconds for these cuts: every still the run still lacks (a pass drawing them is waited on), plus
+    their voices, directions and videos."""
+    cuts = [c for c in (db.get_follow_cut(i) for i in cut_ids) if c and c.get("cast_id")]
+    todo = [c for c in db.list_follow_cuts(project["id"]) if c["cast_id"] and not c["clip_path"]]
+    fast = bool(project.get("fast_preview", 1))
+    voices = sum(1 for c in cuts if (c.get("line") or "").strip())
+    return (_stills_needed(project, todo) * EST_STILL_SEC + voices * EST_VOICE_SEC
+            + len(cuts) * EST_CLIP_SEC[fast] + EST_START_SEC
+            + _direction_sec(project, cuts))
+
+
+def mark_work_started(pid: int, retry: bool = True) -> None:
+    """The viewer's first 만들기 on this run: the run's time counts from here (shown on the page and in 내 영상 보기),
+    plus bg_sec, the time spent drawing new places before it. It used to start when a place was picked, so run 303
+    (2026-10-20) showed 45 min: 33 of them were the viewer looking around before pressing 만들기 (making took ~13)."""
+    follow_limits.start(pid, retry=retry)
+    p = db.get_follow_project(pid)
+    if p and not p.get("is_template") and not p.get("work_started_at"):
+        db.update_follow_project(pid, work_started_at=time.time())
+    elif p and not p.get("is_template") and (p.get("total_sec") or _stale_clock(p)):
+        # made again after it was finished: a new clock. Run 343 (finished 10-22, remade with new places 10-30)
+        # showed "11725분" -- the time since its first 만들기 eight days before.
+        db.update_follow_project(pid, work_started_at=time.time(), total_sec=None, bg_sec=0)
+
+
+STALE_CLOCK_SEC = 3 * 3600
+
+
+def _stale_clock(p: dict) -> bool:
+    """A run left unfinished long ago and nothing of it is being made now: its clock is not this sitting's (2026-10-31:
+    runs 291, 301, 393 were never finished; another 만들기 on them would have shown days as the time taken)."""
+    if time.time() - (p.get("work_started_at") or time.time()) < STALE_CLOCK_SEC:
+        return False
+    return not any(c["status"] in ("queued", "rendering") for c in db.list_follow_cuts(p["id"]))
+
+
+def mark_finished(pid: int) -> None:
+    """The finished video is there: keep how long the whole run took (the first time it was finished)."""
+    p = db.get_follow_project(pid)
+    if p and p.get("work_started_at") and not p.get("total_sec"):
+        db.update_follow_project(pid, total_sec=round(time.time() - p["work_started_at"] + (p.get("bg_sec") or 0), 1))
+
+
+def begin_work(pid: int, cut_ids: list[int]) -> None:
+    """Show this worker's stage with the original request's fixed deadline."""
+    project = db.get_follow_project(pid)
+    if not project:
+        return
+    normal = work_budget(project, cut_ids)
+    now = time.time()
+    st = RENDER_STAGE.setdefault(pid, {"started": now, "text": "준비 중"})
+    st["deadline"] = project.get('render_deadline') or (st['started'] + follow_limits.LIMIT_SEC)
+    st["normal"] = round(normal)
+
+
+def extend_deadline(pid: int, sec: float) -> None:
+    """The 15-minute limit includes background work and never slides forward."""
+    return
+
+
+def over_deadline(pid: int) -> bool:
+    p = db.get_follow_project(pid)
+    return bool(p and (p.get('render_error') or (p.get('render_deadline') and time.time() >= p['render_deadline'])))
+
+
+def timeout_message(pid: int) -> str:
+    st = RENDER_STAGE.get(pid) or {}
+    used = (time.time() - st["started"]) / 60 if st.get("started") else 0
+    normal = (st.get("normal") or 0) / 60
+    return (f"시간 초과 오류: 보통 약 {normal:.0f}분이면 끝나는 작업이 {used:.0f}분이 지나도 끝나지 않아 "
+            "비정상 지연으로 판단하고 안전하게 종료했습니다.")
+
+
+def stop_for_timeout(pid: int, cut_ids: list[int]) -> None:
+    follow_limits.expire(pid)
+    set_stage(pid, "15분 제한으로 제작 중단")
 
 
 def _stage_left(text: str, label: str) -> int | None:
@@ -2678,63 +4977,34 @@ def _was_cached(cut: dict) -> bool:
     return bool(t and t.get("cached"))
 
 
-def render_eta(project: dict, cuts: list[dict]) -> dict | None:
-    """Seconds left of a running render, from the same per-piece times as estimate_render, so the number does not
-    jump when "전부 만들기" is pressed. Uses this run's own video pace once two cuts are made."""
+def _assembly_estimate(cuts):
+    return max(1., _phase_rates()["assembly_per_sec"] * _assembled_seconds(cuts))
+
+
+def render_eta(project: dict, cuts: list[dict], ready_ids=(), assembly=None) -> dict | None:
     active = [c for c in cuts if c["status"] in ("queued", "rendering")]
     if not active:
+        if assembly and assembly.get("status") in ("queued", "running") and cuts and all(
+                c["status"] == "done" and c.get("clip_path") for c in cuts):
+            eta = _remaining(project, [])
+            elapsed = max(0., time.time() - assembly["started"]) if assembly.get("started") else 0.
+            eta.update(phase="assemble", sec=max(0, round(_assembly_estimate(cuts) - elapsed)),
+                       checking=False, remaking=[])
+            return eta
         return None
-    st = RENDER_STAGE.get(project["id"]) or {}
-    text = st.get("text") or ""
-    in_step = max(0.0, time.time() - (st.get("at") or time.time()))
-    fast = bool(project.get("fast_preview", 1))
-    clip_sec = float(EST_CLIP_SEC[fast])
-    # this run's own pace only when it is clearly slower (ComfyUI slowed down, little free memory): following every
-    # small difference made the time left jump up after the 2nd cut (the 1st carries the model loading)
-    own = [c["render_sec"] for c in cuts if c["status"] == "done" and c.get("render_sec") and not _was_cached(c)]
-    if len(own) >= 3 and sorted(own)[len(own) // 2] > clip_sec * 1.4:
-        clip_sec = min(sorted(own)[len(own) // 2], clip_sec * 3)
-    checking = text.startswith("다 만든 컷 확인")
-    remaking = [c for c in active if c.get("clip_path") and not checking]  # the final check makes these once more
-    fresh = [c for c in active if not c.get("clip_path")]
-    before_pictures = text in ("", "준비 중")
-    sec = 0.0
-    # pictures
-    left = _stage_left(text, "인물 사진 그리는 중")
-    if left is None and text.startswith("인물 사진"):
-        m = re.search(r"인물 사진 (\d+)장", text)
-        left = int(m.group(1)) if m else None
-    if left is not None:
-        sec += max(left * EST_STILL_SEC - (in_step if left else 0), 10)
-    elif before_pictures:
-        sec += _stills_needed(project, fresh) * EST_STILL_SEC
-    # voices (a cached line is instant; the whole pass is short)
-    lines = sum(1 for c in fresh if (c.get("line") or "").strip())
-    v_left = _stage_left(text, "목소리 만드는 중")
-    if v_left is not None:
-        sec += v_left * EST_VOICE_SEC
-    elif before_pictures or text.startswith("인물 사진") or text.startswith("대사 다듬는 중"):
-        sec += lines * EST_VOICE_SEC
-    # videos (+ loading the video model once, before the first one)
-    n_clips = len(fresh) + len(remaking)
-    sec += n_clips * clip_sec
-    if n_clips and (before_pictures or text.startswith(("인물 사진", "대사 다듬는 중", "목소리 만드는 중"))):
-        sec += EST_START_SEC
-    if n_clips and text.startswith("영상 만드는 중"):
-        sec -= min(in_step, clip_sec * 0.9)
-    # the final look at the new cuts, and the few it makes again
-    if checking:
-        n = len(_END_CHECK.get(project["id"], {})) or len(cuts)
-        sec += max(EST_CHECK_SEC + EST_CHECK_PER_CUT * n - in_step, 5) + EST_REMAKE_SHARE * n * clip_sec
-    elif not remaking and all(c.get("clip_path") or c["status"] in ("queued", "rendering")
-                              for c in cuts if c.get("cast_id")):  # the check runs once the whole run is made
-        waiting_check = sum(1 for c in cuts if c["id"] in _END_CHECK.get(project["id"], {}) and c not in fresh)
-        sec += _check_sec(_n_checked(project, fresh) + waiting_check, clip_sec)
-    return {"sec": round(max(sec, 5)), "clip_sec": round(clip_sec), "checking": checking,
-            "remaking": [c["position"] + 1 for c in remaking]}
+    will_assemble = all(c["status"] in ("queued", "rendering", "done") for c in cuts)
+    assembly_sec = _assembly_estimate(cuts) if will_assemble else 0.
+    remaking = [c for c in active if c.get("clip_path")]
+    work = [{**c, "clip_path": None} if c.get("clip_path") else c for c in active]
+    eta = _remaining(project, work, ready_ids, assembly_sec)
+    eta["sec"] = max(2, eta["sec"])
+    eta["checking"] = False
+    eta["remaking"] = [c["position"] + 1 for c in remaking]
+    return eta
 
 
-_SPEED_CACHE: dict = {"at": 0.0, "warn": []}
+_SPEED_CACHE: dict = {"at": -float("inf"), "warn": [], "busy": False}
+_SPEED_LOCK = threading.Lock()
 
 
 def _free_ram_gb() -> float | None:
@@ -2782,14 +5052,31 @@ def _other_programs_gb() -> list[tuple[str, float]]:
 
 
 def speed_warnings() -> list[str]:
+    """Return the last probe immediately so offline Comfy ports cannot delay a booth answer or progress poll."""
+    with _SPEED_LOCK:
+        if not _SPEED_CACHE["busy"] and time.monotonic() - _SPEED_CACHE["at"] >= 20:
+            _SPEED_CACHE["busy"] = True
+            threading.Thread(target=_refresh_speed_warnings, name="speed-warnings", daemon=True).start()
+        return _SPEED_CACHE["warn"]
+
+
+def _refresh_speed_warnings() -> None:
+    try:
+        warn = _collect_speed_warnings()
+        with _SPEED_LOCK:
+            _SPEED_CACHE["warn"] = warn
+    finally:
+        with _SPEED_LOCK:
+            _SPEED_CACHE.update(at=time.monotonic(), busy=False)
+
+
+def _collect_speed_warnings() -> list[str]:
     """Why making is slower than it should be right now (2026-10-05: a second ComfyUI from Comfy Desktop and other
     programs left ~2 GB of the 32 GB RAM free; the 24 GB video model then streams from disk -- cuts took 115-130 s
     instead of ~85 s). Checked at most every 20 s."""
     import httpx
 
     from app.config import COMFYUI_PORTS
-    if time.time() - _SPEED_CACHE["at"] < 20:
-        return _SPEED_CACHE["warn"]
     warn = []
     ours = comfy_client.base_url()
     others = []
@@ -2820,5 +5107,4 @@ def speed_warnings() -> list[str]:
             names = ", ".join(f"{n} {gb:.1f}GB" for n, gb in others[:3])
             warn.append(f"컴퓨터 메모리가 {free:.1f}GB밖에 안 남았어요. 다른 프로그램이 많이 쓰고 있어요 ({names}) — "
                         "닫으면 컷당 30초 이상 빨라져요")
-    _SPEED_CACHE.update(at=time.time(), warn=warn)
     return warn

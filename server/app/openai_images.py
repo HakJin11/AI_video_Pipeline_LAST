@@ -54,14 +54,18 @@ def save_settings(key: str | None = None, image_model: str | None = None) -> dic
 
 
 def background_prompt(place_en: str) -> str:
-    """The place as an EMPTY set: the people are put in later by the still step. Written as what the picture
-    shows -- "space where two actors will stand" made Z-Image draw two actors in 8 of 8 pictures (2026-09-30),
-    and it has no negative prompt (cfg 1). No text either: it ends up burned into the video."""
+    """The place without people: they are put in later by the still step. Written as what the picture shows --
+    "space where two actors will stand" made Z-Image draw two actors in 8 of 8 pictures (2026-09-30), and it has no
+    negative prompt (cfg 1). No text either: it ends up burned into the video.
+    2026-11-04 (user: "배경부터 싹다 진짜 자연스럽게 ... 인위적이 조금 사라지는게 더 중요"): "completely empty and quiet,
+    like early morning before it opens ... shot on a cinema camera" drew every place as a spotless showroom. As an
+    ordinary phone snapshot of a used place it looks real; "customers far away at the back" put people right next to
+    the person pasted in later, so still nobody."""
     return (
-        f"A realistic photograph of an empty place: {place_en}. The place is completely empty and quiet, "
-        f"nobody is there, like early morning before it opens. Eye-level camera at standing height, a "
-        f"medium-wide view with clear open floor in the middle of the frame. Natural, believable lighting, "
-        f"shot on a cinema camera, 16:9 composition, plain surfaces without any lettering."
+        f"An unedited, ordinary snapshot taken at eye level with a phone camera: {place_en}. A real, everyday, "
+        f"lived-in place, not a showroom and not a 3D render: used and a little worn, real everyday clutter, "
+        f"uneven mixed real-world light, natural colours, a little sensor noise. Nobody is in the picture. The "
+        f"floor in the middle of the frame is clear and clean. No text, no lettering."
     )
 
 

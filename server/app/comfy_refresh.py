@@ -39,11 +39,19 @@ def _last_stage1_step_sec() -> float | None:
         n = len([x for x in str(t["ltx_sigmas1"]).split(",") if x.strip()]) - 1
     else:
         n = int(t.get("ltx_stage1_steps") or 8)
-    hits = re.findall(rf"{n}/{n} \[[0-9:]+<[0-9:]+,\s+([0-9.]+)s/it\]", text)
-    # the faster of the last two video jobs: one slow job is usually something else using the PC at the same
-    # time (gemma on the CPU next to a remade cut, 121 s, restarted a healthy ComfyUI; 2026-10-06), a ComfyUI that
-    # has gone slow is slow every time
-    return min(float(x) for x in hits[-2:]) if len(hits) >= 2 else None
+    bar = re.compile(rf"\b{n}/{n} \[[0-9:]+<[0-9:]+,\s+(\d+(?:\.\d+)?)\s*(s/it|it/s)\]")
+    # tqdm prints the 100% line twice. Count a sample once the prompt finishes,
+    # and include fast bars reported in iterations/second as well.
+    samples = []
+    for completed in reversed(text.split("Prompt executed in ")[:-1]):
+        hits = bar.findall(completed)
+        if hits:
+            rate, unit = hits[-1]
+            if float(rate) > 0:
+                samples.append(float(rate) if unit == "s/it" else 1. / float(rate))
+        if len(samples) == 2:
+            return min(samples)
+    return None
 
 
 def _private_gb() -> float | None:
@@ -60,16 +68,13 @@ def _private_gb() -> float | None:
 
 def _idle() -> bool:
     """Nothing made or waited for: no cut queued/rendering, ComfyUI's queue empty, no job holding the GPU."""
-    with db.get_conn() as conn:
-        if conn.execute("SELECT 1 FROM follow_cuts WHERE status IN ('queued', 'rendering') LIMIT 1").fetchone():
-            return False
-    if comfy_client._comfy_lock.locked() or comfy_client.foreground_busy():
+    if db.has_pending_renders() or comfy_client.foreground_busy():
         return False
     try:
-        q = httpx.get(f"{comfy_client.base_url()}/queue", timeout=3).json()
+        q = httpx.get(f"{comfy_client.base_url()}/queue", timeout=3).raise_for_status().json()
     except (httpx.HTTPError, ValueError):
         return False
-    return not (q.get("queue_running") or q.get("queue_pending"))
+    return isinstance(q, dict) and q.get("queue_running") == [] and q.get("queue_pending") == []
 
 
 def check_once() -> str | None:
@@ -81,12 +86,13 @@ def check_once() -> str | None:
     reason = None
     if step is not None and step > SLOW_STEP_SEC:
         reason = f"video steps slowed to {step:.1f}s"
-    if not reason or time.time() - _last_restart < 1800 or not _idle():
+    if not reason or time.time() - _last_restart < 1800 or not comfy_client._comfy_lock.acquire(blocking=False):
         return None
-    # hold the GPU lock so nothing starts while it restarts (renders and the ahead-of-time pass just wait)
-    with comfy_client._comfy_lock:
-        if not comfy_client.restart_comfy():
+    try:
+        if not _idle() or not comfy_client.restart_comfy():
             return None
+    finally:
+        comfy_client._comfy_lock.release()
     _last_restart = time.time()
     _state.update(restarts=_state["restarts"] + 1, last_reason=reason)
     return reason

@@ -3,6 +3,9 @@ import shutil
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+_PORTABLE_PY = Path(r"C:\Users\user\Desktop\ComfyUI_windows_portable\python_embeded\python.exe")
+_FALLBACK_PY = _PORTABLE_PY if _PORTABLE_PY.exists() else BASE_DIR / "ComfyUI (1)" / "ComfyUI" / ".venv" / "Scripts" / "python.exe"
+COMFYUI_PYTHON = Path(os.environ.get("COMFYUI_PYTHON", str(_FALLBACK_PY)))
 
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "app.db"
@@ -26,8 +29,16 @@ COMFYUI_PORTS = [8188, 8189, 8190, 8191]
 # ComfyUI Desktop's shared input/output folders (%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared). With another
 # ComfyUI install, set COMFYUI_INPUT_DIR / COMFYUI_OUTPUT_DIR to its input / output folders.
 _COMFY_SHARED = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))) / "Comfy-Desktop" / "ComfyUI-Shared"
-COMFYUI_INPUT_DIR = Path(os.environ.get("COMFYUI_INPUT_DIR", str(_COMFY_SHARED / "input")))
-COMFYUI_OUTPUT_DIR = Path(os.environ.get("COMFYUI_OUTPUT_DIR", str(_COMFY_SHARED / "output")))
+_PORTABLE_COMFY = Path.home() / "Desktop" / "ComfyUI_windows_portable" / "ComfyUI"
+if not _COMFY_SHARED.exists() and _PORTABLE_COMFY.exists():
+    _DEFAULT_INPUT = str(_PORTABLE_COMFY / "input")
+    _DEFAULT_OUTPUT = str(_PORTABLE_COMFY / "output")
+else:
+    _DEFAULT_INPUT = str(_COMFY_SHARED / "input")
+    _DEFAULT_OUTPUT = str(_COMFY_SHARED / "output")
+
+COMFYUI_INPUT_DIR = Path(os.environ.get("COMFYUI_INPUT_DIR", _DEFAULT_INPUT))
+COMFYUI_OUTPUT_DIR = Path(os.environ.get("COMFYUI_OUTPUT_DIR", _DEFAULT_OUTPUT))
 
 OLLAMA_URL = "http://127.0.0.1:11434"
 OLLAMA_MODEL = "gemma4:12b"

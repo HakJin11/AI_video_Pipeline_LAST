@@ -77,10 +77,12 @@ const genreByKey = (k) => GENRES.find((g) => g.key === k) || null;
 const voiceById = (id) => state.voices.find((v) => v.id === id) || null;
 
 // ---------- api ----------
-async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(await r.text()); return r.json(); }
+// the error carries the HTTP status, so a caller can tell "this run was deleted" (404) from "the server is down"
+async function httpError(r) { const e = new Error(await r.text()); e.status = r.status; return e; }
+async function getJSON(url) { const r = await fetch(url, { signal: AbortSignal.timeout(10000) }); if (!r.ok) throw await httpError(r); return r.json(); }
 async function req(url, method, body) {
   const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(await r.text());
+  if (!r.ok) throw await httpError(r);
   return r.json();
 }
 const postJSON = (u, b) => req(u, "POST", b);
@@ -106,7 +108,14 @@ function goStep(name) {
   if (r) r();
 }
 function setupStepper() {
-  $("brand-home").addEventListener("click", restartAll);
+  $("brand-home").addEventListener("click", (e) => {
+    if (!$("follow")?.hidden) {
+      e.preventDefault();
+      if (typeof fRestart === "function") fRestart();
+      return;
+    }
+    restartAll();
+  });
   $("stepper").querySelectorAll(".step").forEach((btn) => {
     btn.addEventListener("click", () => goStep(GROUP_ENTRY[btn.dataset.step]));
   });
@@ -1091,11 +1100,17 @@ const STEP_RENDER = {
 async function checkHealth() {
   try {
     const h = await getJSON("/api/health");
+    window.appHealth = h;
     $("dot-comfy").className = "dot " + (h.comfyui ? "dot-ok" : "dot-bad");
     $("dot-ollama").className = "dot " + (h.ollama ? "dot-ok" : "dot-bad");
+    if ($("txt-comfy")) { $("txt-comfy").textContent = h.comfyui ? "정상" : "꺼짐"; $("txt-comfy").className = "health-txt " + (h.comfyui ? "ok" : "bad"); }
+    if ($("txt-ollama")) { $("txt-ollama").textContent = h.ollama ? "정상" : "꺼짐"; $("txt-ollama").className = "health-txt " + (h.ollama ? "ok" : "bad"); }
   } catch {
+    window.appHealth = { comfyui: false, ollama: false };
     $("dot-comfy").className = "dot dot-bad";
     $("dot-ollama").className = "dot dot-bad";
+    if ($("txt-comfy")) { $("txt-comfy").textContent = "꺼짐"; $("txt-comfy").className = "health-txt bad"; }
+    if ($("txt-ollama")) { $("txt-ollama").textContent = "꺼짐"; $("txt-ollama").className = "health-txt bad"; }
   }
 }
 

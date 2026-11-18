@@ -1,5 +1,6 @@
 import sqlite3
-from contextlib import contextmanager
+import threading
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 
 from app.config import DB_PATH
@@ -197,6 +198,23 @@ CREATE TABLE IF NOT EXISTS motion_library (
     updated_at TEXT NOT NULL
 );
 
+-- 2026-11-02: who made a run (school and grade, picked before it starts) and their answers to the short survey shown
+-- before the finished video. Kept when the run is deleted.
+CREATE TABLE IF NOT EXISTS follow_survey (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id INTEGER NOT NULL UNIQUE,
+    school TEXT NOT NULL DEFAULT '',
+    grade TEXT NOT NULL DEFAULT '',
+    answers TEXT NOT NULL DEFAULT '{}',
+    attendance TEXT NOT NULL DEFAULT '',
+    name TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
+    school_name TEXT NOT NULL DEFAULT '',
+    age TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
 -- 2026-10-07: every prompt actually sent to LTX for a cut, with its seed and the clip it made, so a good one can be
 -- found and used again (the automatic prompt was rebuilt each time and never kept).
 CREATE TABLE IF NOT EXISTS prompt_history (
@@ -227,6 +245,7 @@ CREATE TABLE IF NOT EXISTS follow_cuts (
     ref_thumb_path TEXT,
     cast_id INTEGER REFERENCES follow_cast(id) ON DELETE SET NULL,
     look TEXT NOT NULL DEFAULT 'right',
+    look_pinned INTEGER NOT NULL DEFAULT 0,
     line TEXT NOT NULL DEFAULT '',
     action TEXT NOT NULL DEFAULT '',
     ltx_prompt TEXT,
@@ -244,16 +263,53 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-@contextmanager
-def get_conn():
-    conn = sqlite3.connect(DB_PATH)
+_request_db = threading.local()
+
+
+def _open_connection():
+    # 30 s, not sqlite's 5 s: renders, making-ahead, the 미리 합성 pass and the page's polling all write here, and a
+    # write that waited longer than 5 s failed the cut ("database is locked", final test 2026-10-25: 5 cuts of a run)
+    conn = sqlite3.connect(DB_PATH, timeout=30)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+@contextmanager
+def connection_scope():
+    """Reuse a connection for sequential lookups in one synchronous request."""
+    previous = getattr(_request_db, "idle", None)
+    with closing(_open_connection()) as conn:
+        _request_db.idle = conn
+        try:
+            yield
+        finally:
+            _request_db.idle = previous
+
+
+@contextmanager
+def get_conn():
+    conn = getattr(_request_db, "idle", None)
+    if conn is None:
+        with closing(_open_connection()) as standalone, standalone:
+            yield standalone
+        return
+    # A nested caller still gets its own transaction. No transaction or connection
+    # survives the request, and failures roll back before the next lookup.
+    _request_db.idle = None
     try:
-        yield conn
-        conn.commit()
+        with conn:
+            yield conn
     finally:
-        conn.close()
+        _request_db.idle = conn
+
+
+def has_pending_renders() -> bool:
+    with get_conn() as conn:
+        return bool(conn.execute(
+            "SELECT EXISTS(SELECT 1 FROM follow_cuts WHERE status IN ('queued','rendering')) "
+            "OR EXISTS(SELECT 1 FROM story_scenes WHERE status IN ('queued','rendering'))"
+        ).fetchone()[0])
 
 
 def init_db() -> None:
@@ -337,8 +393,19 @@ def _migrate(conn: sqlite3.Connection) -> None:
     if bg_cols and "recommended" not in bg_cols:
         # ⭐ backgrounds drawn by us with Z-Image from a tuned prompt, listed first in the 배경 panel
         conn.execute("ALTER TABLE backgrounds ADD COLUMN recommended INTEGER NOT NULL DEFAULT 0")
+    if bg_cols and "parent_id" not in bg_cols:
+        # the same place with the camera turned (bg_angles): parent_id = the place's own photo, angle = which turn
+        conn.execute("ALTER TABLE backgrounds ADD COLUMN parent_id INTEGER REFERENCES backgrounds(id)")
+        conn.execute("ALTER TABLE backgrounds ADD COLUMN angle TEXT NOT NULL DEFAULT ''")
 
+    survey_cols = {row["name"] for row in conn.execute("PRAGMA table_info(follow_survey)")}
+    for col in ("name", "email", "school_name", "age", "attendance"):
+        # 2026-11-04 (user): the survey's last screen -- name, email, school name and age, typed on the screen keyboard
+        if survey_cols and col not in survey_cols:
+            conn.execute(f"ALTER TABLE follow_survey ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
     cut_cols = {row["name"] for row in conn.execute("PRAGMA table_info(follow_cuts)")}
+    if "look_pinned" not in cut_cols:
+        conn.execute("ALTER TABLE follow_cuts ADD COLUMN look_pinned INTEGER NOT NULL DEFAULT 0")
     if "render_seed" not in cut_cols:
         conn.execute("ALTER TABLE follow_cuts ADD COLUMN render_seed INTEGER")
     conn.execute("UPDATE follow_cuts SET render_seed = (random() & 281474976710655) WHERE render_seed IS NULL")
@@ -359,13 +426,33 @@ def _migrate(conn: sqlite3.Connection) -> None:
     if cut_cols and "tone" not in cut_cols:
         conn.execute("ALTER TABLE follow_cuts ADD COLUMN tone TEXT NOT NULL DEFAULT ''")
         conn.execute("ALTER TABLE follow_cuts ADD COLUMN motion TEXT NOT NULL DEFAULT ''")
+    if cut_cols and "background_id" not in cut_cols:
+        conn.execute("ALTER TABLE follow_cuts ADD COLUMN background_id INTEGER REFERENCES backgrounds(id)")
+    if cut_cols and "setting" not in cut_cols:
+        conn.execute("ALTER TABLE follow_cuts ADD COLUMN setting TEXT")
 
     fp_cols = {row["name"] for row in conn.execute("PRAGMA table_info(follow_projects)")}
+    for name, kind in (("render_deadline", "REAL"), ("render_error", "TEXT"),
+                       ("render_attempt", "INTEGER NOT NULL DEFAULT 0")):
+        if name not in fp_cols:
+            conn.execute(f"ALTER TABLE follow_projects ADD COLUMN {name} {kind}")
     if "match_reference" not in fp_cols:
         conn.execute("ALTER TABLE follow_projects ADD COLUMN match_reference INTEGER NOT NULL DEFAULT 0")
     if fp_cols and "last_render_sec" not in fp_cols:
         # wall-clock seconds of the last "전부 만들기" (voices + stills + clips), what the user waited
         conn.execute("ALTER TABLE follow_projects ADD COLUMN last_render_sec REAL")
+    if fp_cols and "work_started_at" not in fp_cols:
+        # 2026-10-19 (user): the whole time of a run -- first place / first 만들기 to the finished video -- shown on
+        # the page and in "내 영상 보기" (epoch seconds; total_sec once the video is put together)
+        conn.execute("ALTER TABLE follow_projects ADD COLUMN work_started_at REAL")
+        conn.execute("ALTER TABLE follow_projects ADD COLUMN total_sec REAL")
+    if fp_cols and "bg_made" not in fp_cols:
+        # 2026-10-20 (user): a viewer may draw 8 places per video ("배경 만들기 남은 횟수 N/8")
+        conn.execute("ALTER TABLE follow_projects ADD COLUMN bg_made INTEGER NOT NULL DEFAULT 0")
+    if fp_cols and "bg_sec" not in fp_cols:
+        # 2026-10-20 (user, run 303 "45분"): the run's time counts from the first 만들기, plus the seconds spent drawing
+        # new places -- not the minutes the viewer spends looking around after picking a place
+        conn.execute("ALTER TABLE follow_projects ADD COLUMN bg_sec REAL NOT NULL DEFAULT 0")
     if fp_cols and "use_still" not in fp_cols:
         # 1 = make a styled still first (Qwen), 0 = feed the character photo straight to LTX
         conn.execute("ALTER TABLE follow_projects ADD COLUMN use_still INTEGER NOT NULL DEFAULT 1")
@@ -439,12 +526,12 @@ def delete_character(character_id: int) -> None:
 # ---------- backgrounds ----------
 
 def create_background(name: str, description: str, image_path: str, prompt_ko: str = "",
-                      source: str = "upload") -> dict:
+                      source: str = "upload", parent_id: int | None = None, angle: str = "") -> dict:
     with get_conn() as conn:
         cur = conn.execute(
-            "INSERT INTO backgrounds (name, description, image_path, created_at, prompt_ko, source) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (name, description, image_path, now_iso(), prompt_ko, source),
+            "INSERT INTO backgrounds (name, description, image_path, created_at, prompt_ko, source, parent_id, angle) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (name, description, image_path, now_iso(), prompt_ko, source, parent_id, angle),
         )
         return row_to_dict(conn.execute("SELECT * FROM backgrounds WHERE id = ?", (cur.lastrowid,)).fetchone())
 
@@ -581,11 +668,14 @@ def find_voice_line(text: str, voice_id: int) -> dict | None:
         return row_to_dict(row)
 
 
-def create_voice_line(text: str, voice_id: int, audio_path: str) -> dict:
+def create_voice_line(text: str, voice_id: int, audio_path: str, *, replace_path: str | None = None) -> dict:
     """Insert, or return the row that already exists for (text, voice_id). Two renders that need
     the same line can both miss the cache and both synthesize it; the second must not crash the
     scene with a UNIQUE violation -- it just reuses the first one's audio."""
     with get_conn() as conn:
+        if replace_path is not None:
+            conn.execute("UPDATE voice_lines SET audio_path = ? WHERE text = ? AND voice_id = ? AND audio_path = ?",
+                         (audio_path, text, voice_id, replace_path))
         conn.execute(
             "INSERT OR IGNORE INTO voice_lines (text, voice_id, audio_path, created_at) VALUES (?, ?, ?, ?)",
             (text, voice_id, audio_path, now_iso()),
@@ -763,11 +853,13 @@ def invalidate_scene_render(scene_id: int) -> None:
 _FOLLOW_UPDATABLE = {"title", "source_url", "setting", "background_id", "fast_preview", "published",
                      "ref_video_path", "length_sec", "use_still", "last_render_sec", "match_reference",
                      "description", "is_template", "template_id",
-                     "final_video_path", "compare_video_path"}
+                     "final_video_path", "compare_video_path", "work_started_at", "total_sec", "bg_made", "bg_sec",
+                     "render_deadline", "render_error", "render_attempt"}
 _CAST_UPDATABLE = {"label", "character_id", "voice_id", "costume", "still_path"}
 _CUT_UPDATABLE = {"render_seed", "cast_id", "cast_id2", "people", "look", "line", "action", "tone", "motion", "framing", "camera",
                   "ltx_prompt", "clip_path", "clip_sec", "timing", "spoken_line",
-                  "render_sec", "status", "error_message", "ref_clip_path", "ref_thumb_path"}
+                  "render_sec", "status", "error_message", "ref_clip_path", "ref_thumb_path",
+                  "background_id", "setting"}
 
 
 def _update(table: str, allowed: set, row_id: int, fields: dict) -> dict | None:
@@ -812,6 +904,8 @@ def update_follow_project(pid: int, **fields) -> dict | None:
 
 def delete_follow_project(pid: int) -> None:
     with get_conn() as conn:
+        # its clips are deleted with the run: their "예전에 쓴 프롬프트" rows would show without a video (kept if starred)
+        conn.execute("DELETE FROM prompt_history WHERE project_id = ? AND NOT starred", (pid,))
         conn.execute("DELETE FROM follow_cuts WHERE project_id = ?", (pid,))
         conn.execute("DELETE FROM follow_cast WHERE project_id = ?", (pid,))
         conn.execute("DELETE FROM follow_projects WHERE id = ?", (pid,))
@@ -854,7 +948,8 @@ def create_follow_cut(pid: int, position: int, start: float, end: float, look: s
         return row_to_dict(conn.execute("SELECT * FROM follow_cuts WHERE id = ?", (cur.lastrowid,)).fetchone())
 
 
-def copy_follow_project(tid: int, frozen_prompts: dict[int, str], max_sec: float | None = None) -> int:
+def copy_follow_project(tid: int, frozen_prompts: dict[int, str], max_sec: float | None = None,
+                        dialogue_coverage: bool = False, *, viewer_visit: bool = False) -> int:
     """A viewer's run of a preset: same reference cuts, cast (stills reused) and the admin's prompts
     frozen per cut. Clips are the viewer's own, so the preset is never overwritten."""
     with get_conn() as conn:
@@ -867,6 +962,10 @@ def copy_follow_project(tid: int, frozen_prompts: dict[int, str], max_sec: float
              min(t["length_sec"], max_sec) if max_sec else t["length_sec"], t["setting"],
              t["background_id"], t["fast_preview"], t["use_still"], tid, t["description"], now_iso(), t["match_reference"]))
         new_id = cur.lastrowid
+        if viewer_visit:
+            now = now_iso()
+            conn.execute("INSERT INTO follow_survey (run_id, created_at, updated_at) VALUES (?, ?, ?)",
+                         (new_id, now, now))
         cast_map = {}
         used = None
         if max_sec:  # a 10s run should not list roles that only appear later in the video
@@ -891,15 +990,19 @@ def copy_follow_project(tid: int, frozen_prompts: dict[int, str], max_sec: float
                 if max_sec - k["start_sec"] < 0.25:
                     continue
                 end = max_sec
+            # The listener stays off-screen. A wider camera never adds an actor.
+            people = 1
             conn.execute(
                 "INSERT INTO follow_cuts (project_id, position, start_sec, end_sec, ref_clip_path, ref_thumb_path, "
                 "cast_id, cast_id2, people, look, line, action, tone, motion, framing, camera, ltx_prompt, "
                 "created_at, render_seed, spoken_line) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (new_id, k["position"], k["start_sec"], end, k["ref_clip_path"], k["ref_thumb_path"],
-                 # Preserve the saved composition, including both cast members in a two-shot.
-                 cast_map.get(k["cast_id"]), cast_map.get(k["cast_id2"]), k["people"], k["look"], k["line"],
-                 k["action"], k["tone"], k["motion"], k["framing"], k["camera"],
-                 frozen_prompts.get(k["id"], k["ltx_prompt"]), now_iso(), k["render_seed"], k["spoken_line"]))
+                 # Keep listener identity only for dialogue continuity, not as a visible actor.
+                 cast_map.get(k["cast_id"]), cast_map.get(k["cast_id2"]), people, k["look"], k["line"],
+                 k["action"], k["tone"], ("" if dialogue_coverage and k["line"] and k["motion"] in ("zoom", "shake") else k["motion"]),
+                 k["framing"], ("locked" if dialogue_coverage and (k["line"] or "").strip() else k["camera"]),
+                 (frozen_prompts.get(k["id"], k["ltx_prompt"]) if k["people"] == 1 else None),
+                 now_iso(), k["render_seed"], k["spoken_line"]))
         return new_id
 
 
@@ -953,6 +1056,24 @@ def voice_tone_keys(voice_id: int) -> list[str]:
         return [r["tone"] for r in conn.execute("SELECT tone FROM voice_tones WHERE voice_id = ?", (voice_id,))]
 
 
+def save_follow_survey(run_id: int, **fields: str) -> None:
+    """A run's school / grade, what they typed about themselves and survey answers (columns of follow_survey); the row
+    is made on first use."""
+    fields = {k: v for k, v in fields.items() if k in ("school", "grade", "answers", "attendance", "name", "email", "school_name", "age")}
+    with get_conn() as conn:
+        now = now_iso()
+        conn.execute("INSERT OR IGNORE INTO follow_survey (run_id, created_at, updated_at) VALUES (?, ?, ?)",
+                     (run_id, now, now))
+        if fields:
+            conn.execute(f"UPDATE follow_survey SET {', '.join(f'{k} = ?' for k in fields)}, updated_at = ? "
+                         f"WHERE run_id = ?", (*fields.values(), now, run_id))
+
+
+def list_follow_survey() -> list[dict]:
+    with get_conn() as conn:
+        return rows_to_list(conn.execute("SELECT * FROM follow_survey ORDER BY id").fetchall())
+
+
 def get_follow_still(key: str) -> str | None:
     """A still made once for a person + outfit + place + shot size (see follow_render._shared_still)."""
     with get_conn() as conn:
@@ -964,6 +1085,11 @@ def put_follow_still(key: str, path: str) -> None:
     with get_conn() as conn:
         conn.execute("INSERT OR REPLACE INTO follow_stills (key, path, created_at) VALUES (?, ?, ?)",
                      (key, path, now_iso()))
+
+
+def delete_follow_still(key: str) -> None:
+    with get_conn() as conn:
+        conn.execute("DELETE FROM follow_stills WHERE key = ?", (key,))
 
 
 def get_translation(src: str, lang: str) -> str | None:
@@ -1009,7 +1135,7 @@ def put_motion(key: str, label: str, action_en: str, kind: str, closeup_ok: bool
                          (label, kind, int(closeup_ok), sort, key))
         else:
             conn.execute("INSERT OR REPLACE INTO motion_library (key, label, action_en, kind, closeup_ok, verified, "
-                         "sort, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)",
+                         "result, sort, updated_at) VALUES (?, ?, ?, ?, ?, 1, 'good', ?, ?)",
                          (key, label, action_en, kind, int(closeup_ok), sort, now_iso()))
 
 

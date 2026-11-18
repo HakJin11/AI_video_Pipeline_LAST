@@ -32,6 +32,7 @@ _current: set[tuple[str, int]] = set()
 # at a time was no slower, 644s vs 651s, and the first cut showed up after 148s instead of 346s).
 # 1 here would send each cut through render_cut, which reloads the TTS and video models every cut.
 _BATCH = 4
+_STREAM_BATCH = 8
 _rerun: set[tuple[str, int]] = set()
 _worker: threading.Thread | None = None
 
@@ -56,9 +57,9 @@ def enqueue(item_id: int, kind: str = "scene") -> str:
             return "requeued"
         if key in _pending:
             return "queued"
+        _SET_STATUS[kind](item_id, status="queued", error_message=None)
         _pending.append(key)
-    _SET_STATUS[kind](item_id, status="queued", error_message=None)
-    _wake.set()
+        _wake.set()
     return "queued"
 
 
@@ -80,14 +81,14 @@ def _take_batch(first: tuple[str, int], render_fns: dict) -> list[tuple[str, int
         return batch
     row = db.get_follow_cut(first[1])
     pid = row["project_id"] if row else None
-    for key in list(_pending):
-        if len(batch) >= _BATCH:
+    while _pending and len(batch) < _BATCH:
+        key = _pending[0]
+        if key[0] != "cut":
             break
-        if key[0] == "cut":
-            other = db.get_follow_cut(key[1])
-            if other and other["project_id"] == pid:
-                _pending.remove(key)
-                batch.append(key)
+        other = db.get_follow_cut(key[1])
+        if not other or other["project_id"] != pid:
+            break
+        batch.append(_pending.popleft())
     return batch
 
 
@@ -104,7 +105,23 @@ def _loop(render_fns: dict[str, Callable[[int], None]]) -> None:
                 _current.update(batch)
             kind = batch[0][0]
             try:
-                if len(batch) > 1:
+                if kind == "cut" and "cut_stream" in render_fns:
+                    def take_more(pid):
+                        claimed = []
+                        with _lock:
+                            while _pending and len(batch) < _STREAM_BATCH:
+                                key = _pending[0]
+                                if key[0] != "cut":
+                                    break
+                                row = db.get_follow_cut(key[1])
+                                if not row or row["project_id"] != pid:
+                                    break
+                                batch.append(_pending.popleft())
+                                _current.add(key)
+                                claimed.append(key[1])
+                        return claimed
+                    render_fns["cut_stream"]([k[1] for k in batch], take_more)
+                elif len(batch) > 1:
                     render_fns["cut_batch"]([k[1] for k in batch])
                 else:
                     render_fns[kind](batch[0][1])

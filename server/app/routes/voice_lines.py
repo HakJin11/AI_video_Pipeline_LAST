@@ -1,15 +1,18 @@
 import copy
+import hashlib
 import json
 import random
 import re
+import shutil
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException
 
 from app import comfy_client, db, stt
-from app.config import FFMPEG_PATH, MEDIA_DIR, VOICELINES_DIR, WORKFLOWS_DIR
+from app.config import COMFYUI_INPUT_DIR, FFMPEG_PATH, MEDIA_DIR, VOICELINES_DIR, WORKFLOWS_DIR
 from app.schemas import VoiceLineCreate
 
 router = APIRouter(prefix="/api/voice-lines", tags=["voice_lines"])
@@ -31,6 +34,19 @@ _MAX_TTS_CHARS = 75
 _MIN_PLAUSIBLE_CHARS_PER_SEC = 1.8
 _CHECKED_TRIES = 3
 _CHECK_MAX_MISMATCH = 0.25  # share of letters Whisper heard differently; clean takes measured 0.0-0.12
+_NO_SPEECH = 9.0  # "mismatch" of a take with no speech in it: never kept
+
+
+def _has_speech(take: Path, text: str) -> bool:
+    """Real speech in the take: long enough for the line and not silence (see generate_voice_line)."""
+    try:
+        sec = comfy_client.audio_duration_seconds(take)
+        out = subprocess.run([FFMPEG_PATH, "-hide_banner", "-i", str(take), "-af", "volumedetect", "-f", "null", "-"],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+        peak = float(re.search(r"max_volume: (-?[\d.]+) dB", out).group(1))
+    except Exception:  # noqa: BLE001 - cannot measure: let Whisper's check decide
+        return True
+    return sec >= max(0.3, 0.04 * len(stt._core(text))) and peak > -40.0
 _MAX_SYNTHESIS_ATTEMPTS = 3
 
 
@@ -71,10 +87,11 @@ def _concat_audio(paths: list[Path], dest: Path) -> None:
 
 
 def _synthesize_chunk(text: str, reference_audio_filename: str, unload: bool = True,
-                      reference_text: str = "") -> Path:
+                      reference_text: str = "", take: int = 0) -> Path:
     best_path: Path | None = None
     best_rate = -1.0
     last_error: Exception | None = None
+    voice_seed = random.getrandbits(31)
 
     for attempt in range(_MAX_SYNTHESIS_ATTEMPTS):
         graph = copy.deepcopy(_TEMPLATE)
@@ -88,7 +105,7 @@ def _synthesize_chunk(text: str, reference_audio_filename: str, unload: bool = T
             "device": "auto", "precision": "bf16", "attention": "auto",
             # the node takes steps of 256 (256 tokens ~ 21s): the smallest step that fits the line
             "max_new_tokens": min(4096, 256 * max(1, -(-int(12 * (len(text) / 4.0 * 2 + 2)) // 256))),
-            "do_sample": True, "top_p": 0.9, "top_k": 50, "temperature": 0.8, "repetition_penalty": 1.05,
+            "do_sample": True, "top_p": 0.85, "top_k": 40, "temperature": 0.4, "repetition_penalty": 1.05,
         })
         # the words of the reference clip: Qwen3-TTS then copies its rhythm and intonation too, not just
         # the timbre -- without them the lines came out flat and "AI-sounding" (user, 2026-09-22)
@@ -97,7 +114,7 @@ def _synthesize_chunk(text: str, reference_audio_filename: str, unload: bool = T
         # Basic node did this by itself; the Advanced one fails "reference_text is required", so since
         # 2026-09-22 those voices could only replay cached lines (runs 110/111 cuts 12, 19: 2026-09-29).
         graph["59"]["inputs"]["x_vector_only"] = not (reference_text or "").strip()
-        graph["59"]["inputs"]["seed"] = random.randint(0, 2**48 - 1)
+        graph["59"]["inputs"]["seed"] = (voice_seed + (take * _MAX_SYNTHESIS_ATTEMPTS + attempt) * 7919) % (2**31)
         # Reloading the TTS model costs ~20-30s, and a scene needs several calls back to back
         # (two lines, each possibly chunked). Keep it resident across them and only drop it on the
         # final call, so the LTX render that follows still gets the whole 16GB card to itself.
@@ -107,7 +124,7 @@ def _synthesize_chunk(text: str, reference_audio_filename: str, unload: bool = T
             # 180s was fine for the short curated bank voices, but a longer/rawer personal reference
             # (e.g. a phone recording) can genuinely take well over 3 minutes per chunk -- confirmed
             # via timeout error in production, not just guessed
-            outputs = comfy_client.run_prompt_and_wait(graph, timeout=240)
+            outputs = comfy_client.run_prompt_and_wait(graph, timeout=240, poll_interval=.6)
         except comfy_client.ComfyError as exc:
             # A timeout here turned out to be the SAME runaway-pause failure mode as a slow-but-
             # completed result, just more severe (measured: a job that hit this timed out at 467s
@@ -157,7 +174,7 @@ def _design_tone_clip(voice: dict, style: dict) -> dict | None:
                 "Sounds like a real person talking with a close friend, not a narrator: natural breathing and pauses.",
                 "model_size": "1.7B", "device": "auto", "precision": "bf16", "language": "Korean",
                 # 512 tokens ~ 42s: room for a slow 15s sample, but a looping take stops much sooner than 1024
-                "max_new_tokens": 512, "do_sample": True, "top_p": 0.9, "top_k": 50, "temperature": 0.8,
+                "max_new_tokens": 512, "do_sample": True, "top_p": 0.85, "top_k": 40, "temperature": 0.4,
                 "repetition_penalty": 1.05, "attention": "auto", "unload_models": False,
                 "seed": (abs(hash((voice["name"], style["key"]))) + attempt * 7919) % (2 ** 31)}},
             "2": {"class_type": "SaveAudio", "inputs": {"audio": ["1", 0], "filename_prefix": "voicedesign/tone"}},
@@ -182,7 +199,61 @@ def _design_tone_clip(voice: dict, style: dict) -> dict | None:
     return None  # no usable clip: the line is spoken from the voice's own reference instead
 
 
+@lru_cache(maxsize=16384)
+def _readable_audio(path: Path, size: int, mtime: int) -> bool:
+    try:
+        if size <= 0 or comfy_client.audio_duration_seconds(path) <= 0:
+            return False
+        decoded = subprocess.run([FFMPEG_PATH, "-xerror", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"],
+                                 capture_output=True, timeout=60, text=True, encoding="utf-8", errors="replace")
+        peak = re.search(r"max_volume: ([-\d.]+) dB", decoded.stderr)
+        return decoded.returncode == 0 and bool(peak) and float(peak.group(1)) > -40
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+
+
+@lru_cache(maxsize=1024)
+def _reference_filename(src: Path, size: int, stamp: int) -> str:
+    return f"tts_ref_{hashlib.sha256(src.read_bytes()).hexdigest()}{src.suffix.lower()}"
+
+
+def _reference_input(src: Path) -> str:
+    stat = src.stat()
+    name = _reference_filename(src, stat.st_size, stat.st_mtime_ns)
+    dest = COMFYUI_INPUT_DIR / name
+    if not dest.exists() or dest.stat().st_size != stat.st_size:
+        tmp = dest.with_name(f"{name}.{uuid4().hex}.tmp")
+        try:
+            shutil.copyfile(src, tmp)
+            tmp.replace(dest)
+        finally:
+            tmp.unlink(missing_ok=True)
+    return name
+
+
+def cached_voice_line(text: str, voice_id: int, tone: str = "") -> dict | None:
+    key = f"{text} ⟨{tone}⟩" if tone else text
+    row = db.find_voice_line(key, voice_id)
+    if row:
+        path = MEDIA_DIR / row["audio_path"]
+        try:
+            stat = path.stat()
+        except OSError:
+            return None
+        if _readable_audio(path, stat.st_size, stat.st_mtime_ns):
+            return {**row, "cached": True}
+    return None
+
+
 def generate_voice_line(text: str, voice_id: int, unload_after: bool = True, tone: str = "") -> dict:
+    hit = cached_voice_line(text, voice_id, tone)
+    if hit:
+        return hit
+    with comfy_client.gpu_turn("voice"):
+        return cached_voice_line(text, voice_id, tone) or _generate_line(text, voice_id, unload_after, tone)
+
+
+def _generate_line(text: str, voice_id: int, unload_after: bool, tone: str) -> dict:
     """Return a cached voice_line for (text, voice_id), generating it via ComfyUI TTS if needed.
     Long lines are split into sentence-sized chunks, synthesized separately, and stitched back
     together so the voice stays clean instead of getting choppy on one long call.
@@ -197,10 +268,8 @@ def generate_voice_line(text: str, voice_id: int, unload_after: bool = True, ton
         v = db.get_voice(voice_id)
         if style and v:
             tone_ref = _design_tone_clip(v, style)
-    key = f"{text} \u27e8{tone}\u27e9" if tone_ref else text
-    cached = db.find_voice_line(key, voice_id)
-    if cached:
-        return {**cached, "cached": True}
+    key = f"{text} ⟨{tone}⟩" if tone else text
+    previous = db.find_voice_line(key, voice_id)
 
     voice = db.get_voice(voice_id)
     if not voice:
@@ -208,7 +277,7 @@ def generate_voice_line(text: str, voice_id: int, unload_after: bool = True, ton
     if tone_ref:
         voice = {**voice, "reference_audio_path": tone_ref["audio_path"], "reference_text": tone_ref["reference_text"]}
 
-    reference_audio_filename = comfy_client.copy_to_comfy_input(MEDIA_DIR / voice["reference_audio_path"])
+    reference_audio_filename = _reference_input(MEDIA_DIR / voice["reference_audio_path"])
     chunks = _split_into_chunks(text, _MAX_TTS_CHARS)
     # Each take is heard back (Whisper) and redone when it does not say the line: a tone reference ending in
     # "...힘들어" leaked that word in front of the line, and some takes came out garbled (voice test
@@ -218,23 +287,44 @@ def generate_voice_line(text: str, voice_id: int, unload_after: bool = True, ton
     # 2026-10-02) -- a whole word gone, yet only 2 of 9 letters = 0.22, under 0.25. One wrong letter in a short
     # line (Whisper's own slips, "코노나" -> "코너나") still passes.
     max_off = 0.15 if len(stt._core(re.sub(r"^\[v\d+\]\s*", "", text))) <= 12 else _CHECK_MAX_MISMATCH
-    for attempt in range(_CHECKED_TRIES):
-        chunk_paths = [
-            _synthesize_chunk(chunk, reference_audio_filename, unload_after and i == len(chunks) - 1,
-                              voice.get("reference_text") or "")
-            for i, chunk in enumerate(chunks)
-        ]
-        take = VOICELINES_DIR / f"{voice_id}_{uuid4().hex}.mp3"
-        _concat_audio(chunk_paths, take)
-        off = stt.mismatch(text, stt.transcribe(take))
-        if best is None or off < best[0]:
-            if best:
-                best[1].unlink(missing_ok=True)
-            best = (off, take)
-        else:
-            take.unlink(missing_ok=True)
-        if off <= max_off:
+    # a take with no speech in it is never kept, however the tries went: 서연's tired "아 진짜..." came back as 0.16 s
+    # of silence, won as the "best" of three failed tries, was cached and made every later cut with it mute
+    # (final test 2026-10-25). With the tone clip failing, the voice's own reference speaks the line instead.
+    refs = [(reference_audio_filename, voice.get("reference_text") or "")]
+    if tone_ref:
+        plain = db.get_voice(voice_id)
+        refs.append((_reference_input(MEDIA_DIR / plain["reference_audio_path"]),
+                     plain.get("reference_text") or ""))
+    for ref_file, ref_text in refs:
+        for attempt in range(_CHECKED_TRIES):
+            # A clone can copy the reference's hesitations and swallow a short interjection
+            # (the elderly voice dropped "아" in every normal retry). The last take retains
+            # the same voice embedding while letting the target words set their own rhythm.
+            transcript = ref_text if attempt < _CHECKED_TRIES - 1 else ""
+            chunk_paths = [
+                _synthesize_chunk(chunk, ref_file, unload_after and i == len(chunks) - 1, transcript, take=attempt)
+                for i, chunk in enumerate(chunks)
+            ]
+            take = VOICELINES_DIR / f"{voice_id}_{uuid4().hex}.mp3"
+            _concat_audio(chunk_paths, take)
+            off = stt.mismatch(text, stt.transcribe(take)) if _has_speech(take, text) else _NO_SPEECH
+            if off < _NO_SPEECH and (best is None or off < best[0]):
+                if best:
+                    best[1].unlink(missing_ok=True)
+                best = (off, take)
+            else:
+                take.unlink(missing_ok=True)
+            if off <= max_off:
+                break
+        # the voice's own reference also gets its turn when the tone clip's takes all stayed off: 유나's annoyed
+        # "여자랑 와야 되는데" came out "헤어자랑..." in every take (final test 2026-10-25); the better take is kept
+        if best is not None and best[0] <= max_off:
             break
+    if best is None:
+        raise comfy_client.ComfyError(f"목소리를 만들지 못했어요 (소리가 비어 있음): {text}")
+    if best[0] > max_off:
+        best[1].unlink(missing_ok=True)
+        raise comfy_client.ComfyError(f"목소리가 대사를 정확히 읽지 못했어요. 다시 만들어 주세요: {text}")
     dest = best[1]
 
     real_duration = comfy_client.audio_duration_seconds(dest)
@@ -246,7 +336,8 @@ def generate_voice_line(text: str, voice_id: int, unload_after: bool = True, ton
         if rate >= _MIN_PLAUSIBLE_CHARS_PER_SEC:
             db.record_voice_pace(voice_id, rate)
 
-    row = db.create_voice_line(key, voice_id, f"voicelines/{dest.name}")
+    row = db.create_voice_line(key, voice_id, f"voicelines/{dest.name}",
+                               replace_path=previous["audio_path"] if previous else None)
     return {**row, "cached": False}
 
 

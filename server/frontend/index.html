@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AI 영상 합성 파이프라인</title>
-<link rel="stylesheet" href="/styles.css?v=45" />
+<title>실사 촬영 스튜디오 · 유튜브 따라하기</title>
+<link rel="stylesheet" href="/styles.css?v=118" />
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-inner">
     <button class="brand" id="brand-home" title="처음부터 새로 시작">
-      <span class="brand-mark">🎬</span>
+      <span class="brand-mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l2.5-5h15L18 9"/><path d="M9 4l-2 5M15 4l-2 5"/></svg></span>
       <span>
         <span class="brand-name">유튜브 따라하기</span><br />
         <span class="brand-sub">처음부터 새로 시작</span>
       </span>
     </button>
     <div class="mode-switch" id="mode-switch">
-      <button data-mode="follow">▶ 유튜브 따라하기</button>
-      <button data-mode="admin" id="mode-admin" hidden>🔧 관리자</button>
+      <button data-mode="follow">유튜브 따라하기</button>
+      <button data-mode="admin" id="mode-admin" hidden>관리자</button>
     </div>
     <nav class="stepper" id="stepper" hidden>
       <button class="step" data-step="genre"><span class="step-num">1</span>장르</button>
@@ -33,17 +33,22 @@
       <button class="step" data-step="produce"><span class="step-num">5</span>완성</button>
     </nav>
     <div class="health">
-      <span>ComfyUI <i id="dot-comfy" class="dot"></i></span>
-      <span>Ollama <i id="dot-ollama" class="dot"></i></span>
+      <span>ComfyUI <i id="dot-comfy" class="dot"></i> <b id="txt-comfy" class="health-txt"></b></span>
+      <span>Ollama <i id="dot-ollama" class="dot"></i> <b id="txt-ollama" class="health-txt"></b></span>
     </div>
   </div>
 </header>
 
 <main>
 <div id="follow">
-  <button id="tr-open" class="tr-fab" title="한국어 ↔ 영어 번역기">🌐 번역기</button>
+  <button id="tr-open" class="tr-fab" title="한국어 ↔ 영어 번역기">번역기</button>
+  <!-- 화면 스크롤바는 숨기고(끌 수 없음), 이 버튼을 눌러서 위·아래로 넘긴다 (2026-10-16, 10-18) -->
+  <div class="f-page-nav">
+    <button type="button" id="f-page-up" title="위로 올리기" aria-label="위로 올리기">▲</button>
+    <button type="button" id="f-page-down" title="아래로 내리기" aria-label="아래로 내리기">▼</button>
+  </div>
   <div id="tr-panel" class="tr-panel" hidden>
-    <div class="tr-head"><b>🌐 프롬프트 번역기</b><span class="mini-note">한국어 ↔ 영어</span>
+    <div class="tr-head"><b>프롬프트 번역기</b><span class="mini-note">한국어 ↔ 영어</span>
       <button id="tr-close" class="btn btn-sm">닫기</button></div>
     <div class="tr-dir">
       <button class="chip active" data-tr="en">한국어 → 영어</button>
@@ -58,36 +63,41 @@
     </div>
     <textarea id="tr-out" rows="6" readonly placeholder="번역 결과"></textarea>
   </div>
-  <div class="phase-head">
-    <h1>유튜브 따라하기</h1>
-    <p>원본 영상을 1~2초 컷으로 나누고, 컷마다 같은 구도·의상·대사로 AI 영상을 새로 만들며 프롬프트를 배웁니다.</p>
-  </div>
-
   <div id="f-start">
-    <div class="rule-card">
-      <b>모든 컷에 들어가는 기본 규칙</b>
-      <ul>
-        <li><b>얼굴은 거의 정면, 눈은 옆 친구</b> — 입이 잘 보여야 립싱크가 맞아요 (고개를 옆으로 돌리면 입이 가려져 안 움직였어요)</li>
-        <li><b>한 컷 = 한 사람</b> — 화면에 말하는 사람만 있어서 입 모양(립싱크)이 대사에 맞습니다</li>
-        <li><b>1~2초씩</b> — 원본의 컷 전환 지점에서 자르고, 긴 샷은 2초 이하로 다시 나눕니다</li>
-      </ul>
-    </div>
     <div id="f-viewer-start">
-      <div class="section-label">영상 선택하기</div>
+      <section class="studio-cover" aria-labelledby="studio-cover-title">
+        <div class="studio-cover-copy">
+          <p>유튜브 따라하기 체험</p>
+          <h1 id="studio-cover-title">실사 촬영 스튜디오</h1>
+          <div>배우를 고르고 카메라를 옮겨 보세요.<br>같은 장소에서 나만의 대화 장면을 찍어요.</div>
+        </div>
+        <div class="studio-cover-photos">
+          <figure><img src="/studio/location.webp" alt="PC방의 통로와 양쪽 컴퓨터 좌석"><figcaption>PC방 · 처음 구도</figcaption></figure>
+          <figure><img src="/studio/angle.webp" alt="같은 PC방의 오른쪽 좌석을 더 가까이 담은 구도"><figcaption>같은 장소 · 오른쪽 구도</figcaption></figure>
+        </div>
+      </section>
       <div id="f-catalog" class="f-catalog"></div>
-      <details class="f-runs-wrap">
+      <details class="f-runs-wrap" hidden>
         <summary id="f-runs-sum">내가 만든 따라하기 보기</summary>
         <div id="f-runs" class="import-list"></div>
       </details>
     </div>
-
     <div id="f-admin-start" hidden>
+      <div id="f-visit-count" class="section-label" aria-live="polite"></div>
+    <div class="rule-card">
+      <b>모든 컷에 들어가는 기본 규칙</b>
+      <ul>
+        <li><b>고개는 대화 상대 쪽, 카메라는 보지 않기</b> — 고른 쪽(화면 왼쪽·오른쪽)을 보되 입은 잘 보이게 비스듬히 (입이 보여야 립싱크가 맞아요)</li>
+        <li><b>대사는 한 번에 한 배우가 말해요.</b> 두 배우가 함께 나오면 상대는 듣고, 가까이 찍을 때는 화면 밖 상대를 봐요.</li>
+        <li><b>1~2초씩</b> — 원본의 컷 전환 지점에서 자르고, 긴 샷은 2초 이하로 다시 나눕니다</li>
+      </ul>
+    </div>
       <div class="section-label">관리자 · 유튜브 주소로 가져오기</div>
       <form id="f-url-form" class="f-new">
         <label style="grid-column: span 2">유튜브 주소<input type="url" id="f-url-input" placeholder="https://www.youtube.com/watch?v=..." required /></label>
         <label>제목 (비우면 영상 제목)<input type="text" id="f-url-title" /></label>
         <label>시작 (초)<input type="number" id="f-url-start" value="0" min="0" step="0.1" /></label>
-        <label>길이 (초)<input type="number" id="f-url-length" value="10" min="2" max="30" /></label>
+        <label>길이 (초)<input type="number" id="f-url-length" value="10" min="2" max="10" /></label>
         <label>등장인물 수<input type="number" id="f-url-cast" value="3" min="1" max="4" /></label>
         <button type="submit" class="btn btn-primary">가져와서 컷 나누기 →</button>
       </form>
@@ -97,7 +107,7 @@
         <label>제목<input type="text" id="f-title" placeholder="예: 썸사친에 보드게임" /></label>
         <label>유튜브 주소 (참고용)<input type="url" id="f-url" placeholder="https://youtube.com/..." /></label>
         <label>시작 (초)<input type="number" id="f-start-sec" value="0" min="0" step="0.1" /></label>
-        <label>길이 (초)<input type="number" id="f-length" value="10" min="2" max="30" step="1" /></label>
+        <label>길이 (초)<input type="number" id="f-length" value="10" min="2" max="10" step="1" /></label>
         <label>등장인물 수<input type="number" id="f-cast-count" value="3" min="1" max="4" /></label>
         <button type="submit" class="btn btn-primary">컷 나누기 →</button>
       </form>
@@ -108,109 +118,210 @@
   </div>
 
   <div id="f-work" hidden>
-    <div class="f-quick">
-      <button id="f-lesson-open" class="btn btn-sm">📖 프롬프트 해설 보기</button>
-      <button id="f-builder-open" class="btn btn-sm">🛠 프롬프트 만들기</button>
-      <span class="mini-note">해설은 오른쪽에 잠깐 열렸다 닫혀요</span>
+    <!-- 프로젝트 목록 줄은 숨김: 도구 버튼은 3단계(컷 편집 & 제작) 머리줄로 옮김 (2026-10-20) -->
+    <div class="f-proj-bar" hidden>
+      <button id="f-close" class="btn btn-sm">← 프로젝트 목록</button>
+      <span class="mini-note" id="f-ref-meta"></span>
     </div>
-    <div id="f-builder" class="f-builder" hidden>
-      <div class="f-builder-grid">
-        <label class="f-label">누가<input type="text" id="fb-who" placeholder="예: 검은 티를 입은 20대 남자" /></label>
-        <label class="f-label">어디<input type="text" id="fb-place" placeholder="예: 벽돌 벽 보드게임 카페" /></label>
-        <label class="f-label">어디를 보며<select id="fb-look"><option value="right">화면 오른쪽 상대</option><option value="left">화면 왼쪽 상대</option><option value="camera">카메라(비추천)</option></select></label>
-        <label class="f-label">말투<select id="fb-tone"></select></label>
-        <label class="f-label">움직임<select id="fb-motion"></select></label>
-        <label class="f-label">행동·표정<input type="text" id="fb-action" placeholder="예: 눈을 굴리며 한숨" /></label>
-      </div>
-      <div class="btn-row" style="margin-top:8px">
-        <button id="fb-make" class="btn btn-primary btn-sm">프롬프트 만들기</button>
-        <button id="fb-copy" class="btn btn-sm">복사</button>
-        <button id="fb-ko" class="btn btn-sm">한국어로 보기</button>
-      </div>
-      <textarea id="fb-out" rows="5" readonly placeholder="여기에 영어 프롬프트가 만들어집니다"></textarea>
+
+    <!-- 현재 컷 3단계 스텝퍼 (1단계: 배경 → 2단계: 인물·목소리 → 3단계: 컷 편집·제작 → 4단계: 최종 합성) -->
+    <div class="f-pipeline-stepper" id="f-stepper">
+      <button type="button" class="f-step-tab active" data-step="1">
+        <span class="f-step-num">1</span>
+        <div class="f-step-info">
+          <span class="f-step-name">배경 설정</span>
+          <span class="f-step-sub" id="f-sub-step-1">배경 고르기 · 인물 합성</span>
+        </div>
+      </button>
+      <div class="f-step-sep">→</div>
+      <button type="button" class="f-step-tab" data-step="2">
+        <span class="f-step-num">2</span>
+        <div class="f-step-info">
+          <span class="f-step-name">인물 &amp; 목소리</span>
+          <span class="f-step-sub" id="f-sub-step-2">역할별 얼굴·목소리</span>
+        </div>
+      </button>
+      <div class="f-step-sep">→</div>
+      <button type="button" class="f-step-tab" data-step="3">
+        <span class="f-step-num">3</span>
+        <div class="f-step-info">
+          <span class="f-step-name">컷 편집</span>
+          <span class="f-step-sub" id="f-sub-step-3">촬영 프롬프트·영상 편집</span>
+        </div>
+      </button>
+      <div class="f-step-sep">→</div>
+      <button type="button" class="f-step-tab f-step-tab-locked" id="f-tab-step-4" data-step="4">
+        <span class="f-step-num" id="f-step-4-num">4</span>
+        <div class="f-step-info">
+          <span class="f-step-name">최종 완성</span>
+          <span class="f-step-sub" id="f-sub-step-4">마지막 컷 완료 시 확인</span>
+        </div>
+      </button>
     </div>
-    <div class="f-top">
-      <div class="f-ref">
-        <video id="f-ref-video" controls playsinline></video>
-        <div class="mini-note" id="f-ref-meta"></div>
+
+    <!-- 챕터별 파이프라인 (컷 1 ~ N + 최종 합성): 단계 버튼 아래, 옆으로 넘겨 보기 (2026-10-16) -->
+    <div class="f-chapter-pipeline" id="f-chapter-pipeline">
+      <!-- 2026-10-20 시안: "영상 컷" 제목 + 안내 + 1 / 8 · ‹ › -->
+      <div class="f-chapter-bar-head">
+        <div class="f-cuts-title"><span class="f-cuts-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><b>영상 컷</b><button type="button" class="f-help" data-help="원본 영상을 1~2초씩 나눈 컷이에요. 눌러서 고르면 아래에 그 컷의 설정이 나와요. 체크 표시는 다 만든 컷이에요." aria-label="도움말">?</button>
+          <span class="f-cuts-desc" id="f-cuts-desc">컷을 눌러 골라요.</span></div>
+        <div class="f-cuts-pager"><span id="f-cuts-pos">1 / 8</span>
+          <button type="button" class="f-cuts-btn" id="f-cut-prev" aria-label="이전 컷">‹</button>
+          <button type="button" class="f-cuts-btn" id="f-cut-next" aria-label="다음 컷">›</button></div>
       </div>
-      <div class="f-setting">
-        <label class="f-label f-admin-only">배경 (모든 컷 공통 · 프롬프트 "배경" 문장)
-          <textarea id="f-setting" rows="4"></textarea></label>
-        <label class="f-label f-admin-only">배경 사진 (선택 · 조명/분위기 참고)
-          <select id="f-bg"></select></label>
-        <label class="f-check"><input type="checkbox" id="f-fast" /> ⚡ 빠른 렌더 (미리보기 화질, 컷당 ~35초)</label>
-        <label class="f-check"><input type="checkbox" id="f-usestill" /> 인물 사진 건너뛰고 원본 사진으로 바로 만들기 (배경·의상 적용 안 됨)</label>
-        <div id="f-admin-publish" class="f-publish" hidden>
-          <label class="f-check"><input type="checkbox" id="f-published" /> <b>영상 선택하기에 공개</b></label>
-          <label class="f-label">소개 문구<input type="text" id="f-description" placeholder="예: 숏박스 스타일 보드게임 카페 티키타카" /></label>
-          <button type="button" id="f-translate" class="btn btn-sm">대사 영어 · 프롬프트 한국어 번역 채우기</button>
-          <div class="f-extend-row">
-            <button type="button" id="f-rescan" class="btn btn-sm">원본 다시 분석 (인원·구도·카메라)</button>
-            <button type="button" id="f-mimic" class="btn btn-sm">원본 연기 따라하기 (표정·행동·시선)</button>
+      <div class="f-strip-wrap">
+        <button type="button" class="f-strip-arrow" id="f-strip-left" title="왼쪽 컷 보기" aria-label="왼쪽으로 넘기기">‹</button>
+        <div id="f-strip" class="f-strip"></div>
+        <button type="button" class="f-strip-arrow" id="f-strip-right" title="오른쪽 컷 보기" aria-label="오른쪽으로 넘기기">›</button>
+      </div>
+    </div>
+
+    <!-- 1단계: 배경 설정 — 지금 배경 → 저장된 배경 → (맨 아래) 새로 만들기 -->
+    <!-- 2026-10-20 시안대로: [배경 설정 카드: 현재 컷 미리보기 | 추천 배경 3개 + 고급 설정] → [원하는 배경 설명 카드] → 다음 -->
+    <!-- 2026-10-22 사용자: 배경 만들기는 없앤다 -- 따라하는 사람은 8개 배경 중에서만 고르고, 인물은 미리 합성해 둔다
+         (app/precompose.py). 고급 설정·배경 설명 카드는 관리자 화면에만 남는다 (#f-step-1.f-viewer) -->
+    <div id="f-step-1" class="f-pipeline-step active">
+      <div id="f-bgpanel" class="f-bgpanel f-card">
+        <div class="f-card-head">
+          <span class="f-card-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>
+          <div class="f-card-head-text"><b class="f-card-title">배경 설정</b><button type="button" class="f-help" data-help="배경은 3컷씩 묶어서 하나를 정해요. 묶음의 첫 컷(1·4·7번)에서만 바꿀 수 있고, 고른 배경은 묶음 전체에 들어가요." aria-label="도움말">?</button>
+            <div class="f-card-sub">배경을 고르면 내가 고른 인물을 그 배경에 합성해요. 고른 배경은 <b id="f-bg-group-note">1~3번 컷</b>에 함께 들어가요.</div></div>
+          <div class="f-bg-ready" id="f-bg-ready"><i class="dot dot-ok"></i> 합성 준비 완료</div><button type="button" class="f-help" data-help="초록불이면 고른 배경에 인물을 바로 합성할 수 있어요." aria-label="도움말">?</button>
+        </div>
+        <div id="f-bg-current" class="f-bg-current" hidden></div>
+        <div class="f-bg-main">
+          <div class="f-bg-preview">
+            <div class="f-bg-sec-title">현재 컷 미리보기<button type="button" class="f-help" data-help="지금 고른 컷의 원본 장면이에요. 고른 배경에 고른 인물을 합성해서 이 장면을 다시 만들어요." aria-label="도움말">?</button></div>
+            <div class="f-bg-preview-box"><img id="f-bg-preview-img" alt="현재 컷 원본 장면" draggable="false" /><span class="f-bg-preview-badge" id="f-bg-preview-badge">컷 1</span></div>
           </div>
-          <div class="f-extend-row"><select id="f-extend-len"><option value="20">20초</option><option value="30" selected>30초</option></select>
-            <button type="button" id="f-extend" class="btn btn-sm">원본 길이 늘리기</button>
-            <span class="mini-note">사용자가 10/20/30초 중 고를 수 있게</span></div>
+          <div class="f-bg-rec">
+            <div class="f-bg-sec-title"><span id="f-bg-rec-title">배경 고르기</span><button type="button" class="f-help" data-help="누르면 이 묶음의 배경이 바로 바뀌어요. 검은 테두리와 체크가 지금 쓰는 배경이에요. 앞 묶음에서 배경을 골랐으면 같은 장소를 카메라 구도만 바꾼 사진이 보여요. 다른 장소는 오른쪽 아래 &quot;다른 배경 고르기&quot;에서 골라요." aria-label="도움말">?</button></div>
+            <!-- 2026-10-20 사용자: 앞에는 몇 개만, 나머지는 오른쪽 아래 "다른 배경 고르기" 창 (인물 고르기처럼) -->
+            <div id="f-bg-examples" class="f-bg-rec-grid"></div>
+            <div class="f-bg-rec-foot"><button type="button" class="btn f-bg-more-btn" id="f-bg-more-open">다른 배경 고르기 <span>›</span></button></div>
+          </div>
+        </div>
+        <details class="f-bg-adv">
+          <summary><span class="f-bg-adv-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span> <b>고급 설정</b><button type="button" class="f-help" data-help="배경 문장 예시와 원래 영상의 배경으로 되돌리기가 들어 있어요. 눌러서 펼쳐요." aria-label="도움말">?</button> <span class="f-bg-adv-hint">예시 문장 · 원본 배경으로 되돌리기</span></summary>
+          <div class="f-bg-adv-body">
+            <div class="f-bg-adv-label">이렇게 써 보세요 <button type="button" id="f-bg-sample-refresh" class="btn btn-sm" title="누를 때마다 다른 예시 3개">다른 예시</button></div>
+            <div id="f-bg-samples" class="f-bg-samples"></div>
+            <div class="btn-row"><button type="button" id="f-bg-orig" class="btn btn-sm">원본 배경으로 되돌리기</button></div>
+            <details class="f-tips-details"><summary>배경 쓰는 요령</summary><div id="f-bg-tips"></div></details>
+          </div>
+        </details>
+      </div>
+      <div class="f-card f-bg-write">
+        <div class="f-bg-write-head">
+          <span class="f-card-icon f-card-icon-round"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span>
+          <div><b class="f-card-title-sm">원하는 배경을 설명해 주세요</b><button type="button" class="f-help" data-help="&quot;배경 만들기&quot;는 AI가 문장을 다듬어서 그려요. &quot;직접 입력&quot;은 쓴 그대로 그려요. 한 장에 20~40초 걸리고, 다 되면 자동으로 이 묶음에 들어가요." aria-label="도움말">?</button>
+            <div class="f-card-sub">자유롭게 쓰면 AI가 정리해서 사진으로 그려 줘요.</div></div>
+          <div class="f-bg-quota" id="f-bg-quota"><i class="dot dot-ok"></i> 배경 만들기 남은 횟수 <b>8/8</b> <span>(이 영상)</span></div>
+        </div>
+        <textarea id="f-bg-text" rows="2" placeholder="예) 카페 내부, 따뜻한 조명, 사람들이 있는 분위기, 카운터와 테이블이 보이는 공간"></textarea>
+        <div class="f-bg-write-btns">
+          <button type="button" id="f-bg-gen" class="btn btn-primary">배경 만들기</button>
+          <button type="button" id="f-bg-direct" class="btn" title="AI가 문장을 고치지 않고 쓴 그대로 그려요">직접 입력</button>
+        </div>
+        <div id="f-bg-refined" class="f-refined" hidden></div>
+        <div id="f-bg-status" class="f-bg-status"></div>
+      </div>
+      <div class="f-step-nav-bar">
+        <div></div>
+        <button type="button" class="btn btn-primary f-step-next" data-goto="2">다음: 인물 &amp; 목소리 →</button>
+      </div>
+    </div>
+
+    <!-- 2단계: 등장인물 얼굴 & 목소리 -->
+    <div id="f-step-2" class="f-pipeline-step" hidden>
+      <div class="section-label"><span id="f-step-2-title-prefix">[챕터 1 / 8] </span>2단계: 등장인물 — 얼굴 · 목소리 고르기<button type="button" class="f-help" data-help="역할마다 왼쪽은 원본 영상 속 그 사람, 가운데는 내가 고른 사람, 오른쪽은 그 사람을 역할의 옷을 입혀 배경에 합성한 모습이에요. 얼굴을 누르면 다른 사람으로 바꿀 수 있고, 다른 역할에 있는 사람을 고르면 두 역할이 서로 바뀌어요." aria-label="도움말">?</button></div>
+      <div id="f-cast" class="f-cast"></div>
+      <p class="hint" id="f-cast-hint"></p>
+      <div class="f-step-nav-bar">
+        <button type="button" class="btn f-step-prev" data-goto="1">← 이전: 배경 설정</button>
+        <button type="button" class="btn btn-primary f-step-next" data-goto="3">다음 단계: 컷 편집 &amp; 제작하기 →</button>
+      </div>
+    </div>
+
+    <!-- 3단계: 컷 타임라인 & 컷별 제작 -->
+    <div id="f-step-3" class="f-pipeline-step" hidden>
+      <div id="f-estimate" class="f-estimate" hidden></div>
+      <div id="f-prefetch" class="f-prefetch" hidden></div>
+      <div id="f-progress" class="f-progress" hidden></div>
+
+      <div class="f-step3-head">
+        <div class="section-label"><span id="f-step-3-title-prefix">[챕터 1 / 8] </span>3단계: 컷 연출 &amp; 개별 제작
+        </div>
+        <div class="f-proj-bar-right">
+          <button id="f-builder-open" class="btn btn-sm">프롬프트 만들기</button>
+          <button id="f-lesson-open" class="btn btn-sm">프롬프트 해설</button>
+          <label class="f-check"><input type="checkbox" id="f-fast" /> 빠른 렌더 (~35초)</label>
+          <details class="f-proj-details">
+            <summary class="btn btn-sm">원본 영상 &amp; 설정</summary>
+            <div class="f-top">
+              <div class="f-ref">
+                <video id="f-ref-video" controls playsinline></video>
+              </div>
+              <div class="f-setting">
+                <label class="f-label f-admin-only">배경 (모든 컷 공통 · 프롬프트 "배경" 문장)
+                  <textarea id="f-setting" rows="3"></textarea></label>
+                <label class="f-label f-admin-only">배경 사진 (선택 · 조명/분위기 참고)
+                  <select id="f-bg"></select></label>
+                <label class="f-check"><input type="checkbox" id="f-usestill" /> 인물 사진 건너뛰고 원본 사진으로 바로 만들기 (배경·의상 적용 안 됨)</label>
+                <div id="f-admin-publish" class="f-publish" hidden>
+                  <label class="f-check"><input type="checkbox" id="f-published" /> <b>영상 선택하기에 공개</b></label>
+                  <label class="f-label">소개 문구<input type="text" id="f-description" placeholder="예: 숏박스 스타일 보드게임 카페 티키타카" /></label>
+                  <button type="button" id="f-translate" class="btn btn-sm">대사 영어 · 프롬프트 한국어 번역 채우기</button>
+                  <div class="f-extend-row">
+                    <button type="button" id="f-rescan" class="btn btn-sm">원본 다시 분석 (인원·구도·카메라)</button>
+                    <button type="button" id="f-mimic" class="btn btn-sm">원본 연기 따라하기 (표정·행동·시선)</button>
+                  </div>
+                </div>
+                <div class="btn-row" style="margin-top:8px">
+                  <button id="f-save-preset" class="btn btn-sm btn-primary">현재 설정을 재현 기준으로 저장</button>
+                  <button id="f-delete" class="btn btn-sm btn-danger">프로젝트 삭제</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div id="f-builder" class="f-builder" hidden>
+        <div class="f-builder-grid">
+          <label class="f-label">누가<input type="text" id="fb-who" placeholder="예: 검은 티를 입은 20대 남자" /></label>
+          <label class="f-label">어디<input type="text" id="fb-place" placeholder="예: 벽돌 벽 보드게임 카페" /></label>
+          <label class="f-label">어디를 보며<select id="fb-look"><option value="right">화면 오른쪽 상대</option><option value="left">화면 왼쪽 상대</option><option value="camera">카메라(비추천)</option></select></label>
+          <label class="f-label">말투<select id="fb-tone"></select></label>
+          <label class="f-label">움직임<select id="fb-motion"></select></label>
+          <label class="f-label">행동·표정<input type="text" id="fb-action" placeholder="예: 눈을 굴리며 한숨" /></label>
         </div>
         <div class="btn-row" style="margin-top:8px">
-          <button id="f-close" class="btn btn-sm">← 프로젝트 목록</button>
-          <button id="f-save-preset" class="btn btn-sm btn-primary">현재 설정을 재현 기준으로 저장</button>
-          <button id="f-delete" class="btn btn-sm btn-danger">프로젝트 삭제</button>
+          <button id="fb-make" class="btn btn-primary btn-sm">프롬프트 만들기</button>
+          <button id="fb-copy" class="btn btn-sm">복사</button>
+          <button id="fb-ko" class="btn btn-sm">한국어로 보기</button>
         </div>
+        <textarea id="fb-out" rows="5" readonly placeholder="여기에 영어 프롬프트가 만들어집니다"></textarea>
+      </div>
+
+      <div id="f-editor" class="f-editor"></div>
+    </div>
+
+    <!-- 4단계: 최종 완성 & 원본 비교 -->
+    <div id="f-step-4" class="f-pipeline-step" hidden>
+      <div class="section-label">4단계: 최종 완성 &amp; 비교 영상</div>
+      <div class="btn-row" style="margin-top:0">
+        <!-- 전부 만들기는 오른쪽 아래 "한번에 만들기"로 옮김 (2026-10-20): 이 버튼은 그 동작만 맡고 숨김 -->
+        <button id="f-render-all" class="btn" hidden>남은 컷 전부 만들기</button>
+        <button id="f-assemble" class="btn btn-primary">컷 합치기 + 원본 비교 영상</button>
+        <span id="f-assemble-status" class="mini-note"></span>
+      </div>
+      <div id="f-time" class="f-timebox"></div>
+      <div id="f-final" class="f-final"></div>
+      <div class="f-step-nav-bar">
+        <button type="button" class="btn f-step-prev" data-goto="3">← 이전: 컷 편집으로 돌아가기</button>
+        <button type="button" class="btn btn-primary f-restart-trigger" id="f-step-4-restart" style="display:flex;align-items:center;gap:6px">처음부터 다시 하기 (새 영상 만들기)</button>
       </div>
     </div>
-
-
-    <!-- 배경: 왼쪽 = 지금 배경 + 저장된 배경, 오른쪽 = 쓰는 법·예시 + 입력 + 만들기 (옆으로 놓아 덜 내려가게) -->
-    <div id="f-bgpanel" class="f-bgpanel">
-      <div class="section-label">배경 <span class="mini-note">예시를 고르거나 직접 써서 바꿀 수 있어요 · 바꾸면 인물 사진과 영상을 새로 만들어요</span></div>
-      <div class="f-bg-cols">
-        <div class="f-bg-left">
-          <div id="f-bg-current" class="f-bg-current"></div>
-          <div class="f-bg-sub">저장된 배경 (누르면 이 배경으로 바뀌어요)</div>
-          <div id="f-bg-examples" class="f-bg-examples"></div>
-        </div>
-        <div class="f-bg-right">
-          <div class="f-bg-head">✍ 이렇게 써 보세요 <span class="mini-note">예시를 누르면 아래 칸에 들어가요 · 고쳐서 써도 돼요</span></div>
-          <div id="f-bg-samples" class="f-bg-samples"></div>
-          <textarea id="f-bg-text" rows="3" placeholder="대충 써도 돼요 — AI가 정리해서 그려요. 예: 비오는 밤 편의점 좀 어둡게 / 한강 노을"></textarea>
-          <div id="f-bg-refined" class="f-refined" hidden></div>
-          <div class="btn-row">
-            <button type="button" id="f-bg-refine" class="btn">✨ AI로 정리하기</button>
-            <button type="button" id="f-bg-gen" class="btn btn-primary">🎨 배경 사진 만들기 (무료 · 이 PC에서)</button>
-            <button type="button" id="f-bg-orig" class="btn btn-sm">원본 배경으로 되돌리기</button>
-          </div>
-          <div id="f-bg-status" class="mini-note"></div>
-          <div class="f-bg-sub">배경 프롬프트 쓰는 요령</div>
-          <div id="f-bg-tips"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-label">등장인물 — 얼굴 · 목소리 고르기</div>
-    <div id="f-cast" class="f-cast"></div>
-    <p class="hint" id="f-cast-hint"></p>
-
-    <div id="f-estimate" class="f-estimate" hidden></div>
-    <div id="f-prefetch" class="f-prefetch" hidden></div>
-    <div id="f-progress" class="f-progress" hidden></div>
-
-    <div class="section-label">컷 타임라인
-      <button type="button" id="f-suggest-all" class="btn btn-sm btn-primary" style="margin-left:10px">✨ 모든 컷 행동 AI로 정하기</button>
-      <span id="f-suggest-status" class="mini-note"></span></div>
-    <div id="f-strip" class="f-strip"></div>
-
-    <div id="f-editor" class="f-editor"></div>
-
-    <div class="section-label">완성</div>
-    <div class="btn-row" style="margin-top:0">
-      <button id="f-render-all" class="btn">남은 컷 전부 만들기</button>
-      <button id="f-assemble" class="btn btn-primary">컷 합치기 + 원본 비교 영상</button>
-      <span id="f-assemble-status" class="mini-note"></span>
-    </div>
-    <div id="f-time" class="f-timebox"></div>
-    <div id="f-final" class="f-final"></div>
   </div>
 
   <aside id="f-lesson-panel" class="f-side" hidden>
@@ -218,6 +329,119 @@
       <button id="f-lesson-close" class="btn btn-sm">닫기</button></div>
     <div id="f-lesson-body"></div>
   </aside>
+
+  <!-- 마지막 컷 / 최종 합성 전용: 이전에 만들었던 영상 보기 플로팅 버튼 -->
+  <button type="button" id="f-right-history-btn" class="f-right-history-btn" style="display:none" title="이전에 완성된 다른 영상들과 사용된 배경·인물 정보를 감상합니다">
+    <span class="f-rh-icon"></span>
+    <div class="f-rh-text">
+      <b>이전에 만든 영상 보기</b>
+      <span class="f-rh-sub">배경 · 인물 정보 함께 확인</span>
+    </div>
+  </button>
+
+  <!-- 중앙 알림 팝업: 마지막 합성 진행 중 이전에 만든 영상 보기 선택 모달 -->
+  <div id="f-prev-prompt-modal" class="f-modal-overlay" style="display:none">
+    <div class="f-modal-card f-prompt-modal-card">
+      <div class="f-prompt-icon"></div>
+      <h3 class="f-prompt-title">영상이 합성되는 동안, 이전에 만든 영상을 보시겠습니까?</h3>
+      <p class="f-prompt-desc">
+        약 40~50초간 마지막 컷 제작과 최종 영상 조립(합성)이 진행됩니다.<br />
+        기다리시는 동안 이전에 어떤 배경과 인물로 영상이 완성되었는지 감상해 보세요!
+      </p>
+      <div class="f-prompt-actions">
+        <button type="button" class="btn btn-primary" id="f-btn-prompt-view">
+          이전에 만든 영상 보기
+        </button>
+        <button type="button" class="btn btn-secondary" id="f-btn-prompt-dismiss">
+          ✕ 안 보기 (닫기)
+        </button>
+      </div>
+      <div class="f-prompt-tip">
+        안 보기를 누르셔도 오른쪽 상단에 언제든 다시 열 수 있는 버튼이 준비됩니다.
+      </div>
+    </div>
+  </div>
+
+  <!-- 시간 초과(예상 시간 기준) 오류 종료 모달 -->
+  <div id="f-timeout-modal" class="f-modal-overlay" style="display:none">
+    <div class="f-modal-card f-prompt-modal-card" style="border: 2px solid #ef4444; box-shadow: 0 16px 48px rgba(239,68,68,0.25);">
+      <div class="f-prompt-icon" style="font-size:48px"></div>
+      <h3 class="f-prompt-title" style="color:#b91c1c; font-size:19px; font-weight:800">오류 감지: 예상 시간을 크게 넘겨 작업이 자동 종료되었습니다</h3>
+      <p class="f-prompt-desc" id="f-timeout-modal-desc" style="color:#4b5563; line-height:1.6; margin:0 0 20px">
+        예상 시간을 크게 넘겨 비정상 지연 오류로 감지되었습니다.<br><br>
+        시스템 보호를 위해 진행 중이던 영상 렌더링 작업을 안전하게 중단하고 껐습니다.<br>
+        아래 버튼을 눌러 처음부터 깨끗하게 다시 시작해 주세요.
+      </p>
+      <div class="f-prompt-actions" style="justify-content:center">
+        <button type="button" class="btn btn-primary f-restart-trigger" style="font-size:15px; font-weight:700; padding:12px 28px; background:#ef4444; border-color:#dc2626">
+          처음부터 다시 하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전체 이전에 만든 영상 보기 플레이어 & 배경/인물 정보 모달 -->
+  <div id="f-prev-viewer-modal" class="f-modal-overlay" style="display:none">
+    <div class="f-modal-card f-viewer-modal-card">
+      <div class="f-viewer-head">
+        <div class="f-vh-title">
+          <span class="f-vh-icon"></span>
+          <div>
+            <h3>이전에 완성된 영상 보관함</h3>
+            <span class="mini-note">사용된 배경 사진과 인물 정보를 함께 확인하며 완성작을 감상할 수 있습니다.</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary f-viewer-close-btn" id="f-btn-viewer-close">✕ 닫기</button>
+      </div>
+
+      <div class="f-viewer-body">
+        <!-- 왼쪽: 메인 비디오 플레이어 및 사용된 배경/인물 정보 -->
+        <div class="f-viewer-main">
+          <div class="f-vplayer-box">
+            <video id="f-pv-player" controls loop playsinline muted autoplay></video>
+            <div class="f-vplayer-bar">
+              <span id="f-pv-title" class="f-pv-title">완성 영상</span>
+              <div class="f-pv-controls-right">
+                <button type="button" class="btn btn-xs f-pv-btn-unmute" id="f-pv-btn-unmute">소리 켜기</button>
+                <div class="btn-group f-pv-mode-toggle" id="f-pv-mode-toggle">
+                  <button type="button" class="btn btn-xs active" id="f-pv-btn-final">AI 완성 영상</button>
+                  <button type="button" class="btn btn-xs" id="f-pv-btn-compare">원본 | AI 비교</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="f-pv-details-grid">
+            <!-- 사용된 배경 정보 -->
+            <div class="f-pv-box f-pv-bg-box">
+              <div class="f-pv-box-title">어떤 배경을 사용했나요?</div>
+              <div class="f-pv-bg-content" id="f-pv-bg-content">
+                <!-- 동적 렌더링 -->
+              </div>
+            </div>
+
+            <!-- 사용된 인물 정보 -->
+            <div class="f-pv-box f-pv-cast-box">
+              <div class="f-pv-box-title">어떤 인물을 사용했나요?</div>
+              <div class="f-pv-cast-content" id="f-pv-cast-content">
+                <!-- 동적 렌더링 -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 오른쪽: 완성작 리스트 선택 컬럼 -->
+        <div class="f-viewer-side">
+          <div class="f-vs-head">
+            <b>완성작 목록</b> <span class="mini-note" id="f-pv-list-count"></span>
+          </div>
+          <div class="f-vs-list" id="f-pv-list">
+            <!-- 프로젝트 카드 목록 동적 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 <!-- 스토리 빌더: 2026-10-07 사용자 요청으로 화면에서 뺌 (app.js 가 요소를 찾으므로 DOM 은 남겨 둠) -->
 <div class="wiz" id="wiz" hidden>
@@ -319,7 +543,7 @@
       <summary>+ 목소리 뱅크 — 녹음 / 업로드 / 가져오기</summary>
       <div class="panel-body">
         <div class="record-row">
-          <button type="button" id="btn-record-start" class="btn btn-sm">🎤 녹음 시작</button>
+          <button type="button" id="btn-record-start" class="btn btn-sm">녹음 시작</button>
           <button type="button" id="btn-record-stop" class="btn btn-sm" disabled>■ 정지</button>
           <span id="record-status" class="mini-note"></span>
         </div>
@@ -423,7 +647,8 @@
 </div>
 </main>
 
-<script src="/app.js?v=25" defer></script>
-<script src="/follow.js?v=59" defer></script>
+<script src="/app.js?v=29" defer></script>
+<script src="/follow.js?v=126" defer></script>
+<script src="/follow_flow.js?v=38" defer></script>
 </body>
 </html>

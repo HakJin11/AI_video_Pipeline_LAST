@@ -70,13 +70,17 @@ def hold(seconds: float = HOLD_SEC) -> None:
 _worker: threading.Thread | None = None
 
 
-def request(pid: int) -> None:
-    """Something in this run changed (or it was just opened): (re)start making its pieces."""
+def request(pid: int, busy: bool = True) -> None:
+    """Something in this run changed (or it was just opened): (re)start making its pieces. busy=False: the change is
+    not the viewer typing (a background picture just finished) -- the people for it start at once, not 20 s later."""
     p = db.get_follow_project(pid)
-    if not p or p.get("is_template") or pid in _off:
+    if not p or p.get("is_template") or p.get("render_error"):
         return
-    touch()
     with _lock:
+        if pid in _off:
+            return
+        if busy:
+            touch()
         _want[pid] = time.time()
         # the counts of the last pass would read as done; keep only the clips already made (checked in status())
         _state[pid] = {"state": "waiting", "ready": (_state.get(pid) or {}).get("ready", {})}
@@ -94,14 +98,14 @@ def resume(pid: int) -> None:
 
 
 def set_enabled(pid: int, on: bool) -> None:
-    if on:
-        _off.discard(pid)
-        request(pid)
-    else:
-        _off.add(pid)
-        with _lock:
+    with _lock:
+        if not on:
+            _off.add(pid)
             _want.pop(pid, None)
             _state[pid] = {**_state.get(pid, {}), "state": "off"}
+            return
+        _off.discard(pid)
+    request(pid)
 
 
 def project_signature(pid: int) -> tuple:
@@ -109,20 +113,27 @@ def project_signature(pid: int) -> tuple:
     cast = tuple((m["id"], m.get("character_id"), m.get("voice_id"), m.get("costume"))
                  for m in db.list_follow_cast(pid))
     return (p.get("setting"), p.get("background_id"), p.get("use_still"), p.get("fast_preview"),
-            p.get("match_reference"), cast)
+            p.get("match_reference"), cast,
+            tuple((c["position"], c["cast_id"], c.get("line")) for c in db.list_follow_cuts(pid)))
 
 
 def status(pid: int) -> dict:
     """For the page: what is being made and which cuts are ready (made with the run's current settings)."""
     st = dict(_state.get(pid) or {})
     ready = st.pop("ready", {})
-    psig = project_signature(pid)
     ok = []
-    for c in db.list_follow_cuts(pid):
+    ready_urls = {}
+    psig = project_signature(pid) if ready else None
+    for c in (db.list_follow_cuts(pid) if ready else ()):
         r = ready.get(c["id"])
-        if r and r[0] == fr.cut_signature(c) and r[1] == psig and fr.cached_clip(r[2]):
-            ok.append(c["id"])
+        if r and r[0] == fr.cut_signature(c) and r[1] == psig:
+            hit = fr.cached_clip(r[2])
+            if hit:
+                ok.append(c["id"])
+                p_rel = hit["path"].replace("\\", "/")
+                ready_urls[c["id"]] = f"/media/{p_rel}"
     st["ready_cuts"] = ok
+    st["ready_urls"] = ready_urls
     st["enabled"] = pid not in _off
     return st
 
@@ -136,20 +147,14 @@ def _ensure_worker() -> None:
         _worker.start()
 
 
-def _foreground_render() -> bool:
-    with db.get_conn() as conn:
-        return conn.execute("SELECT 1 FROM follow_cuts WHERE status IN ('queued', 'rendering') LIMIT 1").fetchone() \
-            is not None
-
-
-comfy_client.background_should_wait = lambda: _foreground_render()
+comfy_client.background_should_wait = db.has_pending_renders
 
 
 def _user_busy() -> bool:
     """The viewer is editing (a ✨ clean-up in the last 20 s, or typing in a box ✨ cleans up). Not once they pressed
     make: then the stills are what they wait for."""
     now = time.time()
-    return (now - _last_activity < 20 or now < _hold_until) and not _foreground_render()
+    return (now - _last_activity < 20 or now < _hold_until) and not db.has_pending_renders()
 
 
 fr.user_busy = _user_busy
@@ -181,14 +186,18 @@ def _loop() -> None:
                         if _want.get(pid) == stamp:
                             _want.pop(pid, None)
                             _state[pid]["state"] = "done"
-                except _Changed:
-                    continue  # changed again: start over after the pause
+                except _Changed as exc:
+                    with _lock:
+                        if _want.get(pid) == stamp:
+                            # Deleted or failed during preparation. A newer edit owns a different stamp.
+                            _want.pop(pid)
+                            _state[pid].update(state="error", error=str(exc))
                 except Exception as exc:  # noqa: BLE001 - background work must never take the app down
                     traceback.print_exc()
                     with _lock:
                         if _want.get(pid) == stamp:
                             _want.pop(pid, None)
-                        _state.setdefault(pid, {}).update(state="error", error=str(exc)[:200])
+                            _state[pid].update(state="error", error=str(exc)[:200])
 
 
 def _work(pid: int, stamp: float) -> None:
@@ -196,9 +205,12 @@ def _work(pid: int, stamp: float) -> None:
         """Before every step: the run still exists and was not changed, nobody is waiting on the GPU, and the
         viewer has been quiet for `quiet` seconds."""
         while True:
-            if _want.get(pid) != stamp or pid in _off or not db.get_follow_project(pid):
+            if _want.get(pid) != stamp or pid in _off:
                 raise _Changed()
-            if (not _foreground_render() and not comfy_client.foreground_busy() and time.time() >= _hold_until
+            project = db.get_follow_project(pid)
+            if not project or project.get('render_error'):
+                raise _Changed(project['render_error'] if project else "삭제된 영상입니다.")
+            if (not comfy_client.foreground_busy() and time.time() >= _hold_until
                     and time.time() - _last_activity >= quiet):
                 return
             _set(state="stills" if pid in _place_stills else "paused")
@@ -206,14 +218,14 @@ def _work(pid: int, stamp: float) -> None:
 
     def _set(**kw) -> None:
         with _lock:
-            _state.setdefault(pid, {}).update(kw)
+            if _want.get(pid) == stamp:
+                _state[pid].update(kw)
 
-    project = db.get_follow_project(pid)
+    check()
     cuts = [c for c in db.list_follow_cuts(pid) if c["cast_id"]]
     psig = project_signature(pid)
 
     # 1. stills: one per person / pair + shot size (+ place)
-    check()
     _set(state="stills")
     fr.prewarm_stills(pid, quiet=True, progress=lambda i, n: (check(), _set(stills=[i, n])))
     n_st = len({(c["cast_id"], c.get("cast_id2") if (c.get("people") or 1) >= 2 else None, c.get("framing") or "medium")
@@ -229,7 +241,7 @@ def _work(pid: int, stamp: float) -> None:
 
     # 3. clips into the cache, in cut order
     todo = [c for c in db.list_follow_cuts(pid) if c["cast_id"] and not c["clip_path"]
-            and c["status"] not in ("queued", "rendering")]
+            and c["status"] == "pending"]  # failed cuts require explicit retry, not identical speculative rerenders
     ready = dict(_state.get(pid, {}).get("ready", {}))
     for i, c in enumerate(todo):
         check(QUIET_FOR_CLIPS)
@@ -237,13 +249,15 @@ def _work(pid: int, stamp: float) -> None:
         job = fr._prepare_cut(c["id"])
         try:
             key = fr.clip_cache_key(job)
-            if not fr.cached_clip(key):
+            if not fr.cached_clip_for_job(key, job):
                 check(QUIET_FOR_CLIPS)  # making the voice/still above may have taken a while
                 fr.making(key, True)
                 try:
-                    fr.run_ltx_checked([job], fast=job["fast"])
+                    fr.run_ltx_once([job], fast=job["fast"])
+                    if job.get("quality_error"):
+                        raise ValueError(job["quality_error"])
                     tmp = job["dest"].with_name(f"prefetch_{c['id']}_{key[:8]}.mp4")
-                    fr._encode_cut(job["dest"], job["clip_len"], tmp, job.get("voice"))
+                    fr._encode_job(job, tmp)
                     fr._store_clip(key, tmp, job["clip_len"])
                     tmp.unlink(missing_ok=True)
                 finally:
