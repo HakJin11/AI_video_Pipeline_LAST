@@ -3239,10 +3239,19 @@ _CLOSEUP_SCENE = ("scene: The same spot as the first frame: the background behin
                   "people appearing.")
 
 
+# Medium shots too (user 2026-11-18, "Yes, apply it"): 1837 chapters 4-5 (medium, background 410) grew the place
+# description's convenience-store bags and cans that the start picture does not show. Same picture, voice and seed
+# on the main GPU: full description jump 14.2 / 24.8 and the background slid 36 / 19 px; this sentence 1.7 / 1.9 and
+# no slide, head turns and the laugh kept. Both new takes ended facing the camera (one seed; watch for it).
+# ouputd/20261118_미디엄_장면줄_시험. Wide shots are not covered (untested).
+_FIRST_FRAME_SCENE_FRAMINGS = ("closeup", "medium")
+
+
 def _closeup_plate(project: dict, p_eff: dict, cut: dict, single: bool) -> bool:
-    """A close-up of one person whose first frame is a cropped photo of the chosen place."""
-    return (single and (cut.get("framing") or "medium") == "closeup" and bool(p_eff.get("background_id"))
-            and bool(project.get("use_still", 1)) and not project.get("match_reference"))
+    """A one-person close-up or medium shot whose first frame is a photo of the chosen place."""
+    return (single and (cut.get("framing") or "medium") in _FIRST_FRAME_SCENE_FRAMINGS
+            and bool(p_eff.get("background_id")) and bool(project.get("use_still", 1))
+            and not project.get("match_reference"))
 
 
 def cut_prompt_parts(project: dict, cut: dict, cast: dict | None, character: dict | None, *,

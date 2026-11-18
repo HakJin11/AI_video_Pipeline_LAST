@@ -258,7 +258,7 @@ class DialogueDirectionTest(unittest.TestCase):
         base = {"id": 1, "template_id": 5, "use_still": 1}
         cut = dict(id=1, position=0, start_sec=0, end_sec=1.3, line="보드게임 재밌나?", look="right",
                    framing="closeup", people=1, background_id=407, setting=place)
-        cases = [(base, cut, True), (base, {**cut, "framing": "medium"}, False),
+        cases = [(base, cut, True), (base, {**cut, "framing": "medium"}, True), (base, {**cut, "framing": "wide"}, False),
                  (base, {**cut, "background_id": None}, False),
                  ({**base, "match_reference": 1}, cut, False), ({**base, "use_still": 0}, cut, False),
                  (base, {**cut, "people": 2, "cast_id2": 9}, False)]
