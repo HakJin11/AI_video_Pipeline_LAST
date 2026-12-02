@@ -37,6 +37,9 @@ class CaptionCheckTest(unittest.TestCase):
         quiet = patch.object(fr.comfy_client, "trace")  # keep data/gpu_trace.log free of test lines
         quiet.start()
         self.addCleanup(quiet.stop)
+        nobody = patch.object(fr, "_extra_people", return_value=None)
+        nobody.start()
+        self.addCleanup(nobody.stop)
         job = {"cut": {"id": 7}, "seed": 123, "dest": Path("raw.mp4")}
         with patch.object(caption_check, "burned_caption", return_value={"pixels": 80}):
             self.assertTrue(fr._remake_for_caption(job))
@@ -46,3 +49,22 @@ class CaptionCheckTest(unittest.TestCase):
         with patch.object(caption_check, "burned_caption", side_effect=OSError("ffmpeg")):
             self.assertFalse(fr._remake_for_caption(job))  # a broken check never stops the render
         self.assertEqual(job["seed"], 5)
+
+    def test_a_passer_by_in_a_one_person_cut_is_remade_once(self):
+        quiet = patch.object(fr.comfy_client, "trace")
+        quiet.start()
+        self.addCleanup(quiet.stop)
+        job = {"cut": {"id": 9, "people": 1}, "seed": 1, "dest": Path("raw.mp4")}
+        with (patch.object(caption_check, "burned_caption", return_value=None),
+              patch.object(fr, "_extra_people", return_value={"first_faces": 1, "frames": [20, 24]})):
+            self.assertTrue(fr._remake_for_caption(job))
+            self.assertFalse(fr._remake_for_caption(job))
+        seen = {"first_faces": 1, "frames": [20, 24]}
+        run = type("R", (), {"stdout": __import__("json").dumps(seen)})()
+        with patch.object(fr.subprocess, "run", return_value=run):
+            self.assertEqual(fr._extra_people({"cut": {"people": 1}, "dest": Path("x.mp4")}), seen)
+            self.assertIsNone(fr._extra_people({"cut": {"people": 2, "cast_id2": 3}, "dest": Path("x.mp4")}))
+        for already in ({"first_faces": 2, "frames": [0, 4, 8]}, {"first_faces": 1, "frames": [12]}):
+            run = type("R", (), {"stdout": __import__("json").dumps(already)})()
+            with patch.object(fr.subprocess, "run", return_value=run):  # face in the start picture / one frame only
+                self.assertIsNone(fr._extra_people({"cut": {"people": 1}, "dest": Path("x.mp4")}))

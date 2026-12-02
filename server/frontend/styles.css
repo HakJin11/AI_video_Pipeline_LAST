@@ -2688,7 +2688,7 @@ body.f-studio-open .f-right-history-btn, body.f-studio-open .f-page-nav, body.f-
 .f-st-qsub { font-size: 17px; color: #52525b; margin-top: -6px; }
 .f-st-tiles { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; }
 .f-st-who, .f-st-action { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.f-st-place:not(.f-st-angles) { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(118px, 1fr); align-content: stretch; touch-action: pan-y; }
+.f-st-place:not(.f-st-angles) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(118px, 1fr); align-content: stretch; touch-action: pan-y; }
 .f-st-place:not(.f-st-angles) .f-st-tile { padding: 5px 5px 8px; gap: 5px; min-height: 0; }
 .f-st-place:not(.f-st-angles) img { flex: 1 1 0; height: 0; min-height: 0; }
 .f-st-place:not(.f-st-angles) .f-st-tile-text { flex: none; }

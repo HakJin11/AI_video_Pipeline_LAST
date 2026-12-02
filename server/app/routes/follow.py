@@ -520,6 +520,7 @@ async def start_from_catalog(tid: int, payload: StartRun | None = None):
     # new run never shows an untranslated prompt
     jobs.start_job(_fill_translations, run["id"])
     jobs.start_job(fr.make_role_faces, tid)  # the original faces for the role picker; made once per preset
+    _ensure_place(run["id"])
     _remember_looks(run["id"])
     _chain_looks(run["id"])
     prefetch.request(run["id"])  # start making its stills, voices and clips while the viewer looks around
@@ -837,10 +838,14 @@ def _patch_cut(pid: int, cut_id: int, payload: CutPatch, *, pin_look: bool = Fal
     if "ltx_prompt" in fields and not fields["ltx_prompt"].strip():
         fields["ltx_prompt"] = None  # empty box = go back to the automatic prompt
     changes = {k: v for k, v in fields.items() if v != c.get(k)}
-    if "look" in changes and not p["is_template"]:
+    if "look" in fields and not p["is_template"]:
         prev = next((x for x in db.list_follow_cuts(pid) if x["position"] == c["position"] - 1), None)
-        if _same_person_as_prev(prev, c):
-            raise HTTPException(409, "앞 챕터와 같은 사람이라 같은 쪽을 봐요. 시선은 앞 챕터에서 바꿔 주세요")
+        if _follows_prev(prev, c):
+            # 이 챕터의 시선은 앞 챕터로 정해진다. 화면에 오류를 띄우지 않고 요청만 무시한다 (2026-11-19 사용자:
+            # "사용자한테 저 화면을 안 띄우면 되잖아 자동으로 그렇게 알아들으면"). An old page may still ask.
+            fields.pop("look")
+            changes.pop("look", None)
+            pin_look = False
     looked = "look" in changes and not p["is_template"] and not pin_look
     if (p.get("template_id") and c.get("ltx_prompt") and "ltx_prompt" not in fields
             and changes.keys() & {"look", "framing", "action", "camera", "motion"}):
@@ -959,15 +964,36 @@ def _same_person_as_prev(prev: dict | None, cut: dict) -> bool:
                 and (prev.get("people") or 1) < 2 and (cut.get("people") or 1) < 2)
 
 
+def _follows_prev(prev: dict | None, cut: dict) -> bool:
+    """A one-person shot straight after a one-person shot: its gaze comes from that shot."""
+    return bool(prev and cut.get("cast_id") and prev.get("cast_id")
+                and (prev.get("people") or 1) < 2 and (cut.get("people") or 1) < 2)
+
+
+def _chained_look(prev: dict, cut: dict) -> str:
+    """대화처럼 마주 본다 (user 2026-11-19: "사용자가 왼쪽 고르면 그다음 인물 나올때는 무조건 오른쪽"): the same person
+    keeps the previous shot's side, another person looks the other way. 1833 ch7->8 and 1783 ch5->6 had two
+    different people both looking left, which read as nobody talking to anybody."""
+    side = prev.get("look") or "right"
+    return side if _same_person_as_prev(prev, cut) else ("left" if side == "right" else "right")
+
+
 def _chain_looks(pid: int) -> None:
-    """In a viewer's run, a shot that continues the same person looks where the shot before it looks. A shot whose
-    gaze changes this way loses its clip and is made again (one being made is made again when it finishes)."""
+    """In a viewer's run, every one-person shot after a one-person shot takes its gaze from that shot
+    (_chained_look), so only the first shot's gaze is a choice. A shot whose gaze changes this way loses its clip and
+    is made again (one being made is made again when it finishes)."""
+    p = db.get_follow_project(pid) or {}
+    preset = {t["position"]: t.get("ltx_prompt") for t in db.list_follow_cuts(p["template_id"])} \
+        if p.get("template_id") else {}
     with db.get_conn() as conn:
-        rows = [dict(r) for r in conn.execute("SELECT id, cast_id, people, look FROM follow_cuts WHERE project_id = ? "
-                                              "ORDER BY position", (pid,))]
+        rows = [dict(r) for r in conn.execute("SELECT id, position, cast_id, people, look, ltx_prompt FROM follow_cuts "
+                                              "WHERE project_id = ? ORDER BY position", (pid,))]
         for prev, r in zip([None] + rows, rows):
-            if _same_person_as_prev(prev, r) and (r["look"] or "right") != (prev["look"] or "right"):
-                r["look"] = prev["look"] or "right"
+            if _follows_prev(prev, r) and (r["look"] or "right") != _chained_look(prev, r):
+                r["look"] = _chained_look(prev, r)
+                if r["ltx_prompt"] and r["ltx_prompt"] == preset.get(r["position"]):
+                    # a copied preset prompt would keep the preset's direction in the renderer (as in _patch_cut)
+                    conn.execute("UPDATE follow_cuts SET ltx_prompt = NULL WHERE id = ?", (r["id"],))
                 conn.execute("UPDATE follow_cuts SET look = ?, clip_path = NULL, clip_sec = NULL, "
                              "status = CASE WHEN status IN ('queued','rendering') THEN status ELSE 'pending' END, "
                              "error_message = NULL WHERE id = ?", (r["look"], r["id"]))
@@ -1788,11 +1814,33 @@ def background_examples(run_id: int | None = None):
     }
 
 
+DEFAULT_PLACE = "한강 공원"  # the user's preferred place (2026-11-16); else the first recommended one
+
+
+def _default_place() -> dict | None:
+    """원본 배경 대신 쓰는 기본 장소 (user 2026-11-19: "원본 배경은 없어도 될듯 ... 원본 그걸로 하는건 너무 그런거같아서")."""
+    rows = [b for b in db.list_backgrounds() if b.get("recommended") and not b.get("parent_id")]
+    rows.sort(key=lambda b: (b.get("name") != DEFAULT_PLACE, -b["id"]))
+    return rows[0] if rows else None
+
+
+def _ensure_place(pid: int) -> None:
+    """A viewer's run never uses the original footage's background: with no place picked, the default one goes in for
+    every group (same space, the usual camera turns)."""
+    cuts = db.list_follow_cuts(pid)
+    b = _default_place()
+    if cuts and b and not cuts[0].get("background_id"):
+        _apply_background(pid, b["description"], b["id"], cuts[0]["id"], same_space=True)
+
+
 @router.post("/{pid}/background/use")
 def use_background(pid: int, payload: BgUse):
     p = _require(pid)  # picking a saved place is instant: the run's clock starts at the first 만들기 (mark_work_started)
     if payload.same_space and not payload.cut_id:
         raise HTTPException(422, "장소를 고를 챕터가 필요해요")
+    if payload.original and not p["is_template"] and _default_place():
+        # an old page may still offer 원래 장소: a viewer gets the default place instead
+        payload = BgUse(**{**payload.model_dump(), "original": False, "background_id": _default_place()["id"]})
     if payload.original:
         t = db.get_follow_project(p["template_id"]) if p.get("template_id") else None
         _apply_background(pid, (t or p)["setting"], (t or {}).get("background_id"), payload.cut_id, payload.same_space)

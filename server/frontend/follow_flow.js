@@ -100,7 +100,7 @@ function fQuizOptions(c, key) {
     const fixed = fLookFollows(fp.cuts.findIndex((x) => x.id === c.id));
     return [["left", "← 화면 왼쪽"], ["right", "화면 오른쪽 →"]].map(([value, label]) => ({
       value, label, img: fGazePhoto(c,value), rec: rec.look === value, active: cur === value,
-      off: fixed && cur !== value, sub: fixed && cur !== value ? "앞 챕터와 같은 사람이라 바꿀 수 없어요" : "",
+      off: fixed && cur !== value, sub: fixed && cur !== value ? "앞 챕터에 맞춰 정해져요" : "",
     }));
   }
   const list = { framing: fp.framing_options, camera: fp.camera_options, motion: fp.motion_options }[key] || [];
@@ -113,7 +113,12 @@ function fQuizOptions(c, key) {
 
 // 질문 카드 (3단계 오른쪽). 만들기 버튼은 id="f-render" (follow.js fMakeCut이 끄고 켠다)
 function fQuizHtml(c, member, busy) {
-  const i = Math.min(fQuizIdx.get(c.id) || 0, F_QUIZ.length - 1);
+  let i = Math.min(fQuizIdx.get(c.id) || 0, F_QUIZ.length - 1);
+  // 앞 챕터에 맞춰 정해지는 시선은 묻지 않는다: 다음 질문으로 넘긴다
+  if (F_QUIZ[i][0] === "look" && fLookFollows(fp.cuts.findIndex((x) => x.id === c.id))) {
+    i = Math.min(i + 1, F_QUIZ.length - 1);
+    fQuizIdx.set(c.id, i);
+  }
   const [key, title, help] = F_QUIZ[i];
   const opts = fQuizOptions(c, key);
   const partner = key === "look" ? fPartner(fp.cuts.findIndex((x) => x.id === c.id)) : "";
@@ -147,7 +152,11 @@ function fQuizBind(c) {
   box.querySelectorAll("[data-qopt]").forEach((b) => b.addEventListener("click", () => fQuizAnswer(c, key, opts[+b.dataset.qopt], b)));
   box.querySelectorAll("[data-qjump]").forEach((b) => b.addEventListener("click", () => { fQuizIdx.set(c.id, +b.dataset.qjump); fRenderEditor(); }));
   const back = box.querySelector(".f-quiz-back");
-  if (back) back.addEventListener("click", () => { fQuizIdx.set(c.id, Math.max(0, i - 1)); fRenderEditor(); });
+  if (back) back.addEventListener("click", () => {
+    let j = Math.max(0, i - 1);
+    if (F_QUIZ[j][0] === "look" && fLookFollows(fp.cuts.findIndex((x) => x.id === c.id))) j = Math.max(0, j - 1);
+    fQuizIdx.set(c.id, j); fRenderEditor();
+  });
   $("f-render").addEventListener("click", () => fQuizFinish(c));
 }
 
@@ -163,7 +172,7 @@ async function fQuizAnswer(c, key, opt, btn) {
   }
   const cut = fp.cuts.find((x) => x.id === c.id) || c;
   if (key === "look" && !fp.is_template) {
-    if (opt.value !== fQuizCurrent(cut).look || !cut.look_pinned) {
+    if (!fLookFollows(fp.cuts.findIndex((x) => x.id === cut.id)) && (opt.value !== fQuizCurrent(cut).look || !cut.look_pinned)) {
       const pid = fp.id;
       try {
         if (fPending.length) await Promise.allSettled([...fPending]);
@@ -248,7 +257,20 @@ const F_INTRO_STEPS = [
   ["완성작 보기", "남은 장면은 AI에 맡겨도 돼요. 영상을 만드는 동안 짧은 설문에 답하고, 내 영상을 원본과 나란히 봐요."],
 ];
 
+// 부스 화면이 예전 파일로 계속 돌지 않게 (2026-11-19: 새로고침 안 한 화면이 없어진 시선 질문을 계속 띄웠다).
+// 다음 관객이 시작 화면에 왔을 때만 확인하므로 만들던 영상은 끊기지 않는다.
+async function fReloadIfUpdated() {
+  try {
+    const html = await (await fetch("/", { cache: "no-store" })).text();
+    const live = [...html.matchAll(/(?:src|href)="\/([\w.]+\.(?:js|css))\?v=(\d+)"/g)].map((m) => `${m[1]}?v=${m[2]}`);
+    const mine = [...document.scripts, ...document.querySelectorAll('link[rel="stylesheet"]')]
+      .map((s) => ((s.src || s.href || "").match(/\/([\w.]+\.(?:js|css)\?v=\d+)$/) || [])[1]).filter(Boolean);
+    if (live.length && live.some((v) => !mine.includes(v))) location.reload();
+  } catch { /* offline: keep the page */ }
+}
+
 function fIntro() {
+  fReloadIfUpdated();
   return new Promise((resolve) => {
     const el = fFlowShow(`
       <div class="f-flow-top"><div class="f-flow-crumbs"><span class="on">시작하기 전에</span></div></div>
@@ -535,9 +557,10 @@ async function fFlowAiAuto() {
     if (fPending.length) await Promise.allSettled([...fPending]);
     const family = new Set(fStTurns().map((b) => b.id));
     const first = fp.cuts[0];
-    if (first && fp.cuts.some((c) => first.background_id ? family.size && !family.has(c.background_id) : c.background_id)) {
+    const fallback = ((fBgInfo && fBgInfo.examples) || []).find((b) => b.recommended);
+    if (first && (!first.background_id ? fallback : fp.cuts.some((c) => family.size && !family.has(c.background_id)))) {
       fp = await postJSON(`/api/follow/${pid}/background/use`, { cut_id: first.id, same_space: true,
-        ...(first.background_id ? { background_id: first.background_id } : { original: true }) });
+        background_id: first.background_id || fallback.id });
     }
     if (fp.cuts.some((c) => c.cast_id && !c.clip_url && !fActive(c))) await postJSON(`/api/follow/${pid}/render-all`, {});
     fAutoAssemble = pid;
@@ -581,7 +604,7 @@ async function fFlowWait(pid) {
       </div>
       <div class="f-wait-side">
         <div class="f-wait-side-title">기다리는 동안 · 이전에 만든 영상</div>
-        <div class="f-wait-player">${saved.length ? `<video id="f-wait-video" autoplay muted loop playsinline></video>` : `<div class="f-wait-empty">아직 저장된 영상이 없어요</div>`}</div>
+        <div class="f-wait-player">${saved.length ? `<video id="f-wait-video" autoplay muted ${saved.length > 1 ? "" : "loop"} playsinline></video>` : `<div class="f-wait-empty">아직 저장된 영상이 없어요</div>`}</div>
         <div class="f-wait-side-foot">
           <span id="f-wait-vtitle"></span>
           ${saved.length > 1 ? `<button type="button" class="btn" id="f-wait-prev">‹</button><button type="button" class="btn" id="f-wait-next">›</button>` : ""}
@@ -598,6 +621,11 @@ async function fFlowWait(pid) {
     $("f-wait-vtitle").textContent = `${(h.background && h.background.name) || h.title}${names ? " · " + names : ""}`;
   };
   show();
+  // 기다리는 동안 이전 영상이 끝나면 다음 영상으로 저절로 넘어간다 (2026-11-19 사용자: "이전에 만든영상 게속 넘겨지게 자동으로")
+  if (video && saved.length > 1) {
+    video.addEventListener("ended", () => { pick += 1; show(); });
+    video.addEventListener("error", () => setTimeout(() => { pick += 1; show(); }, 1500));
+  }
   if ($("f-wait-prev")) $("f-wait-prev").addEventListener("click", () => { pick = (pick + saved.length - 1) % saved.length; show(); });
   if ($("f-wait-next")) $("f-wait-next").addEventListener("click", () => { pick += 1; show(); });
   if ($("f-wait-sound")) $("f-wait-sound").addEventListener("click", (e) => { video.muted = !video.muted; e.currentTarget.textContent = video.muted ? "소리 켜기" : "소리 끄기"; });
@@ -740,12 +768,13 @@ function fStSteps(i) {
     .filter((k) => (k !== "who" || !spoke) && (k !== "look" || !fLookFollows(i))));
 }
 
-// 앞 챕터와 같은 사람이 이어서 나오면 시선도 이어진다 (2026-11-18 사용자: "한 인물이 한쪽을 쳐다보면 다음컷에도 그
-// 인물이면 쳐다보는 쪽 못 고치게"). 서버 _same_person_as_prev / _chain_looks와 같은 규칙.
+// 시선은 첫 챕터에서만 고른다. 다음 챕터는 같은 사람이면 같은 쪽, 다른 사람이면 반대쪽을 본다 (2026-11-18/19 사용자:
+// "한 인물이 한쪽을 쳐다보면 다음컷에도 그 인물이면 못 고치게", "왼쪽 고르면 그다음 인물 나올떄는 무조건 오른쪽").
+// 서버 _follows_prev / _chained_look / _chain_looks와 같은 규칙.
 function fLookFollows(i) {
   if (!fp || fp.is_template || i <= 0) return false;
   const prev = fp.cuts[i - 1], c = fp.cuts[i];
-  return !!(prev && c && c.cast_id && prev.cast_id === c.cast_id && (prev.people || 1) < 2 && (c.people || 1) < 2);
+  return !!(prev && c && c.cast_id && prev.cast_id && (prev.people || 1) < 2 && (c.people || 1) < 2);
 }
 
 // 첫 묶음에서 고른 장소의 구도들 [처음 구도, 돌린 사진들 ...] (원래 장소이거나 목록에 없는 장소면 [])
@@ -875,9 +904,9 @@ function fStOptions(i, key) {
       const rec = fStTurnFor(Math.floor(i / ((fp && fp.bg_group) || 3)));
       return fStTurns().map((t) => ({ value: { id: t.id }, label: t.label, sub: t.name, img: t.image_url, active: cur === t.id, rec: rec && rec.id === t.id }));
     }
+    // 원래 장소(촬영 원본 배경)는 고를 수 없다 (2026-11-19 사용자: "원본 배경은 없어도 될듯"). 시작하면 서버가 기본 장소를 넣는다.
     const places = ((fBgInfo && fBgInfo.examples) || []).filter((b) => b.recommended);
-    return [{ value: { original: true }, label: "원래 장소", sub: "원본 장면의 배경을 참고해요", img: c.ref_thumb_url, active: !cur }]
-      .concat(places.map((b) => ({ value: { id: b.id }, label: b.name, img: b.image_url, active: cur === b.id })));
+    return places.map((b) => ({ value: { id: b.id }, label: b.name, img: b.image_url, active: cur === b.id }));
   }
   if (key === "who") {
     const cur = fStPersonOf(c);
@@ -1148,7 +1177,7 @@ async function fStAnswer(key, opt, btn) {
   } else if (key === "who" && opt.value !== fStPersonOf(c)) {
     path = `/api/follow/${pid}/cuts/${c.id}/person`;
     body = { character_id: opt.value };
-  } else if (key === "look" && (opt.value !== fQuizCurrent(c).look || !c.look_pinned)) {
+  } else if (key === "look" && !fLookFollows(fSt.ch) && (opt.value !== fQuizCurrent(c).look || !c.look_pinned)) {
     path = `/api/follow/${pid}/cuts/${c.id}/look`;
     method = patchJSON;
     body = { look: opt.value };

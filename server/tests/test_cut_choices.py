@@ -47,19 +47,22 @@ class ViewerCutChoicesTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         return Path(tmp.name)
 
-    def test_per_cut_look_survives_reopening_and_role_continuity(self):
-        a, b, c = self.cuts
-        path = f"{self.base}/cuts/{b['id']}/look"
-        response = self.client.patch(path, json={"look": "right"})
+    def test_first_shot_gaze_sets_the_talk_and_survives_reopening(self):
+        a, b, c = self.cuts  # A right, B left, A right: already facing each other
+        path = f"{self.base}/cuts/{a['id']}/look"
+        response = self.client.patch(path, json={"look": "left"})
         self.assertEqual(response.status_code, 200, response.text)
         follow._remember_looks(self.pid)
+        follow._chain_looks(self.pid)
         loaded = self.client.get(self.base).json()["cuts"]
         self.assertEqual([(x["look"], x["status"]) for x in loaded],
-                         [("right", "done"), ("right", "pending"), ("right", "done")])
-        self.assertEqual([x["clip_path"] for x in loaded], [f"{a['id']}.mp4", None, f"{c['id']}.mp4"])
-        self.assertEqual(loaded[1]["look_pinned"], 1)
-        self.assertIsNone(loaded[1]["ltx_prompt"])
+                         [("left", "pending"), ("right", "pending"), ("left", "pending")])
+        self.assertEqual([x["clip_path"] for x in loaded], [None, None, None])
+        self.assertEqual(loaded[0]["look_pinned"], 1)
+        self.assertIsNone(loaded[1]["ltx_prompt"])  # the copied preset prompt no longer overrides the new gaze
         self.assertEqual(db.list_follow_cuts(self.template)[1]["ltx_prompt"], "Preset directions.")
+        self.assertEqual(self.client.patch(f"{self.base}/cuts/{b['id']}/look", json={"look": "left"}).status_code, 200)
+        self.assertEqual(db.get_follow_cut(b["id"])["look"], "right")  # ignored: it follows chapter 1
         self.assertEqual(self.client.patch(path, json={"look": "up"}).status_code, 422)
         self.assertEqual(self.client.patch(f"/api/follow/{self.template}/cuts/{b['id']}/look",
                                           json={"look": "left"}).status_code, 404)
@@ -86,30 +89,50 @@ class ViewerCutChoicesTest(unittest.TestCase):
         self.assertEqual((got["look_pinned"], got["clip_path"]), (1, f"{cut['id']}.mp4"))
         self.prefetch.assert_not_called()
 
-    def test_same_person_in_the_next_shot_keeps_the_gaze(self):
+    def test_next_shot_keeps_the_same_persons_gaze_and_faces_another_person(self):
         a, b, c = self.cuts
-        db.update_follow_cut(b["id"], cast_id=a["cast_id"], look="left")  # A, A, B
+        other = "left" if a["look"] == "right" else "right"
+        db.update_follow_cut(b["id"], cast_id=a["cast_id"], look=other)  # A, A, B
+        db.update_follow_cut(c["id"], cast_id=self.cuts[1]["cast_id"], look=a["look"])  # B the same way as A
         follow._chain_looks(self.pid)
         rows = db.list_follow_cuts(self.pid)
-        self.assertEqual([x["look"] for x in rows[:2]], [a["look"], a["look"]])
+        self.assertEqual([x["look"] for x in rows], [a["look"], a["look"], other])
         self.assertEqual((rows[1]["clip_path"], rows[1]["status"]), (None, "pending"))
-        self.assertEqual(rows[2]["clip_path"], f"{c['id']}.mp4")  # another person: untouched
-        # the continuing shot cannot be turned on its own
-        other = "left" if a["look"] == "right" else "right"
-        self.assertEqual(self.client.patch(f"{self.base}/cuts/{b['id']}/look", json={"look": other}).status_code, 409)
-        self.assertEqual(self.client.patch(f"{self.base}/cuts/{b['id']}", json={"look": other}).status_code, 409)
-        self.assertEqual(self.client.patch(f"{self.base}/cuts/{b['id']}/look", json={"look": a["look"]}).status_code, 200)
-        # turning the first shot turns the continuing one with it
+        self.assertEqual((rows[2]["clip_path"], rows[2]["status"]), (None, "pending"))
+        # a following shot cannot be turned on its own: an old page asking is answered OK and nothing changes
+        db.update_follow_cut(b["id"], status="done", clip_path="b.mp4")
+        for path, body in ((f"cuts/{b['id']}/look", {"look": other}), (f"cuts/{b['id']}", {"look": other}),
+                           (f"cuts/{c['id']}/look", {"look": a["look"]})):
+            self.assertEqual(self.client.patch(f"{self.base}/{path}", json=body).status_code, 200)
+        rows = db.list_follow_cuts(self.pid)
+        self.assertEqual([x["look"] for x in rows], [a["look"], a["look"], other])
+        self.assertEqual((rows[1]["clip_path"], rows[1]["look_pinned"]), ("b.mp4", 0))  # not remade, not pinned
+        # turning the first shot turns every following one with it
         db.update_follow_cut(b["id"], status="done", clip_path="b.mp4")
         response = self.client.patch(f"{self.base}/cuts/{a['id']}/look", json={"look": other})
         self.assertEqual(response.status_code, 200, response.text)
         rows = db.list_follow_cuts(self.pid)
-        self.assertEqual([x["look"] for x in rows[:2]], [other, other])
+        self.assertEqual([x["look"] for x in rows], [other, other, a["look"]])
         self.assertIsNone(rows[1]["clip_path"])
         # a two-person shot does not chain
         db.update_follow_cut(b["id"], people=2, look=a["look"])
         follow._chain_looks(self.pid)
         self.assertEqual(db.get_follow_cut(b["id"])["look"], a["look"])
+
+    def test_a_viewer_run_never_keeps_the_original_background(self):
+        other = db.create_background("영화관", "cinema", "cinema.jpg")["id"]
+        park = db.create_background("한강 공원", "park", "park.jpg")["id"]
+        with db.get_conn() as conn:
+            conn.execute("UPDATE backgrounds SET recommended = 1 WHERE id IN (?, ?)", (other, park))
+        self.assertEqual(follow._default_place()["id"], park)  # the user's preferred place before newer ones
+        follow._ensure_place(self.pid)
+        self.assertEqual({c["background_id"] for c in db.list_follow_cuts(self.pid)}, {park})
+        # an old page still offering 원래 장소 gets the default place, not the footage's background
+        db.update_follow_cut(self.cuts[0]["id"], background_id=other)
+        r = self.client.post(f"{self.base}/background/use",
+                             json={"cut_id": self.cuts[0]["id"], "same_space": True, "original": True})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(db.get_follow_cut(self.cuts[0]["id"])["background_id"], park)
 
     def test_framing_action_and_camera_reach_the_render_prompt(self):
         cut = self.cuts[1]

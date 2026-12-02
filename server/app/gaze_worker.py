@@ -420,8 +420,36 @@ def speaking_side(video, voice, start, duration, advance, metrics=None):
     return "left" if left > right else "right"
 
 
+def extra_people(video):
+    """Frames (every 4th) where a one-person clip shows two or more faces at least 20 px tall at 768x432, and how
+    many faces the first frame has (a second face already in the start picture is not a passer-by). 1846 chapter 7
+    (2026-11-19): two people walked across in front of the speaker."""
+    cap = cv2.VideoCapture(video)
+    model = Path(__file__).with_name("models") / "face_detection_yunet_2023mar.onnx"
+    detector = cv2.FaceDetectorYN.create(str(model), "", (768, 432), .72)
+    first, frames, i = None, [], 0
+    try:
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            if i % 4 == 0:
+                _, faces = detector.detect(cv2.resize(frame, (768, 432)))
+                n = 0 if faces is None else sum(1 for f in faces if f[3] >= 20)
+                if first is None:
+                    first = n
+                if n >= 2:
+                    frames.append(i)
+            i += 1
+    finally:
+        cap.release()
+    return {"first_faces": first or 0, "frames": frames}
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "--eyes":
+    if sys.argv[1] == "--extra-people":
+        print(json.dumps(extra_people(sys.argv[2])))
+    elif sys.argv[1] == "--eyes":
         print(json.dumps(eye_crops(sys.argv[2], *map(float, sys.argv[3:5]))))
     elif sys.argv[1] == "--center":
         print(json.dumps(face_center(sys.argv[2])))

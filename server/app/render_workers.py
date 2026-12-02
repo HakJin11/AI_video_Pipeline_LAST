@@ -22,6 +22,14 @@ _samples = {}  # (device, preview mode) -> (completion time, seconds per two-sec
 _RATE_MAX_AGE = 30 * 60
 _sample_lock = threading.Lock()
 _available = {}
+# "남은 시간" (user 2026-11-19: "남은시간이 정확히 안되는거같음"). Replaying 1837 (8 cuts, 3 GPUs, 141.31 s) the old
+# estimate was off by 10.2 s on average (max 16): the host's first video cut after the stills/voices reloads LTX
+# (48.1 s vs ~30), so the estimate ran 13 s short until it finished and that one slow sample then made it 11-16 s
+# long. Counting HOST_LOAD_SEC until the host's first cut of a request and keeping that cut out of the samples:
+# 1.5 s average (max 11 s at the very start). Tuned and checked on the same run: ouputd/20261119_남은시간_계산.
+HOST_LOAD_SEC = 18
+_host_warm_at = 0.0  # time.time() of the host's last finished video cut in a foreground request
+_ONLINE_MEMORY_SEC = 6 * 3600  # a helper last seen online counts in the estimate before this request probes it
 
 
 def _settings():
@@ -74,19 +82,31 @@ def _remote_index(waiting, host_remaining, host_rate, remote_rate):
     return None
 
 
-def generation_eta(fast, waiting, running):
-    """Simulate the remaining GPU work using observed workers and time already spent on each card."""
+def _note_host_cut(job, seconds, first):
+    """A host video cut finished: the host is warm; the first cut of a request is not a speed sample (model load)."""
+    global _host_warm_at
+    _host_warm_at = time.time()
+    if not first:
+        _record("host", job, seconds)
+
+
+def generation_eta(fast, waiting, running, since=None):
+    """Simulate the remaining GPU work using observed workers and time already spent on each card. `since` is when
+    this request started (time.time()): until the host finishes a cut after it, the host lane carries the model load."""
     settings = _settings()
     defaults = _default_rates(settings)
     now = time.monotonic()
     lanes = {"host": 0.0}
     for url in settings.get("comfyui", []):
         seen, online = _available.get(url, (0, False))
-        if online and now - seen < 600:
+        if online and now - seen < _ONLINE_MEMORY_SEC:
             lanes[url] = 0.0
+    cold = since is not None and _host_warm_at < since
+    if cold:
+        lanes["host"] = float(HOST_LOAD_SEC)
     overrun = False
     for device, cost, elapsed in running:
-        predicted = cost * _rate(device, fast, defaults)
+        predicted = cost * _rate(device, fast, defaults) + (HOST_LOAD_SEC if cold and device == "host" else 0)
         overrun |= elapsed > predicted + 2.
         lanes[device] = max(1., predicted - elapsed)
     rates = {device: _rate(device, fast, defaults) for device in lanes}
@@ -277,11 +297,11 @@ def distribute(jobs, local, remote, refill=None, inspect_ready=None, check_backl
     foreground = not comfy_client.is_background()
     urls = addresses() if (len(jobs) > 1 or refill) and foreground else []
     if not urls:
-        for job in jobs:
+        for i, job in enumerate(jobs):
             start = time.monotonic()
             local(job)
             if foreground and not job.get("quality_error"):
-                _record("host", job, time.monotonic() - start)
+                _note_host_cut(job, time.monotonic() - start, first=i == 0)
             if refill:
                 jobs.extend(refill())
         return
@@ -313,6 +333,7 @@ def distribute(jobs, local, remote, refill=None, inspect_ready=None, check_backl
     def drain_host(first=None):
         nonlocal host_until
         job = first
+        host_first = True
         while True:
             if accepting:
                 # A later cut may need a GPU pose edit on the host. Release each ready cut to
@@ -349,7 +370,8 @@ def distribute(jobs, local, remote, refill=None, inspect_ready=None, check_backl
                 lock.notify_all()
             local(job)
             if not job.get("quality_error"):
-                _record("host", job, time.monotonic() - start)
+                _note_host_cut(job, time.monotonic() - start, first=host_first)
+            host_first = False
             job = None
 
     def work(url):

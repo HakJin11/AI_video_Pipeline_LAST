@@ -76,6 +76,27 @@ class RenderWorkerTests(unittest.TestCase):
                 workers._record(url, {"duration_sec": 2}, value)
             self.assertEqual(workers._recent_rate(url, False), 175)
 
+    def test_host_model_load_counts_until_its_first_cut_and_is_not_a_speed_sample(self):
+        settings = {"comfyui": ["http://w"], "seconds_per_cut": {"host": 30, "http://w": 42}}
+        with (patch.object(workers, "_settings", return_value=settings), patch.dict(workers._samples, clear=True),
+              patch.dict(workers._available, {"http://w": (workers.time.monotonic() - 3600, True)}, clear=True),
+              patch.object(workers, "_host_warm_at", 0.0)):
+            # a helper seen online an hour ago still counts before this request probes it
+            warm, _, _ = workers.generation_eta(False, [1.0, 1.0], [])
+            self.assertEqual(warm, 42)
+            cold, _, _ = workers.generation_eta(False, [1.0, 1.0], [], since=100.0)
+            # the host lane starts at 18 s: cut 1 -> helper (42 < 48), cut 2 -> host (48 < 84)
+            self.assertEqual(cold, 48)
+            running, _, _ = workers.generation_eta(False, [], [("host", 1.0, 10.0)], since=100.0)
+            self.assertEqual(running, 38)  # 30 + 18 load - 10 elapsed
+            with patch.object(workers.time, "time", return_value=200.0):
+                workers._note_host_cut({"duration_sec": 2}, 48.0, first=True)   # load cut: warm, not a sample
+                self.assertIsNone(workers._recent_rate("host", False))
+                workers._note_host_cut({"duration_sec": 2}, 31.0, first=False)
+                self.assertEqual(workers._recent_rate("host", False), 31.0)
+                warm_again, _, _ = workers.generation_eta(False, [], [("host", 1.0, 10.0)], since=100.0)
+                self.assertEqual(warm_again, 21)  # 31 - 10, no load once the host finished a cut of this request
+
     def test_one_initial_cut_can_refill_onto_two_helpers_at_once(self):
         jobs = [{"cut": {"id": 1}}]
         remaining = [{"cut": {"id": n}} for n in range(2, 8)]

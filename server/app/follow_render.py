@@ -3874,22 +3874,39 @@ def _dialogue_eyes(job: dict, generate: bool) -> Path:
     return dest
 
 
+def _extra_people(job: dict) -> dict | None:
+    """A one-person cut where a second face shows in 2+ sampled frames and was not in the first frame (passers-by:
+    1846 chapter 7, 2026-11-19). YuNet runs in ComfyUI's Python (app/gaze_worker.py --extra-people)."""
+    cut = job["cut"]
+    if (cut.get("people") or 1) >= 2 and cut.get("cast_id2"):
+        return None
+    result = subprocess.run([str(COMFYUI_PYTHON), "-I", str(Path(__file__).with_name("gaze_worker.py")),
+                             "--extra-people", str(job["dest"])], capture_output=True, text=True, check=True,
+                            timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    seen = json.loads(result.stdout)
+    return seen if seen["first_faces"] < 2 and len(seen["frames"]) >= 2 else None
+
+
 def _remake_for_caption(job: dict) -> bool:
-    """True when the clip just made has a subtitle the model drew (app/caption_check.py) and has not been remade for
-    one yet: the job then gets a new seed for one more try. A second subtitle is kept, and a failing check never stops
-    the render."""
+    """True when the clip just made has a subtitle the model drew (app/caption_check.py) or a passer-by in a
+    one-person shot (_extra_people), and the job has not been remade for one yet: it then gets a new seed for one
+    more try. What the second take shows is kept, and a failing check never stops the render."""
     if job.get("caption_remade"):
         return False
-    try:
-        found = caption_check.burned_caption(job["dest"])
-    except Exception as exc:  # noqa: BLE001 - the check is only a safety net
-        comfy_client.trace("caption-check", 0, f"cut {job['cut']['id']} check failed: {exc}")
-        return False
+    found, why = None, ""
+    for why, check in (("caption", caption_check.burned_caption), ("people", None)):
+        try:
+            found = check(job["dest"]) if check else _extra_people(job)
+        except Exception as exc:  # noqa: BLE001 - the check is only a safety net
+            comfy_client.trace(f"{why}-check", 0, f"cut {job['cut']['id']} check failed: {exc}")
+            found = None
+        if found:
+            break
     if not found:
         return False
     job["caption_remade"] = True
     old, job["seed"] = job.get("seed"), random.randint(0, 2**48 - 1)
-    comfy_client.trace("caption-retry", 0, f"cut {job['cut']['id']} seed {old} -> {job['seed']} {found}")
+    comfy_client.trace(f"{why}-retry", 0, f"cut {job['cut']['id']} seed {old} -> {job['seed']} {found}")
     return True
 
 
@@ -3911,7 +3928,7 @@ def run_ltx_once(jobs_: list[dict], fast: bool, on_ready=None, refill=None) -> N
                 raise ValueError("생성된 영상 파일이 없거나 손상됐어요")
             if _remake_for_caption(job):
                 if not comfy_client.is_background():
-                    set_stage(cut["project_id"], f"{cut['position'] + 1}번 컷 · 자막이 생겨 다시 만드는 중")
+                    set_stage(cut["project_id"], f"{cut['position'] + 1}번 컷 · 다시 만드는 중")
                 run_ltx_batch([job], fast=fast, **({"worker": worker} if worker else {}))
                 if not render_workers.complete_mp4(job["dest"]):
                     raise ValueError("생성된 영상 파일이 없거나 손상됐어요")
@@ -4852,7 +4869,8 @@ def _remaining(project, cuts, ready_ids=(), assembly_sec=0.):
         if phase == "pose":
             pose_seconds += max(1., rates["pose"] - elapsed)
         save_sec += max(0., rates["save"] - elapsed) if phase == "save" else rates["save"]
-    video, clip_rate, overrun = render_workers.generation_eta(fast, waiting, running)
+    since = (RENDER_STAGE.get(project.get("id")) or {}).get("started")
+    video, clip_rate, overrun = render_workers.generation_eta(fast, waiting, running, since=since)
     stills = _stills_needed(project, preparation)
     voices = direction = 0
     for c in preparation:
