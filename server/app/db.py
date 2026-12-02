@@ -235,6 +235,14 @@ CREATE TABLE IF NOT EXISTS prompt_history (
 );
 CREATE INDEX IF NOT EXISTS prompt_history_cut ON prompt_history (template_id, position);
 
+CREATE TABLE IF NOT EXISTS duo10_draft (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    revision INTEGER NOT NULL,
+    plan_json TEXT NOT NULL,
+    job_id TEXT,
+    stage TEXT,
+    final_path TEXT
+);
 CREATE TABLE IF NOT EXISTS follow_cuts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     project_id INTEGER NOT NULL REFERENCES follow_projects(id) ON DELETE CASCADE,
@@ -430,12 +438,24 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE follow_cuts ADD COLUMN background_id INTEGER REFERENCES backgrounds(id)")
     if cut_cols and "setting" not in cut_cols:
         conn.execute("ALTER TABLE follow_cuts ADD COLUMN setting TEXT")
+    if cut_cols and "line2" not in cut_cols:
+        # 두 화자 8컷 테스트 (2026-11-10): the second speaker's line in the same two-person cut (cast_id2 speaks it
+        # after cast_id), a per-cut place (background id) and the user's own scene note in Korean
+        conn.execute("ALTER TABLE follow_cuts ADD COLUMN line2 TEXT NOT NULL DEFAULT ''")
+        conn.execute("ALTER TABLE follow_cuts ADD COLUMN bg_id INTEGER")
+        conn.execute("ALTER TABLE follow_cuts ADD COLUMN scene_ko TEXT NOT NULL DEFAULT ''")
+        conn.execute("ALTER TABLE follow_cuts ADD COLUMN speech_spans TEXT")
+    if cut_cols and "duo_lines" not in cut_cols:
+        # 두 화자 8컷 A·B·C (2026-11-10): every line of a two-person cut in order, [{"speaker": "A", "text": ...}]
+        conn.execute("ALTER TABLE follow_cuts ADD COLUMN duo_lines TEXT")
 
     fp_cols = {row["name"] for row in conn.execute("PRAGMA table_info(follow_projects)")}
     for name, kind in (("render_deadline", "REAL"), ("render_error", "TEXT"),
                        ("render_attempt", "INTEGER NOT NULL DEFAULT 0")):
         if name not in fp_cols:
             conn.execute(f"ALTER TABLE follow_projects ADD COLUMN {name} {kind}")
+    if fp_cols and "duo" not in fp_cols:
+        conn.execute("ALTER TABLE follow_projects ADD COLUMN duo INTEGER NOT NULL DEFAULT 0")
     if "match_reference" not in fp_cols:
         conn.execute("ALTER TABLE follow_projects ADD COLUMN match_reference INTEGER NOT NULL DEFAULT 0")
     if fp_cols and "last_render_sec" not in fp_cols:
@@ -859,7 +879,8 @@ _CAST_UPDATABLE = {"label", "character_id", "voice_id", "costume", "still_path"}
 _CUT_UPDATABLE = {"render_seed", "cast_id", "cast_id2", "people", "look", "line", "action", "tone", "motion", "framing", "camera",
                   "ltx_prompt", "clip_path", "clip_sec", "timing", "spoken_line",
                   "render_sec", "status", "error_message", "ref_clip_path", "ref_thumb_path",
-                  "background_id", "setting"}
+                  "background_id", "setting",
+                  "line2", "bg_id", "scene_ko", "speech_spans", "duo_lines"}
 
 
 def _update(table: str, allowed: set, row_id: int, fields: dict) -> dict | None:

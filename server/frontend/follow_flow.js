@@ -721,6 +721,7 @@ function fStudioClose() {
 // fRenderAll이 부른다: 따라하는 사람의 영상이 열려 있으면 대시보드 (다시 열었을 때는 이어서, 다 됐으면 결과)
 function fStudioEnsure() {
   if (!fp || !fp.locked || fAdmin || !fp.cuts.length) return;
+  if (window.duoShown && window.duoShown()) return;  // 두 화자·세 사람 메뉴가 열려 있으면 그 위를 덮지 않음
   if (fSt.mode && fSt.pid === fp.id) return;
   fSt.pid = fp.id;
   if (!fFinalReady(fp) && (fp.render_error || fp.cuts.some((c) => c.status === "error"))) {

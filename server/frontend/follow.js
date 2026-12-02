@@ -85,11 +85,11 @@ function setMode(mode) {
   fAdmin = mode === "admin";
   // 관리자 프리셋과 사용자 실행본은 서로의 화면에서 열지 않음
   if (fp && wasAdmin !== fAdmin) { fp = null; fStore(F_PROJECT_KEY, null); }
-  $("follow").hidden = !follow;
+  $("follow").hidden = !follow || !!(window.duoShown && window.duoShown());  // 두 화자 8컷 화면이 열려 있으면 그대로
   $("wiz").hidden = true;
   $("stepper").hidden = true;
   document.querySelectorAll("#mode-switch button").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
-  document.querySelector(".brand-name").textContent = fAdmin ? "따라하기 관리자" : "유튜브 따라하기";
+  if (!(window.duoShown && window.duoShown())) document.querySelector(".brand-name").textContent = fAdmin ? "따라하기 관리자" : "유튜브 따라하기";
   if (follow) fRenderAll();
 }
 

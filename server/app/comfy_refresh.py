@@ -10,6 +10,7 @@ import re
 import subprocess
 import threading
 import time
+from pathlib import Path
 
 import httpx
 
@@ -77,6 +78,19 @@ def _idle() -> bool:
     return isinstance(q, dict) and q.get("queue_running") == [] and q.get("queue_pending") == []
 
 
+def _outside_runner_active() -> bool:
+    """A batch runner outside the app (scripts/story_runner.py) is using ComfyUI: its queue is empty only for the
+    seconds between two clips. On 2026-11-17 this check restarted ComfyUI in such a gap (14:14:59, right after the
+    Set007 3인 clip): its history -- the clip's measured run time -- was lost and the next clip loaded cold. The story
+    clips run ~5 s/step at their size, so "slow" was never a sign of a ComfyUI that had gone bad there."""
+    log = Path(r"C:\Users\301\Desktop\립싱크_동일조건_1인2인3인_실험\원본대사_v2\runner.log")
+    try:
+        return time.time() - log.stat().st_mtime < 900 and "runner stopped" not in log.read_text(
+            encoding="utf-8", errors="replace")[-300:]
+    except OSError:
+        return False
+
+
 def check_once() -> str | None:
     """Restart ComfyUI if it is idle and slow. Returns the reason when it restarted."""
     global _last_restart
@@ -86,7 +100,8 @@ def check_once() -> str | None:
     reason = None
     if step is not None and step > SLOW_STEP_SEC:
         reason = f"video steps slowed to {step:.1f}s"
-    if not reason or time.time() - _last_restart < 1800 or not comfy_client._comfy_lock.acquire(blocking=False):
+    if (not reason or time.time() - _last_restart < 1800 or _outside_runner_active()
+            or not comfy_client._comfy_lock.acquire(blocking=False)):
         return None
     try:
         if not _idle() or not comfy_client.restart_comfy():

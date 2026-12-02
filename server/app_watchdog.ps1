@@ -85,6 +85,8 @@ while ($true) {
             Start-Sleep -Seconds 90
         } elseif (-not $running -and $comfyMisses -ge 16 -and (Test-Path $comfyPy)) {
             Add-Content $log "[watchdog $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] Comfy Desktop has no server, starting the backend directly"
+            # no --reserve-vram: tried 1.5 on 2026-11-17 (stopped the 3인 VRAM stalls) but every LTX clip got ~40%
+            # slower, user chose speed; stalls are re-run with the same seed by the story runner instead
             Start-Process -FilePath $comfyPy -ArgumentList @("-s", "main.py", "--enable-manager", "--listen", "127.0.0.1", "--port", "8188",
                 "--input-directory", (Join-Path $shared "input"), "--output-directory", (Join-Path $shared "output")) `
                 -WorkingDirectory $comfyDir -WindowStyle Hidden `

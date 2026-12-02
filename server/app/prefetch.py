@@ -74,7 +74,7 @@ def request(pid: int, busy: bool = True) -> None:
     """Something in this run changed (or it was just opened): (re)start making its pieces. busy=False: the change is
     not the viewer typing (a background picture just finished) -- the people for it start at once, not 20 s later."""
     p = db.get_follow_project(pid)
-    if not p or p.get("is_template") or p.get("render_error"):
+    if not p or p.get("is_template") or p.get("duo") or p.get("render_error"):  # 두 화자 8컷: made only on 8컷 생성
         return
     with _lock:
         if pid in _off:

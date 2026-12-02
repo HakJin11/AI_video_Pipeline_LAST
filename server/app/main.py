@@ -9,6 +9,9 @@ from app.routes import (
     characters,
     composites,
     dialogues,
+    duo,
+    duo10,
+    trio,
     follow,
     health,
     library_import,
@@ -58,6 +61,8 @@ def _start_render_worker() -> None:
     follow_render.ensure_motion_library()  # the tested 행동 lines (keeps their test results)
     from app import precompose
     precompose.start()  # every person in every place + every voice, made ahead while nothing else runs
+    from app import trio_precompose
+    trio_precompose.start()  # 세 사람 합성 사진을 GPU가 쉴 때 미리 만들어 둠 (data/trio_precompose.json 으로 끔)
 
 app.include_router(characters.router)
 app.include_router(backgrounds.router)
@@ -68,6 +73,9 @@ app.include_router(voice_lines.router)
 app.include_router(videos.router)
 app.include_router(stories.router)
 app.include_router(follow.router)
+app.include_router(duo.router)
+app.include_router(duo10.router)
+app.include_router(trio.router)
 app.include_router(translate.router)
 app.include_router(library_import.router)
 app.include_router(health.router)
