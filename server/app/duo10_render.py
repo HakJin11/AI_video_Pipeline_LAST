@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
-from app import comfy_client, db, follow_render as fr
+from app import caption_check, comfy_client, db, follow_render as fr
 from app.config import FFPROBE_PATH, MEDIA_DIR
 from app.routes.voice_lines import generate_voice_line
 
@@ -132,11 +132,15 @@ def _prompt(pair, entries, cast) -> str:
     for t, end in entries:
         start_sec = fr._HEAD_SEC + (t.start - offset) / FPS
         end_sec = fr._HEAD_SEC + (end - offset) / FPS
-        timing.append(f"{start_sec:.3f}-{end_sec:.3f}s: only the person on the {sides[t.speaker]} speaks "
-                      f'in sync with the Korean line "{t.text}". The person on the {sides[t.listener]} listens silently.')
+        # 2026-12-02 (main PC, first test here): the line was quoted in the prompt ('in sync with the Korean line
+        # "빨리빨리"') and all 3 scenes came back with it drawn as a subtitle. As in follow_render.join_prompt, the
+        # words of the line, "Korean" and even "no subtitles" stay out: the supplied voice shapes the mouth.
+        timing.append(f"{start_sec:.3f}-{end_sec:.3f}s: only the person on the {sides[t.speaker]} speaks, lips and "
+                      f"jaw moving in time with the supplied voice. The person on the {sides[t.listener]} listens "
+                      f"with the mouth closed.")
     return " ".join(["One uninterrupted, locked medium two-shot. Exactly two people. Both faces and both mouths "
                      "stay clearly visible throughout. Keep their screen positions fixed.", *people, *timing,
-                     "Mouths rest during silence. No cuts, zoom, subtitles, or other people."])
+                     "Mouths rest during silence. The camera stays locked on the same two people for the whole shot."])
 
 
 def _assemble(clips, voice: Path, dest: Path) -> None:
@@ -162,11 +166,21 @@ def _assemble(clips, voice: Path, dest: Path) -> None:
 def _run_ltx(job: dict) -> None:
     """One LTX run; a clip that cut to another shot is made once more with another seed. (This is what
     follow_render.run_ltx_checked did where this menu was written. On this app that function belongs to the 따라하기
-    cuts -- it needs a cut row -- so the same two steps are done here.)"""
+    cuts -- it needs a cut row -- so the same two steps are done here.) A clip with a subtitle drawn into it
+    (app/caption_check.py) gets the same one more try; what the second take shows is kept."""
     fr.run_ltx_batch([job], fast=False)
-    if job["dest"].exists() and fr._has_hard_cut(job["dest"]):
+    if not job["dest"].exists():
+        return
+    why = "recut" if fr._has_hard_cut(job["dest"]) else ""
+    if not why:
+        try:
+            why = "caption" if caption_check.burned_caption(job["dest"]) else ""
+        except Exception:  # noqa: BLE001 - the check is only a safety net
+            why = ""
+    if why:
         job["seed"] = (int(job["seed"] or 0) + 7919) % 2 ** 48
-        job["stage"]["recut"] = True
+        job["stage"][why] = True
+        comfy_client.trace(f"{why}-retry", 0, f"duo10 {job['dest'].name} seed -> {job['seed']}")
         fr.run_ltx_batch([job], fast=False)
 
 

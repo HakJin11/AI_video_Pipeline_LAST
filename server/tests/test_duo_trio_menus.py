@@ -138,18 +138,38 @@ class DuoTrioMenusTest(unittest.TestCase):
         self.assertEqual(self.client.get("/api/follow?kind=run").json(), [])
         self.assertEqual(self.client.get(f"/api/trio/{tid}").status_code, 200)
 
-    def test_duo10_scene_is_made_once_more_only_after_a_hard_cut(self):
+    def test_duo10_scene_is_made_once_more_after_a_hard_cut_or_a_drawn_subtitle(self):
         from app import duo10_render
+        trace = patch.object(duo10_render.comfy_client, "trace")
+        trace.start()
+        self.addCleanup(trace.stop)
         with tempfile.TemporaryDirectory() as folder:
             clip = Path(folder) / "scene.mp4"
             clip.write_bytes(b"x")
-            job = {"dest": clip, "seed": 5, "stage": {}}
-            with patch.object(fr, "run_ltx_batch") as batch, patch.object(fr, "_has_hard_cut", return_value=False):
+            for cut, caption, runs, stage in ((False, None, 1, {}), (True, None, 2, {"recut": True}),
+                                              (False, {"frame": 12}, 2, {"caption": True})):
+                job = {"dest": clip, "seed": 5, "stage": {}}
+                with patch.object(fr, "run_ltx_batch") as batch, patch.object(fr, "_has_hard_cut", return_value=cut), \
+                        patch.object(duo10_render.caption_check, "burned_caption", return_value=caption):
+                    duo10_render._run_ltx(job)
+                self.assertEqual((batch.call_count, job["seed"], job["stage"]),
+                                 (runs, 5 + 7919 * (runs - 1), stage))
+            job = {"dest": clip, "seed": 5, "stage": {}}  # a check that fails never stops the render
+            with patch.object(fr, "run_ltx_batch") as batch, patch.object(fr, "_has_hard_cut", return_value=False), \
+                    patch.object(duo10_render.caption_check, "burned_caption", side_effect=OSError("no ffmpeg")):
                 duo10_render._run_ltx(job)
-            self.assertEqual((batch.call_count, job["seed"]), (1, 5))
-            with patch.object(fr, "run_ltx_batch") as batch, patch.object(fr, "_has_hard_cut", return_value=True):
-                duo10_render._run_ltx(job)
-            self.assertEqual((batch.call_count, job["seed"], job["stage"]), (2, 5 + 7919, {"recut": True}))
+            self.assertEqual(batch.call_count, 1)
+
+    def test_duo10_prompt_leaves_the_words_of_the_line_out(self):
+        from app import duo10_render
+        turns = [duo10_render.Turn(start=0, speaker="A", listener="B", text="빨리빨리"),
+                 duo10_render.Turn(start=32, speaker="B", listener="A", text="아 진짜...")]
+        cast = {k: {"character_id": None, "costume": "a grey jacket"} for k in "AB"}
+        text = duo10_render._prompt(("A", "B"), list(zip(turns, (32, 64))), cast)
+        self.assertNotRegex(text, "[가-힣]")  # LTX draws quoted words as a subtitle (3 of 3 scenes, 2026-12-02)
+        self.assertNotRegex(text.lower(), "korean line|subtitle|caption")  # ("a young Korean person" is how people are described)
+        self.assertIn("only the person on the left speaks", text)
+        self.assertIn("only the person on the right speaks", text)
 
 
 if __name__ == "__main__":
