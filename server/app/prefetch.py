@@ -73,7 +73,7 @@ _worker: threading.Thread | None = None
 def request(pid: int) -> None:
     """Something in this run changed (or it was just opened): (re)start making its pieces."""
     p = db.get_follow_project(pid)
-    if not p or p.get("is_template") or pid in _off:
+    if not p or p.get("is_template") or p.get("duo") or pid in _off:  # 두 화자 8컷: made only on 8컷 생성
         return
     touch()
     with _lock:

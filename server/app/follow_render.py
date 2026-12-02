@@ -549,7 +549,44 @@ def prompt_parts(cut: dict, cast: dict | None, character: dict | None, setting: 
             f"that the mouth stays clearly visible. {listener.capitalize()} listens quietly with the mouth "
             f"closed. The camera keeps both of them in the frame."
         )
+        if line and (cut.get("line2") or "").strip():
+            # 두 화자 8컷: both voices are on the track, this person's first, then the other's (재실험 방식 I wording)
+            first = {"male": "man", "female": "woman"}.get((character or {}).get("gender"), "first person")
+            other = {"male": "man", "female": "woman"}.get((ch2 or {}).get("gender"), "second person")
+            if first == other:
+                first, other = "first person", "second person"
+            scene_note = f" {action[:1].upper()}{action[1:].rstrip('.')}." if action else ""
+            shot_phrase = shot_phrase.replace("medium close-up", "medium two-shot")  # 재실험 방식 I wording
+            # who says each line, in order: the cut's first speaker (cast_id) or the other one on screen (A→B→A)
+            lead_label = (cast or {}).get("label")
+            order = [first if r.get("speaker") == lead_label else other for r in duo_lines(cut)] or [first, other]
+            turns = []
+            for k, who in enumerate(order):
+                quiet = other if who == first else first
+                if k == 0:
+                    turns.append(f"First the {who} speaks one short line, lips moving in exact time with the voice, "
+                                 f"while the {quiet} listens with the mouth closed.")
+                elif who == order[k - 1]:
+                    turns.append(f"Then the {who} goes on with one more short line, lips moving in exact time with "
+                                 f"the voice, while the {quiet} still listens with the mouth closed.")
+                else:
+                    verb = "answers" if order.index(who) == k else "speaks again"
+                    turns.append(f"Then the {who} {verb} with one short line, lips moving in exact time with the "
+                                 f"voice, while the {quiet} listens with the mouth closed.")
+            paragraph = (
+                f"A {dur}-second {shot_phrase} from a candid drama scene filmed on a cinema camera, showing two "
+                f"people standing face to face in {place.split(':')[0]}: {_who(character)} and {_who(ch2)}. Both "
+                f"of them stay in the frame from the first frame to the last, standing on the same spot and moving "
+                f"only their heads, faces and hands.{scene_note} {' '.join(turns)} Both keep the face turned "
+                f"enough that the mouth stays clearly visible. The camera keeps both of them in the frame.")
+            n_word = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}.get(len(order), str(len(order)))
+            two_voices = (f"audio: {n_word} lines spoken one after the other by two voices, first the "
+                          f"{', then the '.join(order)}; each person's lips follow only their own voice and stay "
+                          f"closed while the other one speaks")
+        else:
+            two_voices = ""
     else:
+        two_voices = ""
         obj = {"he": "him", "she": "her"}.get(pron, "them")
         # The wording of the user's favourite video ("24_캐스팅그대로", run 87, 2026-09-22), chosen as the
         # recommendation on 2026-09-29. (Run 93 on 09-23 once walked a second copy of the speaker in with
@@ -631,6 +668,7 @@ def prompt_parts(cut: dict, cast: dict | None, character: dict | None, setting: 
              "the movement is smooth and continuous from start to end, no sudden jumps" if two else "",
          ] if x)),
         ("audio", "audio (소리·립싱크)", "입 모양은 함께 넣는 음성 파일이 맞춥니다. 대사 글자를 프롬프트에 적으면 AI가 자막으로 그려 버립니다.",
+         two_voices if two and two_voices else
          "audio: one voice speaking; the lips follow that voice exactly and stay closed when it stops"
          + (", the other person stays silent" if two else "")),
         ("camera", "camera (카메라)", "원본 컷의 카메라 움직임을 재서 같은 값을 적습니다.",
@@ -1317,9 +1355,9 @@ def photo_as_frame(character: dict) -> Path:
 
 
 def ensure_pair_still(project: dict, cast_a: dict, cast_b: dict, framing: str = "medium",
-                      plan: list | None = None) -> Path:
+                      plan: list | None = None, *, fixed_sides_dir: Path | None = None) -> Path:
     """One still holding BOTH people, for cuts whose original frame shows two. Cached per pair."""
-    pdir = project_dir(project["id"])
+    pdir = fixed_sides_dir if fixed_sides_dir is not None else project_dir(project["id"])
     first, second = sorted((cast_a, cast_b), key=lambda m: m["id"])
     dest = pdir / (f"still_pair{first['id']}_{second['id']}_{_who_key(first)}_{_who_key(second)}_{_place_key(project)}"
                    f"_{_shot_key(framing)}.png")
@@ -1330,7 +1368,8 @@ def ensure_pair_still(project: dict, cast_a: dict, cast_b: dict, framing: str = 
     if not (ch_a and ch_b):
         raise ValueError("두 사람 모두 인물 사진이 필요합니다")
     by_label = sorted((cast_a, cast_b), key=lambda m: m.get("label") or "")
-    shared = _shared_still(f"p{_who_key(by_label[0])}_{_who_key(by_label[1])}_{_shot_key(framing)}", project)
+    prefix = "left_right_v1_" if fixed_sides_dir is not None else "p"
+    shared = _shared_still(f"{prefix}{_who_key(by_label[0])}_{_who_key(by_label[1])}_{_shot_key(framing)}", project)
     if shared.exists():
         shutil.copy(shared, dest)
         return dest
@@ -1354,6 +1393,11 @@ def ensure_pair_still(project: dict, cast_a: dict, cast_b: dict, framing: str = 
         f"{cast_a.get('costume') or 'casual clothes'}. Person 2 hair and outfit: "
         f"{cast_b.get('costume') or 'casual clothes'}. Match the light of the place on both, shallow depth "
         f"of field, natural relaxed expressions, no text.")
+    if fixed_sides_dir is not None:
+        graph["170:151"]["inputs"]["prompt"] += (
+            " Exactly two people in the entire image. The person from image1 stays on screen left and "
+            "the person from image2 on screen right. Frame both from the chest up at equal size, both "
+            "faces turned slightly toward camera so both mouths are fully visible and unobstructed.")
     graph["170:149"]["inputs"]["prompt"] = _STILL_NEGATIVE.replace("second person, ", "").replace("two people, ", "")
     graph["170:169"]["inputs"]["seed"] = int(hashlib.sha256(
         graph["170:151"]["inputs"]["prompt"].encode("utf-8")).hexdigest()[:12], 16)
@@ -1401,7 +1445,7 @@ def _still_for_look(still: Path, look: str) -> Path:
     return flipped
 
 
-_TRIM_MARGIN_DB = 22.0  # measured: 20-22 dB keeps the words, 23+ lets a noisy recording's floor back in
+_TRIM_MARGIN_DB = 22.0  # measured: 20-22 dB keeps the words, 23+ lets the 김학진 noise floor back in
 
 
 def _peak_db(src: Path) -> float:
@@ -1423,7 +1467,7 @@ def _level_gain(src: Path) -> float:
 def _levels(src: Path) -> tuple[float, float]:
     """(pause level, loudest 20 ms) of a take in dB. The pause level is the 15th percentile of 20 ms
     loudness -- what the take sounds like between words (TTS: about -70 dB; the phone-recorded voice
-    a noisy phone recording: about -42 dB). Pure Python: the app's venv has no numpy."""
+    김학진: about -42 dB). Pure Python: the app's venv has no numpy."""
     import array
     import math
 
@@ -1536,6 +1580,9 @@ def prepare_line(cut: dict, cast: dict) -> str:
     line = (cut.get("line") or "").strip()
     if not line:
         return ""
+    if _is_duo(cut):  # 두 화자 8컷 테스트: the user's own line, never shortened or re-spelled
+        db.update_follow_cut(cut["id"], spoken_line=line)
+        return line
     voice = db.get_voice(cast["voice_id"]) if cast.get("voice_id") else None
     limit = line_char_limit(cut, voice)  # the whole line is said even when longer (the cut grows)
     spoken = line
@@ -1775,10 +1822,106 @@ def prewarm_voices(pid: int, only: list[int] | None = None, quiet: bool = False,
     return {"voices": len(lines)}
 
 
+def _is_duo(cut: dict) -> bool:
+    p = db.get_follow_project(cut["project_id"]) if cut.get("project_id") else None
+    return bool(p and p.get("duo"))
+
+
+def cut_place(project: dict, cut: dict) -> dict:
+    """The project as this cut sees it: a cut with its own place (두 화자 8컷: 1-3 / 4-6 / 7-8) uses that background
+    photo and its description, so its two-person still is drawn there (stills are cached per person + place)."""
+    if not cut.get("bg_id"):
+        return project
+    bg = db.get_background(cut["bg_id"])
+    if not bg:
+        return project
+    place = bg.get("description") or bg.get("name") or ""
+    if re.search(r"[가-힣]", place):  # typed in Korean on upload: the English made on 8컷 생성
+        place = db.get_translation(place, "tr_en") or place
+    return {**project, "background_id": bg["id"], "setting": place}
+
+
+_DUO_GAP_SEC = 0.25  # pause between the first speaker's line and the answer
+
+
+def duo_lines(cut: dict) -> list[dict]:
+    """All lines of a two-person duo cut in speaking order, [{"speaker": label, "text": ...}] (A→B→A ...).
+    Older cuts kept only line (cast_id) + line2 (cast_id2)."""
+    try:
+        rows = json.loads(cut.get("duo_lines") or "null")
+    except ValueError:
+        rows = None
+    if isinstance(rows, list) and rows:
+        return [r for r in rows if (r.get("text") or "").strip()]
+    out = []
+    first = db.get_follow_cast(cut["cast_id"]) if cut.get("cast_id") else None
+    other = db.get_follow_cast(cut["cast_id2"]) if cut.get("cast_id2") else None
+    if (cut.get("line") or "").strip():
+        out.append({"speaker": (first or {}).get("label") or "A", "text": cut["line"].strip()})
+    if (cut.get("line2") or "").strip():
+        out.append({"speaker": (other or {}).get("label") or "B", "text": cut["line2"].strip()})
+    return out
+
+
+def _second_speaker(cut: dict) -> list[dict] | None:
+    """The lines after the first one in a two-person cut, each with the person who says it (either of the two on
+    screen), or None when the cut has one line."""
+    if (cut.get("people") or 1) < 2 or not cut.get("cast_id2") or not (cut.get("line2") or "").strip():
+        return None
+    rows = duo_lines(cut)[1:]
+    if not rows:
+        return None
+    by_label = {m["label"]: m for m in db.list_follow_cast(cut["project_id"])}
+    pair = {cut.get("cast_id"), cut.get("cast_id2")}
+    out = []
+    for r in rows:
+        m = by_label.get(r.get("speaker"))
+        if not m or m["id"] not in pair:
+            raise ValueError(f"대사 '{r.get('text')}'를 말할 사람이 이 컷 화면에 없어요")
+        if not m.get("voice_id"):
+            raise ValueError(f"'{m['label']}' 목소리를 먼저 고르세요")
+        out.append({"cast": m, "line": r["text"].strip()})
+    return out
+
+
+def _two_voice_track(project: dict, cut: dict, src: Path, d: float, later: list[dict], target: float,
+                     track: Path) -> tuple[float, float]:
+    """Every voice of the cut on the one track LTX hears, one after the other in the order the user set (A→B→A
+    ...) -- what video.json's LoadAudio 350 + AudioConcatenate 351 do -- with a short pause between. No take is
+    sped up: the cut grows to fit them all. The speech intervals are kept on the cut for the page."""
+    takes = [(src, d)]
+    for i, r in enumerate(later):
+        vl = generate_voice_line(r["line"], r["cast"]["voice_id"], unload_after=(i == len(later) - 1))
+        s2 = _tighten(MEDIA_DIR / vl["audio_path"])
+        takes.append((s2, comfy_client.audio_duration_seconds(s2)))
+    starts, t = [], _LEAD_SEC
+    for _, dur in takes:
+        starts.append(t)
+        t += dur + _DUO_GAP_SEC
+    clip_len = max(target, t - _DUO_GAP_SEC + _TAIL_SEC)
+    render_len = _render_len(clip_len + _HEAD_SEC + _AUDIO_ADVANCE + _guide_tail(project, cut))
+    args, chains = [], []
+    for k, ((f, _), st) in enumerate(zip(takes, starts)):
+        ms = _TRACK_DELAY_MS + int(round((st - _LEAD_SEC) * 1000))
+        args += ["-i", str(f)]
+        chains.append(f"[{k}:a]volume={_level_gain(f):.1f}dB,adelay={ms}|{ms}[a{k}]")
+    mix = "".join(f"[a{k}]" for k in range(len(takes)))
+    _ff(args + ["-filter_complex",
+                ";".join(chains) + f";{mix}amix=inputs={len(takes)}:normalize=0:duration=longest,apad[o]",
+                "-map", "[o]", "-t", f"{render_len:.3f}", "-ar", "24000", "-ac", "1", str(track)])
+    first_cast = db.get_follow_cast(cut["cast_id"]) or {}
+    who = [(first_cast.get("label"), (cut.get("line") or "").strip())] + [(r["cast"].get("label"), r["line"])
+                                                                         for r in later]
+    spans = [{"who": w, "line": ln, "start": round(st, 3), "end": round(st + dur, 3)}
+             for (w, ln), st, (_, dur) in zip(who, starts, takes)]
+    db.update_follow_cut(cut["id"], speech_spans=json.dumps(spans, ensure_ascii=False))
+    return clip_len, render_len
+
+
 def _prepare_cut(cut_id: int) -> dict | None:
     """Everything a cut needs before the GPU video pass: still, voice track, prompt, length."""
     cut = db.get_follow_cut(cut_id)
-    project = db.get_follow_project(cut["project_id"])
+    project = cut_place(db.get_follow_project(cut["project_id"]), cut)
     cast = db.get_follow_cast(cut["cast_id"]) if cut.get("cast_id") else None
     if not cast:
         raise ValueError("이 컷에 나올 인물을 고르세요")
@@ -1802,14 +1945,19 @@ def _prepare_cut(cut_id: int) -> dict | None:
         # check compares against what we actually rendered, not the pre-shortened text
         cut = db.get_follow_cut(cut_id) or cut
         line = cut["line"]
-        vl = generate_voice_line(spoken, cast["voice_id"], unload_after=True, tone=tone_key)
+        second = _second_speaker(cut)
+        vl = generate_voice_line(spoken, cast["voice_id"], unload_after=not second, tone=tone_key)
         src = _tighten(_shape_audio(MEDIA_DIR / vl["audio_path"], _nudge_tone(cast, tone_key)))
         d = comfy_client.audio_duration_seconds(src)
-        factor, clip_len = _fit_voice(d, target)  # a long line lengthens the cut, it is not cut short
-        render_len = _render_len(clip_len + _HEAD_SEC + _AUDIO_ADVANCE + _guide_tail(project, cut))
-        _ff(["-i", str(src), "-af",
-             f"volume={_level_gain(src):.1f}dB,atempo={factor:.4f},adelay={_TRACK_DELAY_MS}|{_TRACK_DELAY_MS},apad",
-             "-t", f"{render_len:.3f}", "-ar", "24000", "-ac", "1", str(track)])
+        if second:
+            clip_len, render_len = _two_voice_track(project, cut, src, d, second, target, track)
+            cut = {**cut, "end_sec": cut["start_sec"] + clip_len}  # the prompt says the real length (both lines)
+        else:
+            factor, clip_len = _fit_voice(d, target)  # a long line lengthens the cut, it is not cut short
+            render_len = _render_len(clip_len + _HEAD_SEC + _AUDIO_ADVANCE + _guide_tail(project, cut))
+            _ff(["-i", str(src), "-af",
+                 f"volume={_level_gain(src):.1f}dB,atempo={factor:.4f},adelay={_TRACK_DELAY_MS}|{_TRACK_DELAY_MS},apad",
+                 "-t", f"{render_len:.3f}", "-ar", "24000", "-ac", "1", str(track)])
     else:
         render_len = _render_len(clip_len + _HEAD_SEC + _AUDIO_ADVANCE + _guide_tail(project, cut))
         _ff(["-f", "lavfi", "-i", "anullsrc=channel_layout=mono:sample_rate=24000",
@@ -2076,7 +2224,7 @@ def _log_prompt(job: dict, clip_rel: str, cached: bool) -> None:
 
 
 _SIG_FIELDS = ("line", "cast_id", "cast_id2", "people", "look", "action", "tone", "motion", "framing", "camera",
-               "ltx_prompt")
+               "ltx_prompt", "line2", "bg_id", "duo_lines")
 
 
 _HARD_CUT_SCORE = 0.2
@@ -2464,6 +2612,8 @@ def assemble(project: dict, cuts: list[dict]) -> tuple[str, str]:
     _ff([*inputs, "-filter_complex", ";".join(chains), "-map", "[v]", "-map", "[a]",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-movflags", "+faststart", str(final)])
 
+    if not project.get("ref_video_path"):
+        return rel(final), ""
     ref = MEDIA_DIR / project["ref_video_path"]
     compare = pdir / f"compare_{uuid4().hex[:8]}.mp4"
     _ff(["-t", f"{project['length_sec']:.3f}", "-i", str(ref), "-i", str(final), "-filter_complex",

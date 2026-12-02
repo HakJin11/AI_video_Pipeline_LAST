@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI 영상 합성 파이프라인</title>
-<link rel="stylesheet" href="/styles.css?v=45" />
+<link rel="stylesheet" href="/styles.css?v=58" />
 </head>
 <body>
 
@@ -39,6 +39,14 @@
   </div>
 </header>
 
+<div class="shell">
+<aside class="sidenav" id="sidenav" aria-label="메뉴">
+  <div class="sidenav-title">메뉴</div>
+  <button class="sidenav-item" data-view="follow">▶ 유튜브 따라하기</button>
+  <button class="sidenav-item" data-view="duo">🎙 두 화자 8컷 테스트</button>
+  <button class="sidenav-item" data-view="duo10">두 화자 10초 테스트</button>
+  <button class="sidenav-item" data-view="trio">🎬 세 사람 한 번에 뽑기</button>
+</aside>
 <main>
 <div id="follow">
   <button id="tr-open" class="tr-fab" title="한국어 ↔ 영어 번역기">🌐 번역기</button>
@@ -218,6 +226,178 @@
       <button id="f-lesson-close" class="btn btn-sm">닫기</button></div>
     <div id="f-lesson-body"></div>
   </aside>
+</div>
+
+<section id="duo10" hidden>
+  <div class="phase-head"><h1>두 화자 10초 테스트</h1>
+    <p>원본을 보며 화자와 상대를 확인하세요. 같은 두 사람이 대사를 주고받는 동안에는 장면이 이어집니다.</p>
+  </div>
+  <div id="dt-load" role="status"></div>
+  <div id="dt-body" hidden>
+    <div class="dt-layout">
+      <section class="dt-reference duo-block">
+        <h2>원본 영상</h2><p id="dt-title"></p>
+        <video id="dt-ref" controls playsinline preload="metadata"></video>
+        <p id="dt-cue"></p>
+        <details><summary>출연진 사진과 목소리</summary><fieldset id="dt-cast"></fieldset></details>
+      </section>
+      <section>
+        <h2>대화 순서</h2>
+        <p class="mini-note">시작 시각은 원본 기준입니다. 상대가 기록되지 않은 대사의 초깃값은 대화 흐름에서 추정했습니다.</p>
+        <fieldset id="dt-turns"></fieldset>
+        <div class="btn-row dt-actions">
+          <button class="btn" id="dt-save">수정 내용 저장</button>
+          <button class="btn btn-primary" id="dt-generate">10초 영상 생성</button>
+        </div>
+        <p id="dt-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <section id="dt-result" hidden><h2>완성 영상</h2>
+      <video id="dt-video" controls playsinline></video>
+      <p id="dt-result-cue"></p>
+      <p><a id="dt-download" download="두_화자_10초.mp4">MP4 저장</a></p>
+    </section>
+  </div>
+</section>
+<!-- 세 사람 한 번에 뽑기 (2026-11-10): 사이드바 메뉴로만 열림 · trio.js · /api/trio -->
+<div id="trio" hidden>
+  <div class="phase-head">
+    <h1>세 사람 한 번에 뽑기</h1>
+    <p>세 사람 → 목소리 → 배경 → 합성 → 대사·동작 → 프롬프트 순서로 정한 뒤, 처음부터 끝까지 영상 한 개로 한 번에 만들어요.
+      세 사람 목소리는 각자 오디오 트랙으로 넣어(LoadAudio 3개 + AudioMerge) 대사 순서대로 나와요.</p>
+  </div>
+  <div class="duo-bar">
+    <label class="f-label duo-pick">테스트<select id="trio-list"></select></label>
+    <button id="trio-new" class="btn btn-sm btn-primary">+ 새로 만들기</button>
+    <label class="f-label duo-title">제목<input type="text" id="trio-title" /></label>
+    <button id="trio-delete" class="btn btn-sm btn-danger">지우기</button>
+  </div>
+  <div id="trio-body" hidden>
+    <div class="section-label">원본 영상 <span class="mini-note">대사 옆 ▶를 누르면 그 부분이 재생돼요</span></div>
+    <div id="trio-original" class="duo-original"></div>
+
+    <div class="section-label">① 이 영상에 나올 세 사람 <span class="mini-note">A는 왼쪽, B는 가운데, C는 오른쪽에 서요</span></div>
+    <div class="duo-people">
+      <div class="trio-face" data-label="A"></div><div class="trio-face" data-label="B"></div><div class="trio-face" data-label="C"></div>
+    </div>
+
+    <div class="section-label">② 목소리 지정</div>
+    <div class="duo-people">
+      <div class="trio-voice" data-label="A"></div><div class="trio-voice" data-label="B"></div><div class="trio-voice" data-label="C"></div>
+    </div>
+
+    <div class="section-label">③ 배경 지정 — 대사 1~3 / 4~6 / 7~8 <span class="mini-note">구간마다 배경을 고를 수 있어요 · 같은 배경끼리는 한 번에 이어서 만들고, 배경이 바뀌는 곳에서 나눠 만든 뒤 이어 붙여요</span></div>
+    <div class="trio-bg-blocks">
+      <div class="trio-bg-row"><b class="trio-bg-label">1~3번 대사</b>
+        <select id="trio-bg"></select>
+        <div id="trio-bg-thumb" class="duo-bg-thumb"></div>
+      </div>
+      <div class="trio-bg-row"><b class="trio-bg-label">4~6번 대사</b>
+        <select class="trio-bgk" data-k="0"></select>
+        <div class="duo-bg-thumb trio-bgk-thumb" data-k="0"></div>
+      </div>
+      <div class="trio-bg-row"><b class="trio-bg-label">7~8번 대사</b>
+        <select class="trio-bgk" data-k="1"></select>
+        <div class="duo-bg-thumb trio-bgk-thumb" data-k="1"></div>
+      </div>
+    </div>
+    <details class="duo-bg-up">
+      <summary>새 배경 사진 올리기</summary>
+      <form id="trio-bg-form" class="f-new">
+        <label>배경 사진<input type="file" id="trio-bg-file" accept="image/*" required /></label>
+        <label>이름<input type="text" id="trio-bg-name" required /></label>
+        <label style="grid-column: span 2">배경 설명<input type="text" id="trio-bg-desc" placeholder="예: 밝은 형광등이 켜진 밤 편의점 계산대 앞" required /></label>
+        <button type="submit" class="btn btn-primary">배경 올리기</button>
+      </form>
+    </details>
+
+    <div class="section-label">④ 합성 — 세 사람을 배경 안에 (배경마다 한 장)</div>
+    <div class="trio-compose">
+      <div id="trio-still" class="trio-still"></div>
+      <div id="trio-pre" class="trio-pre"></div>
+      <div class="btn-row"><button id="trio-compose" class="btn btn-primary">🧩 세 사람 합성</button>
+        <button id="trio-recompose" class="btn">다시 합성 (다른 그림)</button></div>
+    </div>
+
+    <div class="section-label">⑤ 대사 · 동작 <span class="mini-note">대사는 원본 그대로예요 (바꿀 수 없음) · 대사마다 말하는 사람·듣는 두 사람의 동작을 눌러서 고르세요 (유튜브 따라하기와 같은 동작 목록)</span></div>
+    <label class="f-label">전체 장면 설명 (선택)<textarea id="trio-scene" rows="2" placeholder="예: 보드게임 카페 입구에서 셋이 들어갈지 말지 티격태격한다"></textarea></label>
+    <div id="trio-lines" class="trio-lines"></div>
+    <div class="btn-row"><button type="button" id="trio-reset" class="btn btn-sm">🔄 처음부터 다시 쓰기</button><span id="trio-order" class="mini-note"></span></div>
+
+    <div class="section-label">⑥ 프롬프트 <span class="mini-note">①~⑤를 모아서 만든 영상 프롬프트예요 · 그대로 써도 되고 고쳐도 돼요</span></div>
+    <div class="btn-row"><button id="trio-prompt-make" class="btn">📝 프롬프트 만들기</button><span class="mini-note">대사·동작·장면을 바꾸면 다시 만들어요</span></div>
+    <textarea id="trio-prompt" class="trio-prompt" rows="12" placeholder="비워 두면 생성할 때 자동으로 만들어요"></textarea>
+
+    <div class="section-label">⑦ 한 번에 생성</div>
+    <div class="duo-make">
+      <label class="f-check"><input type="checkbox" id="trio-fast" /> ⚡ 빠른 렌더 (미리보기 화질)</label>
+      <div class="btn-row" style="margin-top:8px">
+        <button id="trio-save" class="btn">저장</button>
+        <button id="trio-generate" class="btn btn-primary">🎬 한 번에 생성</button>
+      </div>
+      <div id="trio-progress" class="f-progress" hidden></div>
+    </div>
+    <div id="trio-final" class="duo-final"></div>
+  </div>
+</div>
+
+<!-- 두 화자 8컷 테스트 (2026-11-10): 사이드바 메뉴로만 열림 · duo.js -->
+<div id="duo" hidden>
+  <div class="phase-head">
+    <h1>두 화자 8컷 테스트</h1>
+    <p>원본 영상의 세 사람을 A·B·C로 두고, 원본 대화 흐름대로 컷마다 대화하는 두 사람만 화면에 나와요.
+      한 컷 안의 여러 대사(A→B→A 등)를 한 음성에 순서대로 넣어 만들고, 말하는 사람 입만 움직이는지 확인합니다.</p>
+  </div>
+
+  <div class="duo-bar">
+    <label class="f-label duo-pick">테스트<select id="duo-list"></select></label>
+    <button id="duo-new" class="btn btn-sm btn-primary">+ 새 테스트</button>
+    <label class="f-label duo-title">제목<input type="text" id="duo-title" placeholder="예: 편의점 티키타카 따라하기" /></label>
+    <button id="duo-delete" class="btn btn-sm btn-danger">테스트 지우기</button>
+  </div>
+
+  <div id="duo-body" hidden>
+    <div class="section-label">원본 영상 <span class="mini-note">새 테스트는 이 영상의 8컷 대사·화자·대화 상대로 채워져요 · 컷의 "원본 보기"를 누르면 그 부분이 재생돼요</span></div>
+    <div id="duo-original" class="duo-original"></div>
+
+    <div class="section-label">① 인물 A · B · C — 사진과 목소리 <span class="mini-note">원본의 세 사람 자리에 넣을 인물을 고르거나 새로 올리세요</span></div>
+    <div class="duo-people">
+      <div class="duo-person" data-label="A"></div>
+      <div class="duo-person" data-label="B"></div>
+      <div class="duo-person" data-label="C"></div>
+    </div>
+
+    <div class="section-label">② 배경 — 8컷 전체 한 배경 <span class="mini-note">1~8컷 모두 같은 배경에서 찍어요</span></div>
+    <div id="duo-blocks" class="duo-blocks"></div>
+    <details class="duo-bg-up">
+      <summary>새 배경 사진 올리기</summary>
+      <form id="duo-bg-form" class="f-new">
+        <label>배경 사진<input type="file" id="duo-bg-file" accept="image/*" required /></label>
+        <label>이름<input type="text" id="duo-bg-name" placeholder="예: 밤 편의점" required /></label>
+        <label style="grid-column: span 2">배경 설명 (프롬프트에 들어가요)<input type="text" id="duo-bg-desc" placeholder="예: 밝은 형광등이 켜진 밤 편의점 계산대 앞" required /></label>
+        <button type="submit" class="btn btn-primary">배경 올리기</button>
+      </form>
+    </details>
+
+    <div class="section-label">③ 8컷 — 장면 설명 · 대사 · 말하는 순서 <span class="mini-note">컷마다 화면에 나올 두 사람을 고르고, 대사를 여러 줄 넣어 줄마다 화자를 정하세요 · 위에 있는 대사가 먼저 나와요</span></div>
+    <div id="duo-cuts" class="duo-cuts"></div>
+
+    <div class="duo-make">
+      <label class="f-check"><input type="checkbox" id="duo-fast" /> ⚡ 빠른 렌더 (미리보기 화질 · 더 빨라요)</label>
+      <div class="btn-row" style="margin-top:8px">
+        <button id="duo-save" class="btn">저장</button>
+        <button id="duo-generate" class="btn btn-primary">🎬 8컷 생성</button>
+        <span id="duo-status" class="mini-note"></span>
+      </div>
+      <div id="duo-progress" class="f-progress" hidden></div>
+    </div>
+
+    <div class="section-label">④ 결과 — 컷별 입 움직임 확인 <span class="mini-note">재생하면 지금 말하는 사람이 표시돼요</span></div>
+    <div id="duo-results" class="duo-results"></div>
+
+    <div class="section-label">⑤ 완성본</div>
+    <div id="duo-final" class="duo-final"></div>
+  </div>
 </div>
 <!-- 스토리 빌더: 2026-10-07 사용자 요청으로 화면에서 뺌 (app.js 가 요소를 찾으므로 DOM 은 남겨 둠) -->
 <div class="wiz" id="wiz" hidden>
@@ -422,8 +602,12 @@
 
 </div>
 </main>
+</div>
 
 <script src="/app.js?v=25" defer></script>
-<script src="/follow.js?v=59" defer></script>
+<script src="/follow.js?v=60" defer></script>
+<script src="/duo10.js?v=1" defer></script>
+<script src="/duo.js?v=5" defer></script>
+<script src="/trio.js?v=24" defer></script>
 </body>
 </html>

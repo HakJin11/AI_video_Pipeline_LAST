@@ -198,7 +198,7 @@ def job_status(job_id: str):
 
 @router.get("")
 def list_projects(kind: str = "template"):
-    return db.list_follow_projects(is_template=(kind == "template"))
+    return [p for p in db.list_follow_projects(is_template=(kind == "template")) if not p.get("duo")]
 
 
 @router.get("/catalog")
@@ -555,7 +555,8 @@ def resume_interrupted(pids: list[int]) -> None:
                 break
             time.sleep(5)
         for pid in pids:
-            if db.get_follow_project(pid) and all(c["cast_id"] for c in db.list_follow_cuts(pid)):
+            p = db.get_follow_project(pid)
+            if p and not p.get("duo") and all(c["cast_id"] for c in db.list_follow_cuts(pid)):  # 두 화자: on 8컷 생성 only
                 start_render_all(pid)
     if pids:
         threading.Thread(target=go, daemon=True, name="resume-renders").start()
