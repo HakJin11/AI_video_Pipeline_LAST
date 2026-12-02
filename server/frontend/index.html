@@ -43,9 +43,11 @@
 <aside class="sidenav" id="sidenav" aria-label="메뉴" hidden><!-- 관리자로 연 브라우저에서만 보임 (duo.js) -->
   <div class="sidenav-title">메뉴</div>
   <button class="sidenav-item" data-view="follow">▶ 유튜브 따라하기</button>
-  <button class="sidenav-item" data-view="duo">🎙 두 화자 8컷 테스트</button>
+  <!-- 2026-12-02 메인 PC 시험: 두 화자 8컷과 세 사람은 결과가 좋지 않아 메뉴에서 숨김 (hidden 을 지우면 다시 보임).
+       ouputd/20261202_두화자8컷_세사람_시험/결과.md -->
+  <button class="sidenav-item" data-view="duo" hidden>🎙 두 화자 8컷 테스트</button>
   <button class="sidenav-item" data-view="duo10">두 화자 10초 테스트</button>
-  <button class="sidenav-item" data-view="trio">🎬 세 사람 한 번에 뽑기</button>
+  <button class="sidenav-item" data-view="trio" hidden>🎬 세 사람 한 번에 뽑기</button>
 </aside>
 <main>
 <div id="follow">
@@ -832,7 +834,7 @@
 <script src="/follow.js?v=127" defer></script>
 <script src="/follow_flow.js?v=42" defer></script>
 <script src="/duo10.js?v=1" defer></script>
-<script src="/duo.js?v=6" defer></script>
+<script src="/duo.js?v=7" defer></script>
 <script src="/trio.js?v=24" defer></script>
 </body>
 </html>

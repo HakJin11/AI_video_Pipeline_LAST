@@ -508,7 +508,9 @@ document.addEventListener("DOMContentLoaded", () => {
   $("sidenav").hidden = !admin;
   document.body.classList.toggle("has-sidenav", admin);
   const saved = admin ? (new URLSearchParams(location.search).get("view") || dLoad(DUO_VIEW_KEY)) : null;
-  const view = ["duo", "duo10", "trio"].includes(saved) ? saved : "follow";
+  // a menu hidden in index.html is not opened from a saved choice or a ?view= address either
+  const shown = (v) => { const b = document.querySelector(`#sidenav .sidenav-item[data-view="${v}"]`); return !!b && !b.hidden; };
+  const view = ["duo", "duo10", "trio"].includes(saved) && shown(saved) ? saved : "follow";
   document.querySelectorAll("#sidenav .sidenav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   if (view !== "follow") duoShowView(view);
 });
