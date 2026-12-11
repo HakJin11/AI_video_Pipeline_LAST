@@ -88,13 +88,15 @@ class BoothCacheTest(unittest.TestCase):
                     dest = root / f"take{i}.png"
                     self.assertTrue(fr._composite_still({"background_id": bid, "mirror_actor": mirror}, {}, dest))
                     with Image.open(dest) as made:
-                        self.assertEqual(made.getpixel((0, 0)), (255, 255, 255) if bid == 1 else (32, 28, 14))
+                        # the place photo itself (not relit); the photo finish adds a light camera grain
+                        want = (255, 255, 255) if bid == 1 else (32, 28, 14)
+                        self.assertLessEqual(max(abs(a - b) for a, b in zip(made.getpixel((0, 0)), want)), 6)
                 wide = root / "wide.png"
                 self.assertTrue(fr._composite_still({"background_id": 2}, {}, wide, wide=True))
                 with Image.open(root / "take2.png") as medium, Image.open(wide) as room:
                     plate = (32, 28, 14)
                     self.assertEqual(room.size, medium.size)
-                    self.assertEqual(room.getpixel((0, 0)), plate)
+                    self.assertLessEqual(max(abs(a - b) for a, b in zip(room.getpixel((0, 0)), plate)), 6)
                     def foreground_pixels(image):
                         return sum(1 for rgb in image.getdata() if max(abs(a-b) for a, b in zip(rgb, plate)) > 20)
                     self.assertLess(foreground_pixels(room), .75 * foreground_pixels(medium))

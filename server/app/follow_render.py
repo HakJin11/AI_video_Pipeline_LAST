@@ -1595,6 +1595,8 @@ def _place_key(project: dict) -> str:
         place += f"|{_BG_STILL_VERSION}"  # only places from a photo changed: the cafe's stills stay valid
         if _still_mode() == "composite":
             place += f"|{_PLATE_EDGE_VERSION}"
+            if _photo_finish_on():
+                place += f"|{_PHOTO_FINISH_VERSION}"
         if project.get("mirror_actor"):
             place += "|mirror-actor"
     return hashlib.md5(place.encode('utf-8')).hexdigest()[:8]
@@ -1838,6 +1840,115 @@ def _location_actor(project: dict, cast: dict, bg: dict) -> tuple[Path, Path]:
     return cut, dest
 
 
+# 사진처럼 마무리 (2026-12-06, user: "인물들이 조금 실사화가 덜 된 느낌" -> test C chosen). The pasted person was
+# softer than the far background (sharpness face 74-133 vs place 197-684) and had a green / dark rim. Now: the rim
+# takes the colour from inside the person, the place's light wraps a little round the edges, the colour moves 35 %
+# toward the place, the place's camera grain is added, and the place behind goes soft like a phone portrait (more at
+# the top / far). Test: ouputd/20261206_인물실사감_시험 (video: face 39->55, background 834->6). CPU only, about 1 s.
+# "photo_finish": false in data/render_tuning.json brings back the old pictures (they keep their own cache names).
+_PHOTO_FINISH_VERSION = "photo-c1"
+
+
+def _photo_finish_on() -> bool:
+    return bool(_tuning().get("photo_finish", True))
+
+
+def _blur_rgb(im: Image.Image, sigma: float) -> Image.Image:
+    return im.filter(ImageFilter.GaussianBlur(sigma))
+
+
+def _fill_edges(fg: Image.Image, solid: Image.Image) -> Image.Image:
+    """The colour of the solid inside of the person pushed out over the soft edge (pull-push), so the edge pixels
+    carry hair / skin colour instead of what the keyed screen left there (the green rim of role B)."""
+    from PIL import ImageMath
+    m = solid
+    for s in (2, 5, 12):
+        den = m.filter(ImageFilter.GaussianBlur(s))
+        num = ImageChops.multiply(fg, Image.merge("RGB", (m, m, m))).filter(ImageFilter.GaussianBlur(s))
+        guess = Image.merge("RGB", [ImageMath.lambda_eval(
+            lambda e: e["convert"](e["min"](e["float"](e["n"]) * 255 / e["max"](e["d"], 1), 255), "L"), n=n, d=den)
+            for n in num.split()])
+        reach = den.point(lambda v: 255 if v > 5 else 0)
+        take = ImageChops.subtract(reach, m)  # reached by the blur and not yet filled
+        fg = Image.composite(guess, fg, take)
+        m = ImageChops.lighter(m, reach)
+    return fg
+
+
+def _noise_sigma(gray: Image.Image, mask: Image.Image) -> float:
+    """Camera grain of a picture region: MAD of the 3x3-median residual (robust to edges)."""
+    res = ImageChops.subtract(gray, gray.filter(ImageFilter.MedianFilter(3)), 1, 128)
+    hist = res.histogram(mask)
+    n = sum(hist)
+    if not n:
+        return 0.0
+
+    def median(h):
+        acc = 0
+        for v, c in enumerate(h):
+            acc += c
+            if acc * 2 >= n:
+                return v
+        return 0
+    mid = median(hist)
+    dev = [0] * 256
+    for v, c in enumerate(hist):
+        dev[abs(v - mid)] += c
+    return 1.4826 * median(dev)
+
+
+def _add_grain(im: Image.Image, sigma: float) -> Image.Image:
+    if sigma < .05:
+        return im
+    noise = Image.effect_noise(im.size, sigma)
+    return ImageChops.add(im, Image.merge("RGB", (noise, noise, noise)), 1, -128)
+
+
+def _photo_finish(layer: Image.Image, place: Image.Image) -> Image.Image:
+    """The person layer (RGBA, frame size) put into the place like one photo. See _PHOTO_FINISH_VERSION."""
+    w, h = place.size
+    a = layer.getchannel("A")
+    fg = layer.convert("RGB")
+    solid = a.point(lambda v: 255 if v > 234 else 0)
+    if not solid.getbbox():
+        place.paste(fg, (0, 0), a)
+        return place
+    # a hair tighter edge, its colour from inside the person
+    a2 = ImageChops.darker(a, a.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8)))
+    fg = _fill_edges(fg, solid)
+    # colour 35 % toward the place's (chroma only, brightness kept: dark clothes came out grey with it)
+    from PIL import ImageStat
+    yp, yf = place.convert("YCbCr"), fg.convert("YCbCr")
+    mp, mf = ImageStat.Stat(yp).mean, ImageStat.Stat(yf, solid).mean
+    bands = list(yf.split())
+    for i in (1, 2):
+        k = round((mp[i] - mf[i]) * .35)
+        bands[i] = bands[i].point(lambda v, k=k: max(0, min(255, v + k)))
+    col = Image.merge("YCbCr", bands).convert("RGB")
+    # the place behind out of focus: strong at the top (far), less toward the bottom (ground nearer the camera)
+    s = w / 280
+    far, near = _blur_rgb(place, s), _blur_rgb(place, s * .55)
+    ramp = Image.new("L", (1, h))
+    ramp.putdata([max(0, min(255, round((y / h - .55) / .45 * 255))) for y in range(h)])
+    bg = Image.composite(near, far, ramp.resize((w, h)))
+    # the place's light reaches round the edges of the person (light wrap)
+    from PIL import ImageMath
+    wrap = ImageMath.lambda_eval(
+        lambda e: e["convert"](e["min"](e["float"](e["a"]) * (255 - e["b"]) * .7 / 255, 76), "L"),
+        a=a2, b=a2.filter(ImageFilter.GaussianBlur(2.5)))
+    col = Image.composite(_blur_rgb(bg, 8), col, wrap)
+    col = col.filter(ImageFilter.UnsharpMask(radius=1.2, percent=45, threshold=0))
+    # the same camera grain as the place
+    small = a.point(lambda v: 255 if v > 2 else 0).resize((max(1, w // 4), max(1, h // 4)), Image.BOX)
+    far_mask = small.point(lambda v: 255 if v else 0).filter(ImageFilter.MaxFilter(11)).resize((w, h))
+    far_mask = far_mask.point(lambda v: 0 if v else 255)
+    sp = _noise_sigma(place.convert("L"), far_mask if far_mask.getbbox() else None)
+    sf = _noise_sigma(col.convert("L"), solid)
+    col = _add_grain(col, max(0.0, sp * sp - sf * sf) ** .5)
+    out = Image.composite(col, bg, a2)
+    return _add_grain(out, 1.2)  # one light grain over the whole frame
+
+
 def _composite_still(project: dict, cast: dict, dest: Path, *, wide: bool = False) -> bool:
     bg = db.get_background(project["background_id"]) if project.get("background_id") else None
     if not bg:
@@ -1876,13 +1987,18 @@ def _composite_still(project: dict, cast: dict, dest: Path, *, wide: bool = Fals
         y = h - size[1]
         person = person.resize(size, Image.LANCZOS)
         face_x, face_y = (x + face_x * size[0]) / w, (y + face_y * size[1]) / h
-    # Local reflected light on the *inside* of the silhouette. Do not feather alpha out
-    # onto the plate or grade the whole face; the room relight already deals with skin.
-    alpha = person.getchannel("A")
-    inner = ImageChops.subtract(alpha, alpha.filter(ImageFilter.MinFilter(5)))
-    local_light = place.crop((x, y, x + person.width, y + person.height)).filter(ImageFilter.GaussianBlur(5))
-    person = Image.composite(local_light, person.convert("RGB"), inner.point(lambda v: round(v * .15)))
-    place.paste(person, (x, y), alpha)
+    if _photo_finish_on():
+        layer = Image.new("RGBA", place.size)
+        layer.alpha_composite(person, (x, y))
+        place = _photo_finish(layer, place)
+    else:
+        # Local reflected light on the *inside* of the silhouette. Do not feather alpha out
+        # onto the plate or grade the whole face; the room relight already deals with skin.
+        alpha = person.getchannel("A")
+        inner = ImageChops.subtract(alpha, alpha.filter(ImageFilter.MinFilter(5)))
+        local_light = place.crop((x, y, x + person.width, y + person.height)).filter(ImageFilter.GaussianBlur(5))
+        person = Image.composite(local_light, person.convert("RGB"), inner.point(lambda v: round(v * .15)))
+        place.paste(person, (x, y), alpha)
     with _STILL_FILES:
         place.save(dest)
         _keep_face(dest, {"face": [face_x, face_y]})
@@ -1930,7 +2046,11 @@ def gaze_preview(project,cut,cast,want):
     scale=.80 if framing=="wide" else 1.
     person=person.resize((round(w*scale),round(h*scale)),Image.LANCZOS)
     x=round(w*(.38 if want=="right" else .62)-person.width*fx);y=h-person.height
-    plate.paste(person,(x,y),person.getchannel("A"));fx=(x+person.width*fx)/w
+    if _photo_finish_on():  # the same soft place / edge finish as the render's still
+        layer=Image.new("RGBA",plate.size);layer.paste(person,(x,y))  # clipped at the frame, alpha kept
+        plate=_photo_finish(layer,plate)
+    else: plate.paste(person,(x,y),person.getchannel("A"))
+    fx=(x+person.width*fx)/w
     if framing=="closeup":
         cw,ch=int(w*.66),int(h*.66);x=max(0,min(w-cw,int(w*fx)-cw//2));y=max(0,min(h-ch,int(h*fy-ch*.42)))
         plate=plate.crop((x,y,x+cw,y+ch))
