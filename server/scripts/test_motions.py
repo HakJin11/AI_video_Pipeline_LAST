@@ -23,10 +23,12 @@ import httpx
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from app import db  # noqa: E402  (leaf module: no app startup side effects)
+from app.config import FFMPEG_PATH, FFPROBE_PATH
 
 API = "http://127.0.0.1:8010/api/follow"
 OUT = ROOT / "media" / "motion_tests"  # served by the app, so the page can play the samples
-FF = "C:/ffmpeg/bin/ffmpeg"
+FF = str(FFMPEG_PATH)
+PROBE = str(FFPROBE_PATH)
 cl = httpx.Client(timeout=600)
 
 
@@ -59,7 +61,7 @@ def sheet(rows: list[tuple[str, Path]], dest: Path) -> None:
     font = ImageFont.truetype("C:/Windows/Fonts/malgun.ttf", 16)
     tiles = []
     for label, clip in rows:
-        dur = float(subprocess.check_output(["C:/ffmpeg/bin/ffprobe", "-v", "error", "-show_entries", "format=duration",
+        dur = float(subprocess.check_output([PROBE, "-v", "error", "-show_entries", "format=duration",
                                              "-of", "csv=p=0", str(clip)]).decode())
         row = Image.new("RGB", (170 + 6 * 220, 124), "white")
         ImageDraw.Draw(row).text((4, 4), label, fill="black", font=font)

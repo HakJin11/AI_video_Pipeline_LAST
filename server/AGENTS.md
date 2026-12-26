@@ -28,7 +28,10 @@ anything that needs admin rights (firewall rule).
 5. **App venv** (in this folder): `python -m venv .venv` then `.venv\Scripts\python -m pip install -r requirements.txt`.
 6. **Preset video**: `.venv\Scripts\python scripts\restore_preset_video.py` (downloads the YouTube section with yt-dlp
    and cuts it; the original clip is not in the repo).
-7. **Run the app**: `start_app.bat` (watchdog keeps app + ComfyUI alive; log `app_server.log`) or for a quick test
+7. **Run the app**: `start_all.bat` (registers the watchdog as the scheduled task "AIVideo Watchdog", which keeps app,
+   UDP server, ComfyUI and Ollama alive and is started again within 5 min if it stops; then checks every connection and
+   opens the site; log `app_server.log`). A watchdog started from a terminal or an agent's shell dies with that shell.
+   `start_app.bat` starts the watchdog without the task. For a quick test
    `.venv\Scripts\python -m uvicorn app.main:app --port 8010 --host 127.0.0.1`.
    Verify: `curl http://127.0.0.1:8010/api/health` → `{"comfyui":true,"ollama":true}` and
    `curl http://127.0.0.1:8010/api/follow/catalog` lists "썸사친에 보드게임".

@@ -5,9 +5,24 @@ __pycache__/
 .buildenv/
 build/
 *.log
+*.log.err
 app_watchdog.lock
+
+# this PC's own settings and secrets
+.env
+.env.*
 server_config.json
 server/data/secrets.json
+server/data/render_workers.json
+server/data/trio_precompose.json
+server/data/render_tuning.json
+
+# databases other than the public starter server/data/app.db (never commit a used app.db: it holds survey answers)
+server/*.db
+server/data/*.db
+!server/data/app.db
+*.db-wal
+*.db-shm
 
 # made while the app runs (videos, stills, voice takes, caches) -- not shared
 server/media/follow/
@@ -16,7 +31,13 @@ server/media/composites/
 server/media/videos/
 server/media/stories/
 server/media/motion_tests/
+server/media/duo10/
+server/media/trio_cache/
+server/media/*_compare/
+server/media/_speedtest/
 server/data/backups/
+server/data/follow_direction/
+server/data/booth_qa/
 
 # ComfyUI install and models live outside this repo
 ComfyUI*/
