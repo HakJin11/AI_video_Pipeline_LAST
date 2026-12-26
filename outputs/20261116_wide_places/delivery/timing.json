@@ -14,7 +14,7 @@
       "jobs": 28,
       "execution_sum_sec": 927.562
     },
-    "http://192.168.115.192:8188": {
+    "http://192.168.x.x:8188": {
       "jobs": 11,
       "execution_sum_sec": 758.456
     }

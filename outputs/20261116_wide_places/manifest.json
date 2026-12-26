@@ -617,8 +617,8 @@
     },
     {
       "file": "delivery/timing.json",
-      "bytes": 1215,
-      "sha256": "6480c8a7d0673a6b3641e50f145703729eed7b0bfa70263677c12e68ecef7fe5"
+      "bytes": 1211,
+      "sha256": "aa517a12db76ec1459342686cd52d6387379c8970a69c7cebfeb90ac31d0f3bf"
     },
     {
       "file": "delivery/walking_segment_compare_24fps.mp4",
@@ -662,13 +662,13 @@
     },
     {
       "file": "evidence/campus_A1_v1_queue.jsonl",
-      "bytes": 1098,
-      "sha256": "85cda73bca61154434e616fb5f7fa95464a7c664a381a330fe7f98acb676bcb2"
+      "bytes": 1074,
+      "sha256": "b3defce70d50bb28c37790f9e787cf272694b1da99ea62726f8b153003f8a18f"
     },
     {
       "file": "evidence/campus_A1_v1_render.json",
-      "bytes": 1429,
-      "sha256": "3b96fcd5617198c80272768be31cba8066934c0799fa93dee8564e3c4b966bed"
+      "bytes": 1425,
+      "sha256": "286976e99424721f54ceb8e624357e478bee44eb717cc5bb41facc479b50f79c"
     },
     {
       "file": "evidence/campus_A45_v1_graph.json",
@@ -707,13 +707,13 @@
     },
     {
       "file": "evidence/campus_A45_v1_queue.jsonl",
-      "bytes": 1100,
-      "sha256": "c5de0fc2bb7105ee21eaa6c932979b6343d522dad0c4f9fc0cb545df9538166d"
+      "bytes": 1076,
+      "sha256": "12a31de3ffc2d13d1f6d960c2466ffdf8f82d0495ee5382763e1b03f8a76d6b3"
     },
     {
       "file": "evidence/campus_A45_v1_render.json",
-      "bytes": 1780,
-      "sha256": "7be69350de989b097d2704697884ffec7c7be57c108940d6204f8476fe11b5d7"
+      "bytes": 1776,
+      "sha256": "137a424264f71153f99f8169dbadd8e5f1003c985085aa0c2be8a5ccb18d286c"
     },
     {
       "file": "evidence/campus_A45_v2_graph.json",
@@ -847,8 +847,8 @@
     },
     {
       "file": "evidence/campus_Astop_still_queue.jsonl",
-      "bytes": 2162,
-      "sha256": "1963a8fd696b724c9f46f27f0b69430bcc90c67fa87cc2541e8e69fdaac336cf"
+      "bytes": 2138,
+      "sha256": "92f7f283b433f48a8ffd968b853da74d162381eb415a926c04da43275cb24703"
     },
     {
       "file": "evidence/campus_Astop_still_wide_rejected.json",
@@ -942,13 +942,13 @@
     },
     {
       "file": "evidence/campus_B23_v2_queue.jsonl",
-      "bytes": 1101,
-      "sha256": "4123c13940bd31567cd7cce39c03b1947237dcfdcc87de0e084bea4278f4e91a"
+      "bytes": 1077,
+      "sha256": "a28e9a0abecf6ab782eedddbba50455809047bd0aadd9267399d7e399cbc072d"
     },
     {
       "file": "evidence/campus_B23_v2_render.json",
-      "bytes": 1832,
-      "sha256": "03ff4a7226873fa7d2d94bd468a2e87b92a1fc2ef80feb4bf06e1a51921a6a0c"
+      "bytes": 1828,
+      "sha256": "8b6e9b99b9dd74c73fa63b83776b40e5b45eb3e7802a54cb2e4e672a8a5de77e"
     },
     {
       "file": "evidence/campus_B7_v1_graph.json",
@@ -972,13 +972,13 @@
     },
     {
       "file": "evidence/campus_B7_v1_queue.jsonl",
-      "bytes": 1099,
-      "sha256": "68a672ed1fb777064d75be1c40e49dced42cbd3c66a4b6d0816d902a4a7a800c"
+      "bytes": 1075,
+      "sha256": "16e03fd56eb4c34fc7f38e6bbb84727de7b067c1447a084a524f92e7927319ec"
     },
     {
       "file": "evidence/campus_B7_v1_render.json",
-      "bytes": 1495,
-      "sha256": "3414dd6748695e92073e9bf5c049d62d18c5c2b114fff50239916822b274b1f2"
+      "bytes": 1491,
+      "sha256": "9bdde3a5df0088480220817cc0e8b0b6030d34c8e17071c51a1dd074897fa589"
     },
     {
       "file": "evidence/campus_B_still.json",
@@ -1087,8 +1087,8 @@
     },
     {
       "file": "evidence/campus_C_layout_queue.jsonl",
-      "bytes": 1100,
-      "sha256": "e7072befacb08db532a5c2bb94774ef11a305baf6a8939b69f1edd2a22009ee0"
+      "bytes": 1076,
+      "sha256": "0de42f09367eb90b1ebb49abafac3d777c7e51ce17b0d1bfd39e50365ab1fa47"
     },
     {
       "file": "evidence/campus_C_still.json",
@@ -1447,8 +1447,8 @@
     },
     {
       "file": "evidence/lake_B_still_queue.jsonl",
-      "bytes": 1097,
-      "sha256": "dd91fa6bf19553dfeff732ccdba29047f2abe3d59f719be0498b670ca86aab57"
+      "bytes": 1073,
+      "sha256": "e37f66c08d6dee4031c6ffa8b46af77523da156e70e51aa2feb1be604d0f94d9"
     },
     {
       "file": "evidence/lake_background.json",
@@ -1487,13 +1487,13 @@
     },
     {
       "file": "evidence/lake_C6_v1_queue.jsonl",
-      "bytes": 1098,
-      "sha256": "dc0e8a4ace518ab28c8cdaf725ce54b89bb47c962b547ec39f086211d98229d1"
+      "bytes": 1074,
+      "sha256": "e66ea6abced6878f29f68e7ffd3481aa3417c38d14460eac34fe8a5382248054"
     },
     {
       "file": "evidence/lake_C6_v1_render.json",
-      "bytes": 2489,
-      "sha256": "600270dd935611ad66ffa3dabf772a356dea94dd81c8b6fa1c82cfda2ea36d80"
+      "bytes": 2485,
+      "sha256": "d323f6dde7c03e75701c44ebd6a03d33a2b87cf93a0732b4a25ca6a9c80c9acc"
     },
     {
       "file": "evidence/lake_C6_v2_graph.json",
@@ -1537,8 +1537,8 @@
     },
     {
       "file": "evidence/lake_C_identity_queue.jsonl",
-      "bytes": 1101,
-      "sha256": "2ed2968a691d2966214d1b19ff52abe233bc30711b387db690d113af24679983"
+      "bytes": 1077,
+      "sha256": "a87dc7221347563f6a02ebc36eaf6443e91545f39f55e359f05ade2da9b48860"
     },
     {
       "file": "evidence/lake_C_layout.json",
@@ -1557,8 +1557,8 @@
     },
     {
       "file": "evidence/lake_C_still_queue.jsonl",
-      "bytes": 2202,
-      "sha256": "9568f4875a74b4895aad43c93636a23e226198fc4f657cc2a0956162822ead1f"
+      "bytes": 2154,
+      "sha256": "f7c482dd968b799e86516eae537576541153d80c2a4776b64af6498fb9b7cef2"
     },
     {
       "file": "evidence/lake_C_still_wide_rejected.json",

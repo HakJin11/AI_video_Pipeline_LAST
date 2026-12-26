@@ -1,6 +1,6 @@
 # 1677 · 자연 연기 수정 · 24fps 최종
 
-[최종 영상](final_24fps.mp4) · [촬영 원본과 비교](reference_compare_24fps.mp4) · [1598 수정 전·후 비교](before_after_24fps.mp4) · [컷별 영상](cuts)
+[최종 영상](final_24fps.mp4) · [1598 수정 전·후 비교](before_after_24fps.mp4) · [컷별 영상](cuts)
 
 기본 결과는 **24fps, 1280×720, 251프레임, 10.458333초**입니다. 음성도 10.458333초이며 시작 시차는 0ms입니다. 사용자가 24fps 유지를 선택했습니다. 별도 [60fps 보간 실험](experiments/final_60fps.mp4)은 628프레임이며 추가 보간 시간이 25.56초였습니다. 생성 모델은 24fps입니다.
 

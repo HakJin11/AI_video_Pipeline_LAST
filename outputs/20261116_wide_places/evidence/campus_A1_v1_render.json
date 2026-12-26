@@ -17,7 +17,7 @@
     "queue_wait_sec": 70.89,
     "timing_source": "comfy_history"
   },
-  "worker": "http://192.168.115.192:8188",
+  "worker": "http://192.168.x.x:8188",
   "profile": true,
   "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\campus_A.png",
   "guide_sha256": "531e2bbc73a77fae7f71a7e296358dfbb2ddb3910390c6c7b37b97814c256fa5",

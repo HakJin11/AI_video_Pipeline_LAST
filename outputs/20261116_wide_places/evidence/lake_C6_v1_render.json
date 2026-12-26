@@ -17,7 +17,7 @@
     "queue_wait_sec": 85.531,
     "timing_source": "comfy_history"
   },
-  "worker": "http://192.168.115.192:8188",
+  "worker": "http://192.168.x.x:8188",
   "profile": true,
   "source": "outputs\\20261116_넓은배경_보행비교\\inputs\\lake_C.png",
   "guide_sha256": "cb06131ef9ecd1330e0805f29b94a27521f1cc1933718292e564d12391446f70",

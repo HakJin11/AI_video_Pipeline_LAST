@@ -3436,7 +3436,7 @@ _DIALOGUE_CAMERA = {
 }
 
 
-# 사람은 서 있고 배경만 흐른다 (user 2026-11-18: "사람이 멈춰있고 배경만 움직이는게 있으면 존나 이상하잖아"): a pan on a
+# 사람은 서 있고 배경만 흐른다 (user 2026-11-18: "사람이 멈춰있고 배경만 움직이는게 있으면 이상하잖아"): a pan on a
 # one-person shot kept the face where it was and slid only the background (1828 chapter 3: ~2/3 of the frame width,
 # the person 4 px). Six runs 1714-1828: 5 of 24 pan shots slid like this and the other 19 hardly moved; 0 of 24
 # locked / handheld / push-in shots slid. The user chose a light handheld for these shots instead.
